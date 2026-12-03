@@ -13,7 +13,7 @@ void __real_pc_result_destroy(struct pc_result *);
 int __real_pthread_create(pthread_t *, const pthread_attr_t *, void *(*)(void *), void *);
 int __real_sem_init(sem_t *, int, unsigned int);
 int __real_sem_destroy(sem_t *);
-static int init_calls, destroy_calls;
+static int init_calls, destroy_calls, create_calls;
 
 static int mode(const char *expected)
 {
@@ -41,6 +41,9 @@ int __wrap_pthread_create(pthread_t *thread, const pthread_attr_t *attr,
         fprintf(stderr, "FORBIDDEN pthread_create: parser/help started a worker\n");
         _Exit(99);
     }
+    char fault[32];
+    snprintf(fault, sizeof(fault), "printer-create-%d", ++create_calls);
+    if (mode(fault)) return EAGAIN;
     return __real_pthread_create(thread, attr, start, argument);
 }
 

@@ -111,6 +111,21 @@ int cli_parse(int argc, char *const argv[], struct cli_options *options, FILE *e
             *options = parsed;
             return PC_OK;
         }
+        if (strcmp(argv[i], "--printer-demo") == 0) {
+            if (i != 1 || argc != 3 || argv[2] == NULL) {
+                fprintf(errors, "CLI: use --printer-demo one|empty|full without other options\n");
+                return PC_CONFIG_ERROR;
+            }
+            if (strcmp(argv[2], "one") == 0) parsed.printer = PRINTER_ONE;
+            else if (strcmp(argv[2], "empty") == 0) parsed.printer = PRINTER_EMPTY;
+            else if (strcmp(argv[2], "full") == 0) parsed.printer = PRINTER_FULL;
+            else {
+                fprintf(errors, "CLI: --printer-demo scenario must be one, empty or full\n");
+                return PC_CONFIG_ERROR;
+            }
+            *options = parsed;
+            return PC_OK;
+        }
         if (strcmp(argv[i], "--quiet") == 0) {
             if (seen & (1U << QUIET)) {
                 fprintf(errors, "CLI: duplicate option --quiet\n");
@@ -170,9 +185,10 @@ int cli_print_help(FILE *output, const char *program)
         "  --producer-delay-ms Dp      0..60000 milliseconds, default 0\n"
         "  --consumer-delay-ms Dc      0..60000 milliseconds, default 0\n"
         "  --quiet                     suppress operation records; keep verification/summary\n"
+        "  --printer-demo one|empty|full  simulate the print queue; use without other options\n"
         "  --help                      use alone; no workers\n"
         "Use --option value only; --option=value is not supported.\n"
-        "Values: unsigned decimal digits only. No duplicate/unknown options.\n"
+        "Numeric values: unsigned decimal digits only. No duplicate/unknown options.\n"
         "Records reflect operations inside guard and are printed after all joins.\n"
         "WAIT_SLOT/WAIT_ITEM mean EAGAIN observed, not measured kernel blocking.\n"
         "Exit: 0 success/help, 1 runtime/verification/output error, 2 argument/config error.\n",

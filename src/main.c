@@ -16,6 +16,7 @@ int main(int argc, char **argv)
         if (status != PC_OK) fprintf(stderr, "producer-consumer: help output failed\n");
         return status;
     }
+    if (options.printer != PRINTER_NONE) return printer_demo_run(options.printer, stdout);
     struct pc_result result = {0};
     status = pc_run(&options.config, &result);
     if (status == PC_OK && !result.summary.verified) status = PC_RUNTIME_ERROR;

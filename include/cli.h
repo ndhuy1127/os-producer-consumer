@@ -3,11 +3,13 @@
 
 #include <stdio.h>
 #include "pc.h"
+#include "printer_demo.h"
 
 struct cli_options {
     struct pc_config config;
     int quiet;
     int help;
+    enum printer_scenario printer;
 };
 
 /* No allocation/workers. Accept only --option value, and standalone --help.

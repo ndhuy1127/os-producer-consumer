@@ -1,5 +1,5 @@
 # docs/final-report
 
-- [bao-cao-nhap.md](bao-cao-nhap.md): báo cáo nháp cuối Tuần 3 (bài toán, lý thuyết, thiết kế, thuật toán, lập luận tính đúng, kiểm thử, hướng dẫn chạy). Do Claude Code soạn theo yêu cầu của Huy; Châu chưa đọc và xác nhận.
+- [bao-cao-nhap.md](bao-cao-nhap.md) gồm bài toán, lý thuyết, thiết kế, thuật toán, lập luận tính đúng, kiểm thử và hướng dẫn chạy của chương trình lõi. [Báo cáo Tuần 4](../reports/week4.md) ghi các điểm đã đối chiếu với mã nguồn.
 
-Báo cáo hoàn chỉnh thuộc Tuần 4. Không commit toàn bộ PDF giáo trình.
+Tuần 7 bổ sung phần mô phỏng và kết quả chạy vào báo cáo. Tuần 8 chốt bản dùng để nộp. Không commit toàn bộ PDF giáo trình.

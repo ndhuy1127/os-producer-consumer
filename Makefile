@@ -11,12 +11,13 @@ THREAD_OBJECT := build/thread_lifecycle.o
 BUFFER_TARGET := bin/buffer-test
 BUFFER_OBJECTS := build/buffer.o build/test_buffer.o
 PC_TARGET := bin/pc-test
-PC_OBJECTS := build/buffer.o build/pc.o build/test_pc.o
+PC_CORE_OBJECTS := build/buffer.o build/pc_queue.o build/pc.o
+PC_OBJECTS := $(PC_CORE_OBJECTS) build/test_pc.o
 ERROR_TARGET := bin/pc-error-test
-ERROR_OBJECTS := build/buffer.o build/pc.o build/test_pc_faults.o
+ERROR_OBJECTS := $(PC_CORE_OBJECTS) build/test_pc_faults.o
 ERROR_WRAPS := sem_init sem_wait sem_trywait sem_post sem_destroy pthread_create pthread_join malloc calloc free buffer_push buffer_pop
 CLI_PARSE_TARGET := bin/cli-parse-test
-CLI_PARSE_OBJECTS := build/buffer.o build/pc.o build/cli.o build/test_cli.o
+CLI_PARSE_OBJECTS := $(PC_CORE_OBJECTS) build/cli.o build/test_cli.o
 LOG_TARGET := bin/log-test
 LOG_OBJECTS := build/runtime_log.o build/test_runtime_log.o
 MAIN_HOOK_TARGET := bin/main-hook-test
@@ -25,7 +26,7 @@ MAIN_HOOK_WRAPS := pc_run pc_result_destroy pthread_create sem_init sem_destroy
 comma := ,
 
 .DEFAULT_GOAL := all
-.PHONY: all clean test help thread-demo buffer-test test-buffer pc-test pc-error-test test-pc test-errors cli-tests test-cli test-stress
+.PHONY: all clean test help thread-demo buffer-test test-buffer pc-test pc-error-test test-pc test-errors cli-tests test-cli test-printer test-stress
 
 all: $(TARGET)
 
@@ -116,7 +117,10 @@ $(MAIN_HOOK_TARGET): $(MAIN_HOOK_OBJECTS)
 test-cli: cli-tests
 	python3 scripts/check_cli_log.py
 
-test: test-buffer test-pc test-errors test-cli
+test-printer: $(TARGET) $(MAIN_HOOK_TARGET)
+	python3 scripts/check_printer_demo.py
+
+test: test-buffer test-pc test-errors test-cli test-printer
 
 test-stress: $(TARGET)
 	python3 scripts/check_stress.py
@@ -127,4 +131,4 @@ clean:
 	rm -rf -- build bin
 
 help:
-	@printf '%s\n' 'make: build bin/producer-consumer (P,C=1..64; mac dinh N=8 P=C=1 K=20), --help/--quiet.' 'make thread-demo: build bin/thread-demo.' 'make test-buffer: 12 ca bo dem tuan tu.' 'make test-pc: 16 preset loi 1P/1C va nhieu luong, timeout 60s.' 'make test-errors: 32 ca loi API/semaphore/tao luong, timeout tung ca.' 'make test-cli: CLI/log production, quiet, parser bounds va main error hooks.' 'make test: tat ca nhom tren.' 'make test-stress: chay lap cau hinh nhieu luong (T07...), in bang ket qua.' 'python3 scripts/validate_week3.py: ghi minh chung results/week3 (gom ASan/UBSan/TSan).' 'make clean: don build/ va bin/.'
+	@printf '%s\n' 'make: build bin/producer-consumer (P,C=1..64; mac dinh N=8 P=C=1 K=20), --help/--quiet.' 'make thread-demo: build bin/thread-demo.' 'make test-buffer: 12 ca bo dem tuan tu.' 'make test-pc: 16 preset loi 1P/1C va nhieu luong, timeout 60s.' 'make test-errors: 32 ca loi API/semaphore/tao luong, timeout tung ca.' 'make test-cli: CLI/log production, quiet, parser bounds va main error hooks.' 'make test-printer: demo one/empty/full, tham so sai va loi tao luong.' 'make test: tat ca nhom tren.' 'make test-stress: chay lap cau hinh nhieu luong (T07...), in bang ket qua.' 'python3 scripts/validate_week3.py: ghi minh chung results/week3 (gom ASan/UBSan/TSan).' 'make clean: don build/ va bin/.'

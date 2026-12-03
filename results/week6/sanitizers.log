@@ -1,0 +1,17 @@
+Date: 2026-12-03 UTC
+Source hashes: results/week6/source.sha256
+$ cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -O1 -pthread -fno-omit-frame-pointer -fno-pie -no-pie -fsanitize=address,undefined src/buffer.c src/cli.c src/main.c src/pc.c src/pc_queue.c src/printer_demo.c src/runtime_log.c -o '<temporary binary>'
+Initial run with detect_leaks=1 exited 1: LeakSanitizer reported a fatal ptrace error.
+Recheck: ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1
+
+$ <temporary binary> --printer-demo one
+printer: documents=1 pages=8 final_count=0 stop_enqueued=1 stop_dequeued=1 created=1P/1C joined=1P/1C verification=PASS run_status=0
+exit_code=0 stderr=empty
+
+$ <temporary binary> --printer-demo empty
+printer: documents=1 pages=8 final_count=0 stop_enqueued=1 stop_dequeued=1 created=1P/1C joined=1P/1C verification=PASS run_status=0
+exit_code=0 stderr=empty
+
+$ <temporary binary> --printer-demo full
+printer: documents=4 pages=14 final_count=0 stop_enqueued=1 stop_dequeued=1 created=3P/1C joined=3P/1C verification=PASS run_status=0
+exit_code=0 stderr=empty

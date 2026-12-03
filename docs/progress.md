@@ -12,9 +12,11 @@ Trạng thái hợp lệ: **Chưa bắt đầu**, **Đang thực hiện**, **Đ�
 | W2-H | Bộ đệm; tham số; log; kiểm thử đầy/trống/N=1 | Huy | 2 | Đã hoàn thành — 100% phạm vi Tuần 2 1P/1C | [Parser](../src/cli.c), [logger](../src/runtime_log.c), [main tích hợp](../src/main.c), [minh chứng Huy](../results/week2/huy-validation.md), [báo cáo](reports/week2.md) |
 | W3-C | Nhiều luồng; ID riêng; rà soát đồng bộ; lý thuyết/thuật toán báo cáo | Châu | 3 | Đã hoàn thành — do Claude Code làm theo yêu cầu Huy, **chờ Châu review** | [Lõi](../src/pc.c), [thiết kế §11](design.md#11-tuần-3--nhiều-producerconsumer), [báo cáo nháp](final-report/bao-cao-nhap.md), [minh chứng](../results/week3/README.md), [báo cáo tuần](reports/week3.md) |
 | W3-H | Script test; xác thực dữ liệu/FIFO; kết quả; hướng dẫn chạy | Huy | 3 | Đã hoàn thành — do Claude Code làm theo yêu cầu Huy | [Script](../scripts/README.md), [bảng kết quả](../results/week3/results-table.md), [hướng dẫn chạy](run-guide.md), [minh chứng](../results/week3/README.md), [báo cáo tuần](reports/week3.md) |
-| W4-C | Bài toán; lý thuyết; thiết kế; thuật toán; nguyên lý/demo | Châu | 4 | Chưa bắt đầu | Chưa có |
-| W4-H | Kết quả test; minh chứng; hướng dẫn; gói nộp | Huy | 4 | Chưa bắt đầu | Chưa có |
-| W4-G | Đọc chéo code; luyện demo; chuẩn bị trả lời câu hỏi | Cả hai | 4 | Chưa bắt đầu | Chưa có |
+| W4-C | Rà soát kỹ thuật và chốt đặc tả máy in | Châu | 4 | Đã hoàn thành | [Đặc tả](printer-demo-design.md), [kết quả rà soát](reports/week4.md#2-kết-quả-phần-việc-châu-phụ-trách) |
+| W4-H | Phối hợp về CLI, log, dữ liệu mẫu và mốc hồi quy | Huy | 4 | Chưa kiểm chứng phần việc riêng | [Ghi nhận](reports/week4.md#3-phần-việc-huy) |
+| W4-G | Ghi mốc hồi quy chung và tiêu chí nghiệm thu máy in | Nhóm | 4 | Đã hoàn thành | [Mốc hồi quy](../results/week4/README.md), [ca nghiệm thu](printer-demo-design.md#điều-phối-và-nghiệm-thu) |
+| W5-C | Luồng gửi/in, FIFO, thời lượng in theo số trang và STOP | Châu | 5 | Đã hoàn thành | [Báo cáo](reports/week5.md), [ca một lệnh](../results/week5/README.md) |
+| W6-C | Mốc bắt đầu chờ, bắt đầu/kết thúc in, nhả ô và dừng các luồng | Châu | 6 | Đã hoàn thành | [Báo cáo](reports/week6.md), [ca đầy/rỗng và hồi quy](../results/week6/README.md) |
 
 W1-C và W1-H hoàn thành phần độc lập, minh chứng riêng được giữ nguyên. W1-C đã chạy 5 lần và clean/build/chạy lại, thử lỗi create lần 1/3. W1-H đã kiểm chứng môi trường máy Huy, ví dụ Châu đúng hash, bộ đệm 12/12 và sanitizer 11/11 ca thường. Codex xử lý xung đột và chốt giao diện theo yêu cầu Châu; không tuyên bố Huy phê duyệt hoặc hai người đã đọc chéo trực tiếp.
 
@@ -27,6 +29,8 @@ W1-C và W1-H hoàn thành phần độc lập, minh chứng riêng được gi�
 **Bản ghép Tuần 2 đã được Codex review và kiểm tra đạt theo yêu cầu:** build sạch, thread-demo, make test (buffer 12, lõi 8, lỗi/API 26, production thường/quiet 16, CLI sai 116), khung/liên kết/diff và hash nguồn đạt. Không phát hiện lỗi runtime cần sửa trong phạm vi 1P/1C; cập nhật tài liệu bàn giao, giữ nguyên minh chứng riêng Châu/Huy và Tuần 1. [Review chung](../results/week2/group-validation.md), [log thực chạy](../results/week2/group-review.log). Sanitizer dùng minh chứng cũ khớp nguồn, không ghi đã chạy mới. [PR #3](https://github.com/ndhuy1127/os-producer-consumer/pull/3) đã merge vào main ở `d125734` (13/10/2026, Asia/Saigon); sau khi lịch sử được viết lại, main trỏ `443c4dc` cùng nội dung ([chi tiết](#lịch-sử-git-viết-lại)). Không xác nhận Châu/Huy trực tiếp review/phê duyệt. Ngày 20/10/2026, bản `d125734` được chạy lại trên máy Huy và đạt ([log](../results/week2/huy-machine-recheck.log)).
 
 **Tuần 3 hoàn thành ngày 20/10/2026 (Asia/Saigon) trên `dev/huy`:** Claude Code thực hiện cả W3-C và W3-H theo yêu cầu của Huy, trên máy Huy; commit `b9cb5e3` (lõi), `8afc7e9` (CLI/log/script) và commit minh chứng/tài liệu. Lõi nhận P, C = 1..64 với ID p·K+j và C tín hiệu STOP; T06, T07, T08, T09 đều đạt; 16 preset lõi, 32 ca lỗi, 30 lần chạy CLI, 140 lần chạy lặp, ASan/UBSan và TSan không cảnh báo ([minh chứng](../results/week3/README.md)). Có [báo cáo nháp](final-report/bao-cao-nhap.md) và [hướng dẫn chạy](run-guide.md). **Châu chưa review W3-C và báo cáo nháp; hai thành viên chưa đọc chéo; chưa tạo PR vào main.**
+
+**Mốc Tuần 4 ngày 03/12/2026 (UTC).** Bản Tuần 3 đã tích hợp qua PR #4 tại `8078b90`. Đã rà soát lõi, chỉnh lập luận trong báo cáo nháp, chốt đặc tả máy in và ghi kết quả hồi quy trên bản nguồn sạch. Việc triển khai bắt đầu ở Tuần 5. [Báo cáo Tuần 4](reports/week4.md), [minh chứng](../results/week4/README.md)
 
 ## Lịch sử Git viết lại
 
