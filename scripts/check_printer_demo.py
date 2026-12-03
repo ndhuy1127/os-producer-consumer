@@ -13,6 +13,16 @@ JOBS = {
     "J03": ("C", "BaiTap.pdf", "3"),
     "J04": ("A", "PhuLuc.pdf", "1"),
 }
+EVENT_LABELS = {
+    "WAIT_SLOT": "CHỜ CHỖ TRỐNG",
+    "WAIT_ITEM": "MÁY CHỜ LỆNH",
+    "ENQUEUE": "ĐÃ GỬI",
+    "DEQUEUE": "ĐÃ LẤY LỆNH",
+    "PRINT_START": "BẮT ĐẦU IN",
+    "PRINT_DONE": "IN XONG",
+    "STOP_ENQUEUE": "GỬI STOP",
+    "STOP_DEQUEUE": "NHẬN STOP",
+}
 APP = "./bin/producer-consumer"
 HOOK = "./bin/main-hook-test"
 
@@ -26,7 +36,10 @@ def execute(binary, args, expected=0, mode=""):
 
 
 def fields(line):
-    return dict(word.split("=", 1) for word in line.split())
+    pairs = [word.split("=", 1) for word in line.split()]
+    result = dict(pairs)
+    assert len(result) == len(pairs), line
+    return result
 
 
 def verify_trace(scenario, output):
@@ -43,7 +56,8 @@ def verify_trace(scenario, output):
         event = fields(metadata)
         name, job = event["event"], event["id"]
         timestamp = int(event["t_ms"])
-        assert label and timestamp >= 0 and int(event["event_seq"]) == index, line
+        assert label == EVENT_LABELS.get(name), line
+        assert timestamp >= 0 and int(event["event_seq"]) == index, line
         assert (event["user"], event["file"], event["pages"]) == JOBS.get(job, ("-", "-", "-")), line
         events.append((name, job))
 
@@ -63,7 +77,7 @@ def verify_trace(scenario, output):
             assert int(event["op_seq"]) == last_op and int(event["enqueue_seq"]) == enqueue_seq, line
             assert int(event["capacity"]) == 2 and int(event["count_after"]) == len(queue) <= 2, line
         elif name == "PRINT_START":
-            assert job in JOBS and started is None and dequeued[-1] == job, line
+            assert job in JOBS and started is None and dequeued and dequeued[-1] == job, line
             started = (job, timestamp)
         elif name == "PRINT_DONE":
             assert started and started[0] == job, line
@@ -73,7 +87,8 @@ def verify_trace(scenario, output):
         elif name == "WAIT_SLOT":
             assert job in JOBS, line
             if scenario == "full" and job == "J04":
-                assert list(queue) == [("J02", 2), ("J03", 3)] and started[0] == "J01", line
+                assert list(queue) == [("J02", 2), ("J03", 3)], line
+                assert started and started[0] == "J01", line
         else:
             assert name == "WAIT_ITEM" and job == "-", line
 
@@ -122,7 +137,13 @@ def verify_errors():
         assert summary["stop_enqueued"] == summary["stop_dequeued"] == str(int(failing_create > 1)), summary
         assert summary["run_status"] == "1", summary
         print(f"PASS printer-create-{failing_create} joined={workers} exit=1")
-    print(f"Printer errors PASS: invalid={len(invalid)} (production+hook), help=1, create_errors=4")
+
+    with open("/dev/full", "wb") as output:
+        run = subprocess.run([APP, "--printer-demo", "one"], stdout=output, stderr=subprocess.PIPE,
+                             encoding="utf-8", timeout=10)
+    assert run.returncode == 1 and run.stderr.startswith("printer demo: log output failed:"), run
+    print("PASS printer-output-error exit=1")
+    print(f"Printer errors PASS: invalid={len(invalid)} (production+hook), help=1, create_errors=4, output_errors=1")
 
 
 def main():

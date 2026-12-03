@@ -14,7 +14,10 @@ Quan sát được lúc máy chờ lệnh và lúc người gửi thiếu ô, ki
 
 ## 3. Phần việc Huy
 
-Chưa có ghi nhận riêng về triển khai hoặc kiểm thử của Huy trong lần bàn giao này.
+| Nhiệm vụ | Việc thực tế đã làm | Trạng thái | Minh chứng |
+| --- | --- | --- | --- |
+| Nhật ký terminal và tổng kết | Kiểm tra nhãn tiếng Việt ứng với từng sự kiện, các trường ID/người gửi/tệp/số trang và tổng tài liệu/trang. Thử chuyển stdout vào `/dev/full` để xác nhận lỗi ghi được báo trên stderr và trả mã 1. | Đã hoàn thành | [Bộ kiểm thử](../../scripts/check_printer_demo.py), [log hồi quy](../../results/week6/huy-regression.log) |
+| Ca đầy, rỗng và đối chiếu theo ID | Dựng lại FIFO từ log. Ca rỗng ghi máy chờ trước khi J01 vào hàng. Ca đầy ghi J04 chờ khi J02 và J03 chiếm hai ô, rồi J04 vào sau khi lấy J02. Đối chiếu lượt gửi, lấy và in xong từng ID, tổng 4 tài liệu/14 trang. | Đã hoàn thành | [Dấu vết và kết quả](../../results/week6/huy-printer-demo.log) |
 
 ## 4. Kết quả tích hợp và kiểm thử của nhóm
 

@@ -16,3 +16,16 @@ Lần chạy `make test-stress` đầu báo lệch thời gian tệp. Lần ki�
 - [Dấu vết terminal và chạy lặp ca máy in](printer-demo.log)
 - [Log build và hồi quy](regression.log)
 - [Log sanitizer và cấu hình](sanitizers.log)
+
+## Đối chiếu phần Huy
+
+Lần kiểm tra dùng bản nguồn sạch `35d2318` với bộ kiểm thử máy in đã bổ sung đối chiếu nhãn terminal. Cùng chương trình xử lý lệnh theo dữ liệu đã tích hợp ở PR #5. [SHA-256 nguồn thực chạy](huy-source.sha256)
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `python3 scripts/check_printer_demo.py --trace` | Đạt ba ca chính. Nhật ký khớp nhãn tiếng Việt và siêu dữ liệu theo ID. Ca đầy in đúng 4 tài liệu/14 trang. Đầu ghi `/dev/full` làm chương trình báo lỗi và thoát 1. |
+| `python3 scripts/check_printer_demo.py --scenario empty --scenario full` | Bốn lần chạy thêm đều đạt. Tính cả lượt có dấu vết, mỗi ca `empty` và `full` đạt 5/5. |
+| `make -B test test-stress` | Đạt hồi quy và 140/140 lượt chạy lặp của chế độ lõi, mã thoát 0. |
+
+- [Log các ca máy in và chạy lặp](huy-printer-demo.log)
+- [Log kiểm thử hồi quy](huy-regression.log)

@@ -1,0 +1,16 @@
+Date: 2026-12-03 UTC
+Base: 35d2318f9f0126db8b2eab75c8721869144ba564
+Source: clean archive plus updated printer checker
+Source hashes: results/week6/huy-source.sha256
+
+$ python3 scripts/check_printer_demo.py --scenario one --trace
+$ ./bin/producer-consumer --printer-demo one
+t_ms=0 event_seq=1 event=ENQUEUE id=J01 user=A file=BaoCao.pdf pages=8 op_seq=1 enqueue_seq=1 count_after=1 capacity=2 | ĐÃ GỬI
+t_ms=0 event_seq=2 event=DEQUEUE id=J01 user=A file=BaoCao.pdf pages=8 op_seq=2 enqueue_seq=1 count_after=0 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=0 event_seq=3 event=PRINT_START id=J01 user=A file=BaoCao.pdf pages=8 | BẮT ĐẦU IN
+t_ms=0 event_seq=4 event=STOP_ENQUEUE id=- user=- file=- pages=- op_seq=3 enqueue_seq=2 count_after=1 capacity=2 | GỬI STOP
+t_ms=1600 event_seq=5 event=PRINT_DONE id=J01 user=A file=BaoCao.pdf pages=8 | IN XONG
+t_ms=1600 event_seq=6 event=STOP_DEQUEUE id=- user=- file=- pages=- op_seq=4 enqueue_seq=2 count_after=0 capacity=2 | NHẬN STOP
+printer: documents=1 pages=8 final_count=0 stop_enqueued=1 stop_dequeued=1 created=1P/1C joined=1P/1C verification=PASS run_status=0
+PASS printer=one documents=1 pages=8 exit=0
+exit_code=0

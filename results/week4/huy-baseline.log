@@ -1,0 +1,20 @@
+Date: 2026-12-03 UTC
+Source: clean archive of 8078b902362325c202cd31594f1d5e3818a375d6
+Scope: Week 4 baseline before printer mode
+
+$ uname -srm
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64
+$ cc --version
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+$ make --version
+GNU Make 4.3
+$ python3 --version
+Python 3.12.3
+
+$ make -B test
+(selected summaries and diagnostics)
+Sequential buffer tests: 12/12 PASS
+Core preset tests: 16/16 PASS
+Error tests: 32/32 PASS
+CLI/log PASS: runtime=30 invalid=114 (production+hook), help=2, parser_bounds=6, formatter=8, main_errors=6
+exit_code=0

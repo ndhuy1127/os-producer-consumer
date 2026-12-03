@@ -1,0 +1,76 @@
+Date: 2026-12-03 UTC
+Base: 35d2318f9f0126db8b2eab75c8721869144ba564
+Source: clean archive plus updated printer checker
+Source hashes: results/week6/huy-source.sha256
+
+$ python3 scripts/check_printer_demo.py --trace
+$ ./bin/producer-consumer --printer-demo one
+t_ms=0 event_seq=1 event=WAIT_ITEM id=- user=- file=- pages=- | MÁY CHỜ LỆNH
+t_ms=0 event_seq=2 event=ENQUEUE id=J01 user=A file=BaoCao.pdf pages=8 op_seq=1 enqueue_seq=1 count_after=1 capacity=2 | ĐÃ GỬI
+t_ms=0 event_seq=3 event=DEQUEUE id=J01 user=A file=BaoCao.pdf pages=8 op_seq=2 enqueue_seq=1 count_after=0 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=0 event_seq=4 event=PRINT_START id=J01 user=A file=BaoCao.pdf pages=8 | BẮT ĐẦU IN
+t_ms=0 event_seq=5 event=STOP_ENQUEUE id=- user=- file=- pages=- op_seq=3 enqueue_seq=2 count_after=1 capacity=2 | GỬI STOP
+t_ms=1600 event_seq=6 event=PRINT_DONE id=J01 user=A file=BaoCao.pdf pages=8 | IN XONG
+t_ms=1600 event_seq=7 event=STOP_DEQUEUE id=- user=- file=- pages=- op_seq=4 enqueue_seq=2 count_after=0 capacity=2 | NHẬN STOP
+printer: documents=1 pages=8 final_count=0 stop_enqueued=1 stop_dequeued=1 created=1P/1C joined=1P/1C verification=PASS run_status=0
+PASS printer=one documents=1 pages=8 exit=0
+$ ./bin/producer-consumer --printer-demo empty
+t_ms=0 event_seq=1 event=WAIT_ITEM id=- user=- file=- pages=- | MÁY CHỜ LỆNH
+t_ms=0 event_seq=2 event=ENQUEUE id=J01 user=A file=BaoCao.pdf pages=8 op_seq=1 enqueue_seq=1 count_after=1 capacity=2 | ĐÃ GỬI
+t_ms=0 event_seq=3 event=DEQUEUE id=J01 user=A file=BaoCao.pdf pages=8 op_seq=2 enqueue_seq=1 count_after=0 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=0 event_seq=4 event=PRINT_START id=J01 user=A file=BaoCao.pdf pages=8 | BẮT ĐẦU IN
+t_ms=0 event_seq=5 event=STOP_ENQUEUE id=- user=- file=- pages=- op_seq=3 enqueue_seq=2 count_after=1 capacity=2 | GỬI STOP
+t_ms=1600 event_seq=6 event=PRINT_DONE id=J01 user=A file=BaoCao.pdf pages=8 | IN XONG
+t_ms=1600 event_seq=7 event=STOP_DEQUEUE id=- user=- file=- pages=- op_seq=4 enqueue_seq=2 count_after=0 capacity=2 | NHẬN STOP
+printer: documents=1 pages=8 final_count=0 stop_enqueued=1 stop_dequeued=1 created=1P/1C joined=1P/1C verification=PASS run_status=0
+PASS printer=empty documents=1 pages=8 exit=0
+$ ./bin/producer-consumer --printer-demo full
+t_ms=0 event_seq=1 event=WAIT_ITEM id=- user=- file=- pages=- | MÁY CHỜ LỆNH
+t_ms=0 event_seq=2 event=ENQUEUE id=J01 user=A file=BaoCao.pdf pages=8 op_seq=1 enqueue_seq=1 count_after=1 capacity=2 | ĐÃ GỬI
+t_ms=0 event_seq=3 event=DEQUEUE id=J01 user=A file=BaoCao.pdf pages=8 op_seq=2 enqueue_seq=1 count_after=0 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=0 event_seq=4 event=PRINT_START id=J01 user=A file=BaoCao.pdf pages=8 | BẮT ĐẦU IN
+t_ms=0 event_seq=5 event=ENQUEUE id=J02 user=B file=DeCuong.pdf pages=2 op_seq=3 enqueue_seq=2 count_after=1 capacity=2 | ĐÃ GỬI
+t_ms=0 event_seq=6 event=ENQUEUE id=J03 user=C file=BaiTap.pdf pages=3 op_seq=4 enqueue_seq=3 count_after=2 capacity=2 | ĐÃ GỬI
+t_ms=0 event_seq=7 event=WAIT_SLOT id=J04 user=A file=PhuLuc.pdf pages=1 | CHỜ CHỖ TRỐNG
+t_ms=1600 event_seq=8 event=PRINT_DONE id=J01 user=A file=BaoCao.pdf pages=8 | IN XONG
+t_ms=1600 event_seq=9 event=DEQUEUE id=J02 user=B file=DeCuong.pdf pages=2 op_seq=5 enqueue_seq=2 count_after=1 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=1600 event_seq=10 event=PRINT_START id=J02 user=B file=DeCuong.pdf pages=2 | BẮT ĐẦU IN
+t_ms=1600 event_seq=11 event=ENQUEUE id=J04 user=A file=PhuLuc.pdf pages=1 op_seq=6 enqueue_seq=4 count_after=2 capacity=2 | ĐÃ GỬI
+t_ms=2000 event_seq=12 event=PRINT_DONE id=J02 user=B file=DeCuong.pdf pages=2 | IN XONG
+t_ms=2000 event_seq=13 event=DEQUEUE id=J03 user=C file=BaiTap.pdf pages=3 op_seq=7 enqueue_seq=3 count_after=1 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=2000 event_seq=14 event=PRINT_START id=J03 user=C file=BaiTap.pdf pages=3 | BẮT ĐẦU IN
+t_ms=2000 event_seq=15 event=STOP_ENQUEUE id=- user=- file=- pages=- op_seq=8 enqueue_seq=5 count_after=2 capacity=2 | GỬI STOP
+t_ms=2600 event_seq=16 event=PRINT_DONE id=J03 user=C file=BaiTap.pdf pages=3 | IN XONG
+t_ms=2600 event_seq=17 event=DEQUEUE id=J04 user=A file=PhuLuc.pdf pages=1 op_seq=9 enqueue_seq=4 count_after=1 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=2600 event_seq=18 event=PRINT_START id=J04 user=A file=PhuLuc.pdf pages=1 | BẮT ĐẦU IN
+t_ms=2801 event_seq=19 event=PRINT_DONE id=J04 user=A file=PhuLuc.pdf pages=1 | IN XONG
+t_ms=2801 event_seq=20 event=STOP_DEQUEUE id=- user=- file=- pages=- op_seq=10 enqueue_seq=5 count_after=0 capacity=2 | NHẬN STOP
+printer: documents=4 pages=14 final_count=0 stop_enqueued=1 stop_dequeued=1 created=3P/1C joined=3P/1C verification=PASS run_status=0
+PASS printer=full documents=4 pages=14 exit=0
+PASS printer-create-1 joined=0P/0C exit=1
+PASS printer-create-2 joined=0P/1C exit=1
+PASS printer-create-3 joined=1P/1C exit=1
+PASS printer-create-4 joined=2P/1C exit=1
+PASS printer-output-error exit=1
+Printer errors PASS: invalid=6 (production+hook), help=1, create_errors=4, output_errors=1
+exit_code=0
+
+$ python3 scripts/check_printer_demo.py --scenario empty --scenario full
+PASS printer=empty documents=1 pages=8 exit=0
+PASS printer=full documents=4 pages=14 exit=0
+exit_code=0
+
+$ python3 scripts/check_printer_demo.py --scenario empty --scenario full
+PASS printer=empty documents=1 pages=8 exit=0
+PASS printer=full documents=4 pages=14 exit=0
+exit_code=0
+
+$ python3 scripts/check_printer_demo.py --scenario empty --scenario full
+PASS printer=empty documents=1 pages=8 exit=0
+PASS printer=full documents=4 pages=14 exit=0
+exit_code=0
+
+$ python3 scripts/check_printer_demo.py --scenario empty --scenario full
+PASS printer=empty documents=1 pages=8 exit=0
+PASS printer=full documents=4 pages=14 exit=0
+exit_code=0
