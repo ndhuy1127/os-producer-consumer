@@ -13,10 +13,12 @@ Trạng thái hợp lệ: **Chưa bắt đầu**, **Đang thực hiện**, **Đ�
 | W3-C | Nhiều luồng; ID riêng; rà soát đồng bộ; lý thuyết/thuật toán báo cáo | Châu | 3 | Đã hoàn thành — do Claude Code làm theo yêu cầu Huy, **chờ Châu review** | [Lõi](../src/pc.c), [thiết kế §11](design.md#11-tuần-3--nhiều-producerconsumer), [báo cáo nháp](final-report/bao-cao-nhap.md), [minh chứng](../results/week3/README.md), [báo cáo tuần](reports/week3.md) |
 | W3-H | Script test; xác thực dữ liệu/FIFO; kết quả; hướng dẫn chạy | Huy | 3 | Đã hoàn thành — do Claude Code làm theo yêu cầu Huy | [Script](../scripts/README.md), [bảng kết quả](../results/week3/results-table.md), [hướng dẫn chạy](run-guide.md), [minh chứng](../results/week3/README.md), [báo cáo tuần](reports/week3.md) |
 | W4-C | Rà soát kỹ thuật và chốt đặc tả máy in | Châu | 4 | Đã hoàn thành | [Đặc tả](printer-demo-design.md), [kết quả rà soát](reports/week4.md#2-kết-quả-phần-việc-châu-phụ-trách) |
-| W4-H | Phối hợp về CLI, log, dữ liệu mẫu và mốc hồi quy | Huy | 4 | Chưa kiểm chứng phần việc riêng | [Ghi nhận](reports/week4.md#3-phần-việc-huy) |
+| W4-H | Đối chiếu CLI, mẫu log, dữ liệu và chạy lại mốc hồi quy | Huy | 4 | Đã hoàn thành | [Ghi nhận](reports/week4.md#3-phần-việc-huy), [log mốc trước demo](../results/week4/huy-baseline.log) |
 | W4-G | Ghi mốc hồi quy chung và tiêu chí nghiệm thu máy in | Nhóm | 4 | Đã hoàn thành | [Mốc hồi quy](../results/week4/README.md), [ca nghiệm thu](printer-demo-design.md#điều-phối-và-nghiệm-thu) |
 | W5-C | Luồng gửi/in, FIFO, thời lượng in theo số trang và STOP | Châu | 5 | Đã hoàn thành | [Báo cáo](reports/week5.md), [ca một lệnh](../results/week5/README.md) |
+| W5-H | Dữ liệu mẫu, chọn kịch bản CLI và kiểm tra ca một lệnh | Huy | 5 | Đã hoàn thành | [Ghi nhận](reports/week5.md#3-phần-việc-huy), [log ca một lệnh](../results/week5/huy-one.log) |
 | W6-C | Mốc bắt đầu chờ, bắt đầu/kết thúc in, nhả ô và dừng các luồng | Châu | 6 | Đã hoàn thành | [Báo cáo](reports/week6.md), [ca đầy/rỗng và hồi quy](../results/week6/README.md) |
+| W6-H | Nhật ký terminal, tổng kết và đối chiếu ca đầy/rỗng theo ID | Huy | 6 | Đã hoàn thành | [Ghi nhận](reports/week6.md#3-phần-việc-huy), [log ca máy in](../results/week6/huy-printer-demo.log) |
 
 W1-C và W1-H hoàn thành phần độc lập, minh chứng riêng được giữ nguyên. W1-C đã chạy 5 lần và clean/build/chạy lại, thử lỗi create lần 1/3. W1-H đã kiểm chứng môi trường máy Huy, ví dụ Châu đúng hash, bộ đệm 12/12 và sanitizer 11/11 ca thường. Codex xử lý xung đột và chốt giao diện theo yêu cầu Châu; không tuyên bố Huy phê duyệt hoặc hai người đã đọc chéo trực tiếp.
 

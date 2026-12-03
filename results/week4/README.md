@@ -11,3 +11,5 @@ Kiểm tra ngày 03/12/2026 (UTC), trên bản giải nén sạch từ commit `8
 Lần chạy `make test-stress` đầu báo lệch thời gian tệp build. Lần kiểm tra lại dùng bản giải nén mới với `tar -m` và buộc biên dịch lại bằng `make -B`. Cảnh báo không xuất hiện ở lần kiểm tra lại.
 
 Đây là mốc hồi quy của chương trình Producer–Consumer hiện có. Các tình huống máy in dự kiến được ghi trong [đặc tả Tuần 4](../../docs/printer-demo-design.md#điều-phối-và-nghiệm-thu).
+
+Lần đối chiếu cho phần Huy chạy `make -B test` từ bản sạch của cùng commit `8078b90`, trên máy đang dùng cho bàn giao. Kết quả đạt 12/12 ca bộ đệm, 16/16 ca lõi, 32/32 ca tiêm lỗi và 30/30 lượt CLI, mã thoát 0. [Log lần đối chiếu](huy-baseline.log)

@@ -26,7 +26,8 @@ Mốc nguồn `8078b90` trên `dev/chau`, đã tích hợp vào `main` qua PR #4
 | Nhiệm vụ | Việc thực tế đã làm | Trạng thái | Minh chứng |
 | --- | --- | --- | --- |
 | Phối hợp chốt phạm vi | Châu xác nhận Huy đồng ý để Châu chốt dự án. | Đã ghi nhận | Xác nhận của Châu |
-| Phần kiểm tra hoặc hiện vật riêng | Chưa có ghi nhận riêng trong lần bàn giao này. | Chưa kiểm chứng | — |
+| Giao diện demo, dữ liệu và mẫu log | Đối chiếu ba giá trị `one`, `empty`, `full`; bốn ID J01–J04 có siêu dữ liệu theo đặc tả. Dấu vết in sau khi join, có nhãn tiếng Việt và số ô sau mỗi thao tác hàng đợi. | Đã hoàn thành | [Dữ liệu mẫu](../printer-demo-design.md#cấu-hình-và-dữ-liệu), [giao diện và log](../printer-demo-design.md#giao-diện-và-nhật-ký) |
+| Mốc so sánh trước khi thêm demo | Chạy lại `make -B test` từ bản nguồn sạch `8078b90`. Bốn nhóm hồi quy lõi đều đạt, mã thoát 0. | Đã hoàn thành | [Log mốc trước demo](../../results/week4/huy-baseline.log) |
 
 ## 4. Kết quả tích hợp và kiểm thử của nhóm
 

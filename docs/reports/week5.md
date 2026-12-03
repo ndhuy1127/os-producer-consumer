@@ -14,7 +14,10 @@ Chạy ca một lệnh trên terminal bằng luồng gửi và luồng máy in, 
 
 ## 3. Phần việc Huy
 
-Chưa có ghi nhận riêng về triển khai hoặc kiểm thử của Huy trong lần bàn giao này.
+| Nhiệm vụ | Việc thực tế đã làm | Trạng thái | Minh chứng |
+| --- | --- | --- | --- |
+| Danh sách lệnh mẫu và lựa chọn CLI | Kiểm tra bảng siêu dữ liệu đã tích hợp cho J01–J04. Đối chiếu mã lệnh, người gửi, tên tệp và số trang với đặc tả. Xác nhận `--printer-demo one` chọn đúng J01. | Đã hoàn thành | [Dữ liệu mẫu](../printer-demo-design.md#cấu-hình-và-dữ-liệu), [tùy chọn CLI](../../src/cli.c), [dữ liệu chạy](../../src/printer_demo.c) |
+| Kiểm tra ca một lệnh | Chạy ca `one` qua CLI. Dấu vết xác nhận A gửi J01 (`BaoCao.pdf`, 8 trang), in xong đúng một lần, nhận một STOP và tự thoát mã 0. | Đã hoàn thành | [Log kiểm tra](../../results/week5/huy-one.log) |
 
 ## 4. Kết quả tích hợp và kiểm thử của nhóm
 
