@@ -2,7 +2,7 @@
 
 Bài tập lớn môn Hệ điều hành. Giảng viên: Nguyễn Quang Minh. Nhóm: Lê Hải Châu (20233283), Nguyễn Đức Huy (20233448).
 
-> **Trạng thái:** bản nháp cuối Tuần 3. Phần lý thuyết/thuật toán (mục 2, 4, 5) thuộc phân công của Châu, phần kiểm thử/kết quả/hướng dẫn chạy (mục 7, 8) thuộc phân công của Huy. Toàn bộ bản nháp do Claude Code soạn theo yêu cầu của Huy, dựa trên mã nguồn và minh chứng thực chạy trong repository; **Châu chưa đọc và xác nhận**. Bản hoàn chỉnh, slide và phần trình bày thuộc Tuần 4.
+> **Trạng thái:** bản nháp của lõi Producer–Consumer Tuần 3. Phần lý thuyết/thuật toán (mục 2, 4, 5) thuộc phân công của Châu, phần kiểm thử/kết quả/hướng dẫn chạy (mục 7, 8) thuộc phân công của Huy. Các chỉnh lý kỹ thuật được ghi trong [báo cáo Tuần 4](../reports/week4.md). Báo cáo và slide cho phần mô phỏng thuộc Tuần 7–8.
 
 ## 1. Bài toán
 
@@ -96,7 +96,7 @@ main:
     kiểm chứng; hủy semaphore; giải phóng bộ nhớ
 ```
 
-`wait(empty/full)` được cài bằng `sem_trywait` trước: thành công thì đã có quyền; nếu `EAGAIN` thì ghi nhận "đã phải chờ" (WAIT_SLOT/WAIT_ITEM) rồi gọi `sem_wait`. Mọi `sem_wait` thử lại khi gặp `EINTR`.
+`wait(empty/full)` thử `sem_trywait` trước. Khi thành công, luồng đã giữ quyền. Khi gặp `EAGAIN`, luồng gọi `sem_wait` và lý do `WAIT_SLOT`/`WAIT_ITEM` được lưu cùng bản ghi push/pop sau đó. Lý do này phản ánh việc thiếu quyền tại lần thử. `count` được chụp riêng dưới `guard` tại thao tác hàng đợi. Các lời gọi chờ thử lại khi gặp `EINTR`.
 
 **Xử lý lỗi.** Lỗi cấp phát hoặc khởi tạo semaphore: dọn phần đã tạo, chưa tạo luồng nào. Tạo consumer lỗi giữa chừng: không tạo producer, gửi STOP cho các consumer đã chạy và join chúng. Tạo producer lỗi giữa chừng: join các producer đã chạy, gửi C STOP, join mọi consumer; phiên chạy trả mã lỗi 1. Lỗi semaphore hoặc join trong khi chạy không thể phục hồi an toàn, nên chương trình in lỗi và kết thúc toàn tiến trình với mã 1 thay vì treo hoặc giải phóng bộ nhớ khi luồng khác còn dùng.
 
@@ -106,9 +106,9 @@ main:
 
 **(b) Không mất, không lặp, FIFO.** `guard` làm cho các thao tác trên bộ đệm diễn ra lần lượt; bộ đệm vòng là hàng đợi, nên thứ tự lấy ra đúng bằng thứ tự đưa vào (theo thứ tự thực sự trong `guard`, không phải thứ tự tạo ID hay thứ tự in). Mỗi push ghi vào một ô chưa bị chiếm và mỗi pop đọc đúng một ô rồi giải phóng nó, nên mỗi phần tử được lấy đúng một lần. Một producer đưa các phần tử của mình vào theo j tăng dần, nên chúng cũng được lấy ra theo j tăng dần.
 
-**(c) Không bế tắc.** Mỗi luồng giữ nhiều nhất một quyền `empty` hoặc `full` khi chờ `guard`, và không bao giờ chờ `empty`/`full` trong lúc giữ `guard`; `guard` chỉ được giữ trong một đoạn push/pop hữu hạn. Do đó không có vòng chờ. Nếu mọi producer đang chờ `empty` thì mọi chỗ đã bị chiếm bởi phần tử đã push xong, nên `full` > 0 và consumer (chưa nhận STOP) lấy được phần tử. Nếu consumer chờ `full` sau khi producer hết việc thì main sẽ đưa STOP vào.
+**(c) Không bế tắc.** Luồng giữ `guard` chỉ thực hiện một đoạn hữu hạn rồi nhả `guard` và công bố quyền đối ứng. Luồng đợi `empty` hoặc `full` chưa lấy `guard`. Quyền có thể đã được một luồng giữ trước push/pop hoặc chưa được đăng sau push/pop, nên giá trị semaphore có thể lệch tạm thời so với số ô trong bộ đệm. Các đoạn chuyển tiếp này tiến được khi luồng sẵn sàng được lập lịch. Khi mọi chuyển tiếp đã hoàn tất, hàng đầy cho phép consumer tiếp tục, còn hàng rỗng cho phép producer hoặc main enqueue. Sau khi join hết producer, main cung cấp STOP cho các consumer còn đợi.
 
-**(d) Kết thúc hữu hạn.** Mỗi producer chỉ lặp K lần nên kết thúc. Sau khi join hết producer, mọi DATA đã nằm trong hàng đợi trước mọi STOP, nên theo FIFO consumer lấy hết DATA trước khi gặp STOP đầu tiên. Có đúng C STOP cho C consumer, mỗi consumer dừng ngay ở STOP đầu tiên nên lấy nhiều nhất một STOP; khi còn consumer sống thì hàng đợi vẫn được rút nên main luôn đưa được STOP tiếp theo vào, kể cả khi C > N. Vì vậy mỗi consumer nhận đúng một STOP và main join được tất cả.
+**(d) Kết thúc hữu hạn.** Theo lập luận tiến triển ở trên, mỗi producer hoàn tất K lượt enqueue rồi kết thúc. Sau khi main join hết producer, mọi DATA đã được enqueue. Các DATA còn đợi đứng trước mọi STOP, nên consumer lấy hết DATA trước khi lấy STOP đầu tiên. Mỗi consumer dừng khi lấy STOP đầu tiên. Khi main còn STOP cần gửi, vẫn có consumer tiếp tục rút hàng, kể cả khi C > N. Main join đủ C consumer để xác nhận mọi lượt xử lý đã kết thúc.
 
 **(e) Giới hạn.** Không có bảo đảm công bằng: `sem_post` không quy định luồng nào được đánh thức, nên số DATA mỗi consumer xử lý thay đổi giữa các lần chạy (đo được ở mục 7). Điều này không ảnh hưởng tính đúng vì tổng dữ liệu là hữu hạn. Lập luận trên giả định bộ lập lịch cho mọi luồng sẵn sàng có cơ hội chạy.
 
@@ -192,7 +192,7 @@ make test-stress
 - Lỗi semaphore/join khi đang chạy dẫn tới kết thúc toàn tiến trình, không phải cơ chế dừng có phối hợp.
 - Bản ghi thao tác chiếm bộ nhớ O(P·K + C); log in sau khi chạy, không phải log thời gian thực.
 - Chưa đối chiếu giáo trình *Modern Operating Systems* (Tanenbaum, Bos); nguồn đã đối chiếu chỉ là các trang man Linux bên dưới.
-- Tuần 4: Châu đọc và xác nhận/sửa mục 2–5; hai thành viên đọc chéo code; hoàn thiện báo cáo, slide và demo.
+- Phần mở rộng máy in triển khai theo [đặc tả Tuần 4](../printer-demo-design.md). Báo cáo cuối kỳ sẽ bổ sung mô hình, ca kiểm thử, minh chứng và hướng dẫn khi chế độ mô phỏng chạy được.
 
 ## Tài liệu tham khảo
 

@@ -1,0 +1,94 @@
+Week 4 baseline - 2026-12-03 UTC
+Source: clean archive of 8078b902362325c202cd31594f1d5e3818a375d6
+$ uname -srm
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64
+$ cc --version
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+$ make --version
+GNU Make 4.3
+$ python3 --version
+Python 3.12.3
+
+$ make test
+(selected build lines and test summaries)
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/buffer.c -o build/buffer.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -DBUFFER_TEST_WRAP_ALLOC -c tests/test_buffer.c -o build/test_buffer.o
+cc  build/buffer.o build/test_buffer.o -Wl,--wrap=malloc,--wrap=free -pthread -o bin/buffer-test
+Sequential buffer tests: 12/12 PASS
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/pc.c -o build/pc.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_pc.c -o build/test_pc.o
+cc  build/buffer.o build/pc.o build/test_pc.o -pthread -o bin/pc-test
+Core preset tests: 16/16 PASS
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_pc_faults.c -o build/test_pc_faults.o
+cc  build/buffer.o build/pc.o build/test_pc_faults.o -Wl,--wrap=sem_init -Wl,--wrap=sem_wait -Wl,--wrap=sem_trywait -Wl,--wrap=sem_post -Wl,--wrap=sem_destroy -Wl,--wrap=pthread_create -Wl,--wrap=pthread_join -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=free -Wl,--wrap=buffer_push -Wl,--wrap=buffer_pop -pthread -o bin/pc-error-test
+Error tests: 32/32 PASS
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/cli.c -o build/cli.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_cli.c -o build/test_cli.o
+cc  build/buffer.o build/pc.o build/cli.o build/test_cli.o -pthread -o bin/cli-parse-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/runtime_log.c -o build/runtime_log.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_runtime_log.c -o build/test_runtime_log.o
+cc  build/runtime_log.o build/test_runtime_log.o -pthread -o bin/log-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/main.c -o build/main.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_main_hooks.c -o build/test_main_hooks.o
+cc  build/buffer.o build/cli.o build/main.o build/pc.o build/runtime_log.o build/test_main_hooks.o -Wl,--wrap=pc_run -Wl,--wrap=pc_result_destroy -Wl,--wrap=pthread_create -Wl,--wrap=sem_init -Wl,--wrap=sem_destroy -pthread -o bin/main-hook-test
+cc  build/buffer.o build/cli.o build/main.o build/pc.o build/runtime_log.o -pthread -o bin/producer-consumer
+CLI/log PASS: runtime=30 invalid=114 (production+hook), help=2, parser_bounds=6, formatter=8, main_errors=6
+exit_code=0
+
+$ make test-stress
+make: Warning: File 'bin/producer-consumer' has modification time 303 s in the future
+python3 scripts/check_stress.py
+PASS stress=T06a runs=20/20 DATA/run=300 time=0.003-0.004s
+PASS stress=T06b runs=20/20 DATA/run=200 time=0.002-0.003s
+PASS stress=T07 runs=20/20 DATA/run=40000 time=0.151-0.169s
+PASS stress=T09a runs=20/20 DATA/run=0 time=0.001-0.003s
+PASS stress=T09b runs=20/20 DATA/run=60 time=0.205-0.207s
+PASS stress=N1-8P8C runs=20/20 DATA/run=4000 time=0.034-0.053s
+PASS stress=max-workers runs=20/20 DATA/run=6400 time=0.022-0.029s
+| Cấu hình | N/P/C/K/Dp/Dc | Lần chạy đạt | DATA mỗi lần | Thời gian (s) | count tối đa | Snapshot đầy | WAIT_SLOT | WAIT_ITEM | DATA còn đợi khi STOP | DATA ít/nhiều nhất của 1 consumer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T06a | 3/3/2/100/0/0 | 20/20 | 300 | 0.003–0.004 | 3 | 94–182 | 126–189 | 51–109 | 0 | 102–198 |
+| T06b | 2/2/5/100/0/0 | 20/20 | 200 | 0.002–0.003 | 2 | 48–82 | 14–73 | 136–169 | 0 | 25–58 |
+| T07 | 16/4/3/10000/0/0 | 20/20 | 40000 | 0.151–0.169 | 16 | 3913–5058 | 7114–8268 | 3308–3974 | 0 | 12072–14885 |
+| T09a | 1/1/4/0/0/0 | 20/20 | 0 | 0.001–0.003 | 1 | 4 | 3 | 4 | 0 | 0 |
+| T09b | 2/2/3/30/0/10 | 20/20 | 60 | 0.205–0.207 | 2 | 40–46 | 40–49 | 3–13 | 0–2 | 20 |
+| N1-8P8C | 1/8/8/500/0/0 | 20/20 | 4000 | 0.034–0.053 | 1 | 4008 | 2208–2561 | 2294–2581 | 0 | 434–565 |
+| max-workers | 64/64/64/100/0/0 | 20/20 | 6400 | 0.022–0.029 | 21–52 | 0 | 0–1018 | 2825–4028 | 0–1 | 27–202 |
+Stress PASS: 7 configurations, 140 runs
+make: warning:  Clock skew detected.  Your build may be incomplete.
+exit_code=0
+
+Recheck: fresh archive of 8078b902362325c202cd31594f1d5e3818a375d6, extracted with tar -m
+$ make -B test test-stress
+(selected build lines, diagnostics and test summaries)
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/buffer.c -o build/buffer.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -DBUFFER_TEST_WRAP_ALLOC -c tests/test_buffer.c -o build/test_buffer.o
+cc  build/buffer.o build/test_buffer.o -Wl,--wrap=malloc,--wrap=free -pthread -o bin/buffer-test
+Sequential buffer tests: 12/12 PASS
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/pc.c -o build/pc.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_pc.c -o build/test_pc.o
+cc  build/buffer.o build/pc.o build/test_pc.o -pthread -o bin/pc-test
+Core preset tests: 16/16 PASS
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_pc_faults.c -o build/test_pc_faults.o
+cc  build/buffer.o build/pc.o build/test_pc_faults.o -Wl,--wrap=sem_init -Wl,--wrap=sem_wait -Wl,--wrap=sem_trywait -Wl,--wrap=sem_post -Wl,--wrap=sem_destroy -Wl,--wrap=pthread_create -Wl,--wrap=pthread_join -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=free -Wl,--wrap=buffer_push -Wl,--wrap=buffer_pop -pthread -o bin/pc-error-test
+Error tests: 32/32 PASS
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/cli.c -o build/cli.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_cli.c -o build/test_cli.o
+cc  build/buffer.o build/pc.o build/cli.o build/test_cli.o -pthread -o bin/cli-parse-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/runtime_log.c -o build/runtime_log.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_runtime_log.c -o build/test_runtime_log.o
+cc  build/runtime_log.o build/test_runtime_log.o -pthread -o bin/log-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/main.c -o build/main.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_main_hooks.c -o build/test_main_hooks.o
+cc  build/buffer.o build/cli.o build/main.o build/pc.o build/runtime_log.o build/test_main_hooks.o -Wl,--wrap=pc_run -Wl,--wrap=pc_result_destroy -Wl,--wrap=pthread_create -Wl,--wrap=sem_init -Wl,--wrap=sem_destroy -pthread -o bin/main-hook-test
+cc  build/buffer.o build/cli.o build/main.o build/pc.o build/runtime_log.o -pthread -o bin/producer-consumer
+CLI/log PASS: runtime=30 invalid=114 (production+hook), help=2, parser_bounds=6, formatter=8, main_errors=6
+PASS stress=T06a runs=20/20 DATA/run=300 time=0.003-0.004s
+PASS stress=T06b runs=20/20 DATA/run=200 time=0.002-0.003s
+PASS stress=T07 runs=20/20 DATA/run=40000 time=0.153-0.179s
+PASS stress=T09a runs=20/20 DATA/run=0 time=0.001-0.003s
+PASS stress=T09b runs=20/20 DATA/run=60 time=0.205-0.207s
+PASS stress=N1-8P8C runs=20/20 DATA/run=4000 time=0.035-0.058s
+PASS stress=max-workers runs=20/20 DATA/run=6400 time=0.021-0.029s
+Stress PASS: 7 configurations, 140 runs
+exit_code=0

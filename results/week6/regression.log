@@ -1,0 +1,98 @@
+Date: 2026-12-03 UTC
+Base commit: 8078b902362325c202cd31594f1d5e3818a375d6
+Source: working-tree files copied into a clean build directory
+Source hashes: results/week6/source.sha256
+
+$ uname -srm
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64
+$ cc --version
+cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+$ make --version
+GNU Make 4.3
+$ python3 --version
+Python 3.12.3
+
+$ make test
+(selected build lines and test summaries)
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/buffer.c -o build/buffer.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -DBUFFER_TEST_WRAP_ALLOC -c tests/test_buffer.c -o build/test_buffer.o
+cc  build/buffer.o build/test_buffer.o -Wl,--wrap=malloc,--wrap=free -pthread -o bin/buffer-test
+Sequential buffer tests: 12/12 PASS
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/pc_queue.c -o build/pc_queue.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/pc.c -o build/pc.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_pc.c -o build/test_pc.o
+cc  build/buffer.o build/pc_queue.o build/pc.o build/test_pc.o -pthread -o bin/pc-test
+Core preset tests: 16/16 PASS
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_pc_faults.c -o build/test_pc_faults.o
+cc  build/buffer.o build/pc_queue.o build/pc.o build/test_pc_faults.o -Wl,--wrap=sem_init -Wl,--wrap=sem_wait -Wl,--wrap=sem_trywait -Wl,--wrap=sem_post -Wl,--wrap=sem_destroy -Wl,--wrap=pthread_create -Wl,--wrap=pthread_join -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=free -Wl,--wrap=buffer_push -Wl,--wrap=buffer_pop -pthread -o bin/pc-error-test
+Error tests: 32/32 PASS
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/cli.c -o build/cli.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_cli.c -o build/test_cli.o
+cc  build/buffer.o build/pc_queue.o build/pc.o build/cli.o build/test_cli.o -pthread -o bin/cli-parse-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/runtime_log.c -o build/runtime_log.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_runtime_log.c -o build/test_runtime_log.o
+cc  build/runtime_log.o build/test_runtime_log.o -pthread -o bin/log-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/main.c -o build/main.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/printer_demo.c -o build/printer_demo.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_main_hooks.c -o build/test_main_hooks.o
+cc  build/buffer.o build/cli.o build/main.o build/pc.o build/pc_queue.o build/printer_demo.o build/runtime_log.o build/test_main_hooks.o -Wl,--wrap=pc_run -Wl,--wrap=pc_result_destroy -Wl,--wrap=pthread_create -Wl,--wrap=sem_init -Wl,--wrap=sem_destroy -pthread -o bin/main-hook-test
+cc  build/buffer.o build/cli.o build/main.o build/pc.o build/pc_queue.o build/printer_demo.o build/runtime_log.o -pthread -o bin/producer-consumer
+CLI/log PASS: runtime=30 invalid=114 (production+hook), help=2, parser_bounds=6, formatter=8, main_errors=6
+PASS printer=one documents=1 pages=8 exit=0
+PASS printer=empty documents=1 pages=8 exit=0
+PASS printer=full documents=4 pages=14 exit=0
+PASS printer-create-1 joined=0P/0C exit=1
+PASS printer-create-2 joined=0P/1C exit=1
+PASS printer-create-3 joined=1P/1C exit=1
+PASS printer-create-4 joined=2P/1C exit=1
+Printer errors PASS: invalid=6 (production+hook), help=1, create_errors=4
+exit_code=0
+
+$ make test-stress
+make: Warning: File 'build/test_runtime_log.d' has modification time 295 s in the future
+cc  build/buffer.o build/cli.o build/main.o build/pc.o build/pc_queue.o build/printer_demo.o build/runtime_log.o -pthread -o bin/producer-consumer
+python3 scripts/check_stress.py
+PASS stress=T06a runs=20/20 DATA/run=300 time=0.003-0.005s
+PASS stress=T06b runs=20/20 DATA/run=200 time=0.002-0.003s
+PASS stress=T07 runs=20/20 DATA/run=40000 time=0.156-0.212s
+PASS stress=T09a runs=20/20 DATA/run=0 time=0.001-0.002s
+PASS stress=T09b runs=20/20 DATA/run=60 time=0.205-0.207s
+PASS stress=N1-8P8C runs=20/20 DATA/run=4000 time=0.037-0.06s
+PASS stress=max-workers runs=20/20 DATA/run=6400 time=0.022-0.029s
+| Cấu hình | N/P/C/K/Dp/Dc | Lần chạy đạt | DATA mỗi lần | Thời gian (s) | count tối đa | Snapshot đầy | WAIT_SLOT | WAIT_ITEM | DATA còn đợi khi STOP | DATA ít/nhiều nhất của 1 consumer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T06a | 3/3/2/100/0/0 | 20/20 | 300 | 0.003–0.005 | 3 | 121–180 | 139–199 | 41–96 | 0–3 | 114–186 |
+| T06b | 2/2/5/100/0/0 | 20/20 | 200 | 0.002–0.003 | 2 | 49–87 | 6–31 | 134–162 | 0 | 28–55 |
+| T07 | 16/4/3/10000/0/0 | 20/20 | 40000 | 0.156–0.212 | 16 | 4098–5005 | 7218–8499 | 3226–3916 | 0 | 12546–14877 |
+| T09a | 1/1/4/0/0/0 | 20/20 | 0 | 0.001–0.002 | 1 | 4 | 2–3 | 4 | 0 | 0 |
+| T09b | 2/2/3/30/0/10 | 20/20 | 60 | 0.205–0.207 | 2 | 39–47 | 40–50 | 5–11 | 0–2 | 20 |
+| N1-8P8C | 1/8/8/500/0/0 | 20/20 | 4000 | 0.037–0.06 | 1 | 4008 | 2287–2757 | 2253–2737 | 0 | 428–581 |
+| max-workers | 64/64/64/100/0/0 | 20/20 | 6400 | 0.022–0.029 | 26–52 | 0 | 0–1468 | 2883–4099 | 0 | 37–159 |
+Stress PASS: 7 configurations, 140 runs
+make: warning:  Clock skew detected.  Your build may be incomplete.
+exit_code=0
+
+Recheck: clean copy of the same source; forced rebuild in one invocation
+$ make -B test test-stress
+(selected summaries and diagnostics)
+Sequential buffer tests: 12/12 PASS
+Core preset tests: 16/16 PASS
+Error tests: 32/32 PASS
+CLI/log PASS: runtime=30 invalid=114 (production+hook), help=2, parser_bounds=6, formatter=8, main_errors=6
+PASS printer=one documents=1 pages=8 exit=0
+PASS printer=empty documents=1 pages=8 exit=0
+PASS printer=full documents=4 pages=14 exit=0
+PASS printer-create-1 joined=0P/0C exit=1
+PASS printer-create-2 joined=0P/1C exit=1
+PASS printer-create-3 joined=1P/1C exit=1
+PASS printer-create-4 joined=2P/1C exit=1
+Printer errors PASS: invalid=6 (production+hook), help=1, create_errors=4
+PASS stress=T06a runs=20/20 DATA/run=300 time=0.003-0.005s
+PASS stress=T06b runs=20/20 DATA/run=200 time=0.002-0.003s
+PASS stress=T07 runs=20/20 DATA/run=40000 time=0.152-0.177s
+PASS stress=T09a runs=20/20 DATA/run=0 time=0.001-0.001s
+PASS stress=T09b runs=20/20 DATA/run=60 time=0.205-0.207s
+PASS stress=N1-8P8C runs=20/20 DATA/run=4000 time=0.033-0.07s
+PASS stress=max-workers runs=20/20 DATA/run=6400 time=0.022-0.027s
+Stress PASS: 7 configurations, 140 runs
+exit_code=0

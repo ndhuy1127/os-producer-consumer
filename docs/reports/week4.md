@@ -1,38 +1,41 @@
-# Báo cáo chung Tuần 4 — Hoàn thiện
+# Báo cáo chung Tuần 4 — Rà soát và đặc tả máy in
 
-**Chưa có dữ liệu tiến độ.** Chưa có ngày bắt đầu/hạn nộp. Nội dung mục tiêu dưới đây là kế hoạch.
+Mốc nguồn `8078b90` trên `dev/chau`, đã tích hợp vào `main` qua PR #4. Mốc kiểm tra ngày 03/12/2026 (UTC).
 
 ## 1. Mục tiêu tuần
 
-- Châu (dự kiến): Phần bài toán, lý thuyết, thiết kế, thuật toán và trình bày nguyên lý/demo.
-- Huy (dự kiến): Kết quả kiểm thử, minh chứng, hướng dẫn sử dụng và gói nộp.
-- Cả hai (dự kiến): đọc chéo code, luyện demo và chuẩn bị trả lời câu hỏi.
-- Mốc dự kiến: Mã nguồn, hướng dẫn, kết quả kiểm thử, báo cáo và slide hoàn chỉnh.
+- Rà soát lõi nhiều luồng và đối chiếu báo cáo nháp với mã nguồn.
+- Chốt vòng đời lệnh in, giao diện terminal, mẫu log, dữ liệu và điều kiện đạt của ca hàng đầy/rỗng.
+- Ghi mốc hồi quy cho lõi trước khi triển khai chế độ máy in.
 
-## 2. Công việc Châu đã hoàn thành
-
-Chưa có dữ liệu tiến độ.
+## 2. Kết quả phần việc Châu phụ trách
 
 | Nhiệm vụ | Việc thực tế đã làm | Trạng thái | Minh chứng |
 | --- | --- | --- | --- |
-| Chưa ghi nhận | Chưa có dữ liệu tiến độ | Chưa bắt đầu | Chưa có |
+| Rà soát lõi và báo cáo nháp | Đối chiếu đường đi enqueue/dequeue, thứ tự semaphore, join và kiểm chứng; chỉnh cách giải thích sự kiện chờ và lập luận về bế tắc. | Đã hoàn thành | [Lõi](../../src/pc.c), [API](../../include/pc.h), [lập luận tính đúng](../final-report/bao-cao-nhap.md#5-lập-luận-tính-đúng) |
+| Đặc tả máy in | Chốt danh sách lệnh cho từng người, vòng đời job, giao diện CLI, log và thứ tự điều phối cho ca đầy/rỗng. | Đã hoàn thành | [Đặc tả và nghiệm thu](../printer-demo-design.md) |
 
-## 3. Công việc Huy đã hoàn thành
+**Nhận xét rà soát**
 
-Chưa có dữ liệu tiến độ.
+- `enqueue` và `dequeue` lấy quyền trước `guard`, chụp số thứ tự và số ô trong `guard`, rồi trả quyền đối ứng. Máy in có thể dùng lại nguyên tắc trả `empty` ngay sau khi lấy lệnh để hai ô phục vụ các lệnh đang đợi. [Lõi đồng bộ](../../src/pc.c)
+- `pc_run` join hết producer trước khi gửi STOP và join consumer trước khi kiểm chứng. Với nhiều consumer, FIFO là thứ tự lấy; demo có một consumer nên thứ tự in xong cũng theo FIFO. Chế độ máy in sẽ tính số trang và tài liệu tại `PRINT_DONE`, còn biến `completed` của lõi hiện tại tăng trước phần ngủ mô phỏng và chỉ được tổng kết sau join. [Lõi đồng bộ](../../src/pc.c)
+- Lõi đang kiểm chứng DATA theo `p*K+j` và giá trị tổng hợp. Ca máy in cần kiểm chứng theo danh sách lệnh có độ dài 2–1–1. `WAIT_SLOT`/`WAIT_ITEM` hiện được gắn vào bản ghi push/pop sau khi lấy được quyền. Demo cần ghi riêng thời điểm gặp `EAGAIN` và đối chiếu thêm số ô quan sát được. [Bản ghi hiện tại](../../src/runtime_log.c), [đặc tả máy in](../printer-demo-design.md)
+
+## 3. Phần việc Huy
 
 | Nhiệm vụ | Việc thực tế đã làm | Trạng thái | Minh chứng |
 | --- | --- | --- | --- |
-| Chưa ghi nhận | Chưa có dữ liệu tiến độ | Chưa bắt đầu | Chưa có |
+| Phối hợp chốt phạm vi | Châu xác nhận Huy đồng ý để Châu chốt dự án. | Đã ghi nhận | Xác nhận của Châu |
+| Phần kiểm tra hoặc hiện vật riêng | Chưa có ghi nhận riêng trong lần bàn giao này. | Chưa kiểm chứng | — |
 
 ## 4. Kết quả tích hợp và kiểm thử của nhóm
 
-Chưa có dữ liệu tiến độ; chưa có lệnh/cấu hình hoặc kết quả kiểm thử chương trình thực tế. Không có ca PASS. Khi có, ghi lệnh/cấu hình, commit được kiểm tra, môi trường, kết quả quan sát và liên kết minh chứng ở [results/week4](../../results/week4/README.md).
+Trên bản nguồn sạch của `8078b90`, `make test` đạt 12/12 ca bộ đệm, 16/16 ca lõi, 32/32 ca tiêm lỗi và 30/30 lượt chạy CLI. `make test-stress` đạt 140/140 lượt trên 7 cấu hình. Lần chạy lại buộc biên dịch từ đầu cũng trả mã 0. [Cấu hình và log](../../results/week4/README.md)
 
 ## 5. Việc chưa hoàn thành hoặc đang vướng
 
-Chưa có dữ liệu tiến độ để xác nhận tiến độ hay vướng mắc. Các mục tiêu tuần chưa được xác nhận hoàn thành.
+Phần máy in đang ở mốc đặc tả. Các ca `one`, `empty` và `full` sẽ có kết quả thực chạy sau khi triển khai.
 
 ## 6. Công việc tiếp theo
 
-Dự kiến thực hiện mục tiêu Tuần 4 theo [kế hoạch](../plan.md), cập nhật [progress](../progress.md) và bổ sung bằng chứng khi có kết quả thật. Quy tắc cập nhật ở [README báo cáo](README.md).
+Tuần 5 triển khai luồng gửi, luồng in và ca `one`. Tuần 6 hoàn thiện nhật ký và chạy đủ ca đầy/rỗng, kết thúc và hồi quy. [Kế hoạch 8 tuần](../plan.md), [đặc tả triển khai](../printer-demo-design.md)
