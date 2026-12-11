@@ -1,6 +1,6 @@
 # Báo cáo chung Tuần 7 — Rà soát bản tích hợp, kiểm thử lại và báo cáo
 
-Toàn bộ việc của tuần này do Claude Code thực hiện ngày 11/12/2026 theo yêu cầu của Huy, trên máy của Huy và nhánh `dev/huy`. Phần thuộc phân công của Châu được ghi đúng theo kết quả thực tế nhưng **chưa được Châu đọc lại và xác nhận**.
+Toàn bộ việc của tuần này do Claude Code thực hiện ngày 11/12/2026 theo yêu cầu của Huy, trên máy của Huy và nhánh `dev/huy`. Phần thuộc phân công của Châu được ghi đúng theo kết quả thực tế. Châu đã review PR #8 ngày 11/12/2026 và đồng ý, theo Huy báo lại; chưa có review ghi trên GitHub.
 
 ## 1. Mục tiêu tuần
 
@@ -10,8 +10,8 @@ Theo [kế hoạch](../plan.md): Châu rà soát bản tích hợp, viết mô h
 
 | Nhiệm vụ | Việc thực tế đã làm | Trạng thái | Minh chứng |
 | --- | --- | --- | --- |
-| Rà soát bản tích hợp | Đọc lại lõi, hàng đợi đồng bộ và mô phỏng máy in trên `main` (`ac16296`). Không thấy lỗi đồng bộ. Điểm yếu khi bảo vệ: ba ca `one`/`empty`/`full` dùng mốc điều phối (mutex + biến điều kiện ngoài `guard`), dễ bị hỏi là dàn dựng. Thêm ca `free` không có mốc; bộ kiểm chứng trong C ghi thứ tự vào hàng thực tế rồi đối chiếu lượt lấy và in với thứ tự đó. | Đã hoàn thành — chờ Châu review | Commit `1f35e90`, [printer_demo.c](../../src/printer_demo.c), [đặc tả bổ sung](../printer-demo-design.md#bổ-sung-tuần-7--ca-chạy-tự-do-free) |
-| Mô hình, thuật toán, điều kiện kết thúc | Viết Chương 2–4 của báo cáo cuối kỳ: cơ sở lý thuyết (đối chiếu man-pages và OSTEP chương 31), thiết kế ba semaphore, lập luận tính đúng, mô hình máy in, vòng đời lệnh in, diễn biến ca đầy và giá trị `empty`/`full` suy ra từ `count_after`. | Đã hoàn thành — chờ Châu review | [Báo cáo cuối kỳ](../final-report/Bao-cao-cuoi-ky.pdf) |
+| Rà soát bản tích hợp | Đọc lại lõi, hàng đợi đồng bộ và mô phỏng máy in trên `main` (`ac16296`). Không thấy lỗi đồng bộ. Điểm yếu khi bảo vệ: ba ca `one`/`empty`/`full` dùng mốc điều phối (mutex + biến điều kiện ngoài `guard`), dễ bị hỏi là dàn dựng. Thêm ca `free` không có mốc; bộ kiểm chứng trong C ghi thứ tự vào hàng thực tế rồi đối chiếu lượt lấy và in với thứ tự đó. | Đã hoàn thành — Châu đã review | Commit `1f35e90`, [printer_demo.c](../../src/printer_demo.c), [đặc tả bổ sung](../printer-demo-design.md#bổ-sung-tuần-7--ca-chạy-tự-do-free) |
+| Mô hình, thuật toán, điều kiện kết thúc | Viết Chương 2–4 của báo cáo cuối kỳ: cơ sở lý thuyết (đối chiếu man-pages và OSTEP chương 31), thiết kế ba semaphore, lập luận tính đúng, mô hình máy in, vòng đời lệnh in, diễn biến ca đầy và giá trị `empty`/`full` suy ra từ `count_after`. | Đã hoàn thành — Châu đã review | [Báo cáo cuối kỳ](../final-report/Bao-cao-cuoi-ky.pdf) |
 
 ## 3. Phần việc Huy
 
@@ -29,8 +29,7 @@ Theo [kế hoạch](../plan.md): Châu rà soát bản tích hợp, viết mô h
 
 ## 5. Việc chưa hoàn thành hoặc đang vướng
 
-- Châu chưa đọc lại ca `free`, phần bộ kiểm chứng đã tổng quát hóa và các chương lý thuyết/thiết kế của báo cáo. **Chưa kiểm chứng** về phía Châu.
-- Commit `1f35e90` mới ở `dev/huy`, chưa push và chưa có PR vào `main`.
+- Commit `1f35e90` nằm trong [PR #8](https://github.com/ndhuy1127/os-producer-consumer/pull/8) vào `main`, chưa merge.
 
 ## 6. Công việc tiếp theo
 
