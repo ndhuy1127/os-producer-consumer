@@ -7,6 +7,7 @@
 | [check_pc_errors.py](check_pc_errors.py) | `make test-errors` | 32 ca tiêm lỗi, mỗi ca một tiến trình, timeout 5 s, kiểm tra mã thoát và thông báo |
 | [check_printer_demo.py](check_printer_demo.py) | `make test-printer`, `make test-printer-stress` hoặc `python3 scripts/check_printer_demo.py --scenario free --repeat N` | Dựng lại hàng đợi từ log của bốn ca `one`/`empty`/`full`/`free`, đối chiếu FIFO, số ô, siêu dữ liệu theo ID, nhãn tiếng Việt và thời lượng in; tự kiểm tra oracle bằng 6 bản trace bị làm hỏng; kiểm tra lỗi tham số, tạo luồng và ghi output. `--repeat` in thống kê thứ tự in và số lần chờ chỗ |
 | [validate_week7.py](validate_week7.py) | `python3 scripts/validate_week7.py --out results/week7` | Ghi minh chứng Tuần 7: build sạch, `make test`, `make test-stress`, dấu vết và chạy lặp máy in, ASan/UBSan/LSan và TSan trên lõi và bốn ca máy in, kèm ca đối chứng lỗi cố ý cho từng sanitizer |
+| [validate_week8.py](validate_week8.py) | `PC_COMMIT=$(git rev-parse HEAD) python3 scripts/validate_week8.py --out <thư mục>` trong bản clone sạch | Ghi minh chứng Tuần 8: `make dist`, kiểm tra nội dung gói (không có `AGENTS.md`, build, secret), giải nén vào thư mục trống rồi build, `make test`, chạy lặp, các lệnh demo trên chính gói; đối chiếu SHA-256 nguồn với Tuần 7 |
 | [check_scaffold.py](check_scaffold.py) | `python3 scripts/check_scaffold.py` | Kiểm tra cấu trúc, liên kết tương đối, quy tắc ignore; không kiểm tra thuật toán |
 
 Script ghi minh chứng lịch sử, **không chạy lại** trên mã hiện tại:

@@ -1,0 +1,180 @@
+$ cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -O1 -pthread -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=undefined src/*.c -o /tmp/pc-week7.L3jjvC/pc-asan-ubsan-lsan
+exit_code=0 elapsed_s=0.86
+
+$ cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -O1 -pthread -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=undefined src/buffer.c src/pc_queue.c src/pc.c tests/test_pc.c -o /tmp/pc-week7.L3jjvC/pc-test-asan-ubsan-lsan
+exit_code=0 elapsed_s=0.55
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ /tmp/pc-week7.L3jjvC/pc-test-asan-ubsan-lsan all
+[last stdout line] Core preset tests: 16/16 PASS
+[stderr] empty
+exit_code=0 elapsed_s=4.94
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ /tmp/pc-week7.L3jjvC/pc-asan-ubsan-lsan --capacity 3 --producers 3 --consumers 2 --items-per-producer 100 --quiet
+[last stdout line] workers: created=3P/2C joined=3P/2C; verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=0.01
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ /tmp/pc-week7.L3jjvC/pc-asan-ubsan-lsan --capacity 2 --producers 2 --consumers 5 --items-per-producer 100 --quiet
+[last stdout line] workers: created=2P/5C joined=2P/5C; verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=0.01
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ /tmp/pc-week7.L3jjvC/pc-asan-ubsan-lsan --capacity 1 --consumers 4 --items-per-producer 0 --quiet
+[last stdout line] workers: created=1P/4C joined=1P/4C; verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=0.01
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ /tmp/pc-week7.L3jjvC/pc-asan-ubsan-lsan --capacity 2 --producers 3 --consumers 2 --items-per-producer 40 --consumer-delay-ms 20 --quiet
+[last stdout line] workers: created=3P/2C joined=3P/2C; verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=1.22
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ /tmp/pc-week7.L3jjvC/pc-asan-ubsan-lsan --capacity 64 --producers 64 --consumers 64 --items-per-producer 100 --quiet
+[last stdout line] workers: created=64P/64C joined=64P/64C; verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=0.07
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ /tmp/pc-week7.L3jjvC/pc-asan-ubsan-lsan --printer-demo one
+[last stdout line] printer: documents=1 pages=8 final_count=0 stop_enqueued=1 stop_dequeued=1 created=1P/1C joined=1P/1C verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=1.61
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ /tmp/pc-week7.L3jjvC/pc-asan-ubsan-lsan --printer-demo empty
+[last stdout line] printer: documents=1 pages=8 final_count=0 stop_enqueued=1 stop_dequeued=1 created=1P/1C joined=1P/1C verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=1.61
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ /tmp/pc-week7.L3jjvC/pc-asan-ubsan-lsan --printer-demo full
+[last stdout line] printer: documents=4 pages=14 final_count=0 stop_enqueued=1 stop_dequeued=1 created=3P/1C joined=3P/1C verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=2.81
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ /tmp/pc-week7.L3jjvC/pc-asan-ubsan-lsan --printer-demo free
+[last stdout line] printer: documents=4 pages=14 final_count=0 stop_enqueued=1 stop_dequeued=1 created=3P/1C joined=3P/1C verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=2.81
+
+$ cc -g -O1 -pthread -fsanitize=address,undefined -fno-sanitize-recover=undefined /tmp/pc-week7.L3jjvC/control-leak.c -o /tmp/pc-week7.L3jjvC/control-leak-asan-ubsan-lsan
+exit_code=0 elapsed_s=0.13
+
+# control leak: deliberate defect, the sanitizer must fail and report it
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ /tmp/pc-week7.L3jjvC/control-leak-asan-ubsan-lsan
+[last stdout line] 
+[stderr] 
+=================================================================
+==5209==ERROR: LeakSanitizer: detected memory leaks
+
+Direct leak of 64 byte(s) in 1 object(s) allocated from:
+    #0 0x7fd53befd9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x62d4988051da in main /tmp/pc-week7.L3jjvC/control-leak.c:3
+    #2 0x7fd53b22a28a in __libc_start_main_impl ../csu/libc-start.c:360
+    #3 0x62d498805104 in _start (/tmp/pc-week7.L3jjvC/control-leak-asan-ubsan-lsan+0x1104) (BuildId: f6dd1566a5f3c3f279240fd23f89e792cc369109)
+
+SUMMARY: AddressSanitizer: 64 byte(s) leaked in 1 allocation(s).
+
+exit_code=1 elapsed_s=0.08
+
+$ cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -O1 -pthread -fno-omit-frame-pointer -fsanitize=thread src/*.c -o /tmp/pc-week7.L3jjvC/pc-tsan
+exit_code=0 elapsed_s=0.40
+
+$ cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -O1 -pthread -fno-omit-frame-pointer -fsanitize=thread src/buffer.c src/pc_queue.c src/pc.c tests/test_pc.c -o /tmp/pc-week7.L3jjvC/pc-test-tsan
+exit_code=0 elapsed_s=0.47
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R /tmp/pc-week7.L3jjvC/pc-test-tsan all
+[last stdout line] Core preset tests: 16/16 PASS
+[stderr] empty
+exit_code=0 elapsed_s=5.19
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R /tmp/pc-week7.L3jjvC/pc-tsan --capacity 3 --producers 3 --consumers 2 --items-per-producer 100 --quiet
+[last stdout line] workers: created=3P/2C joined=3P/2C; verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=0.01
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R /tmp/pc-week7.L3jjvC/pc-tsan --capacity 2 --producers 2 --consumers 5 --items-per-producer 100 --quiet
+[last stdout line] workers: created=2P/5C joined=2P/5C; verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=0.01
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R /tmp/pc-week7.L3jjvC/pc-tsan --capacity 1 --consumers 4 --items-per-producer 0 --quiet
+[last stdout line] workers: created=1P/4C joined=1P/4C; verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=0.01
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R /tmp/pc-week7.L3jjvC/pc-tsan --capacity 2 --producers 3 --consumers 2 --items-per-producer 40 --consumer-delay-ms 20 --quiet
+[last stdout line] workers: created=3P/2C joined=3P/2C; verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=1.22
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R /tmp/pc-week7.L3jjvC/pc-tsan --capacity 64 --producers 64 --consumers 64 --items-per-producer 100 --quiet
+[last stdout line] workers: created=64P/64C joined=64P/64C; verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=0.08
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R /tmp/pc-week7.L3jjvC/pc-tsan --printer-demo one
+[last stdout line] printer: documents=1 pages=8 final_count=0 stop_enqueued=1 stop_dequeued=1 created=1P/1C joined=1P/1C verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=1.61
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R /tmp/pc-week7.L3jjvC/pc-tsan --printer-demo empty
+[last stdout line] printer: documents=1 pages=8 final_count=0 stop_enqueued=1 stop_dequeued=1 created=1P/1C joined=1P/1C verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=1.61
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R /tmp/pc-week7.L3jjvC/pc-tsan --printer-demo full
+[last stdout line] printer: documents=4 pages=14 final_count=0 stop_enqueued=1 stop_dequeued=1 created=3P/1C joined=3P/1C verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=2.81
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R /tmp/pc-week7.L3jjvC/pc-tsan --printer-demo free
+[last stdout line] printer: documents=4 pages=14 final_count=0 stop_enqueued=1 stop_dequeued=1 created=3P/1C joined=3P/1C verification=PASS run_status=0
+[stderr] empty
+exit_code=0 elapsed_s=2.81
+
+$ cc -g -O1 -pthread -fsanitize=thread /tmp/pc-week7.L3jjvC/control-race.c -o /tmp/pc-week7.L3jjvC/control-race-tsan
+exit_code=0 elapsed_s=0.13
+
+# control race: deliberate defect, the sanitizer must fail and report it
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R /tmp/pc-week7.L3jjvC/control-race-tsan
+[last stdout line] 
+[stderr] ==================
+WARNING: ThreadSanitizer: data race (pid=5489)
+  Write of size 4 at 0x555555558014 by thread T1:
+    #0 work /tmp/pc-week7.L3jjvC/control-race.c:3 (control-race-tsan+0x1287) (BuildId: b1a70546349def36e533e0e2c189ef44b9c688b4)
+
+  Previous read of size 4 at 0x555555558014 by main thread:
+    #0 work /tmp/pc-week7.L3jjvC/control-race.c:3 (control-race-tsan+0x1263) (BuildId: b1a70546349def36e533e0e2c189ef44b9c688b4)
+    #1 main /tmp/pc-week7.L3jjvC/control-race.c:4 (control-race-tsan+0x12e2) (BuildId: b1a70546349def36e533e0e2c189ef44b9c688b4)
+
+  Location is global 'shared' of size 4 at 0x555555558014 (control-race-tsan+0x4014)
+
+  Thread T1 (tid=5491, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x5ac1a) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #1 main /tmp/pc-week7.L3jjvC/control-race.c:4 (control-race-tsan+0x12d8) (BuildId: b1a70546349def36e533e0e2c189ef44b9c688b4)
+
+SUMMARY: ThreadSanitizer: data race /tmp/pc-week7.L3jjvC/control-race.c:3 in work
+==================
+
+exit_code=66 elapsed_s=0.08
+

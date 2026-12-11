@@ -56,10 +56,13 @@ Mã thoát: **0** khi chạy xong và kiểm chứng đạt (hoặc `--help`); *
 ./bin/producer-consumer --printer-demo one
 ./bin/producer-consumer --printer-demo empty
 ./bin/producer-consumer --printer-demo full
+./bin/producer-consumer --printer-demo free
 make test-printer
+make test-printer-stress              # empty/full/free × 10 lượt (~75 s); PRINTER_RUNS=20 để chạy 20 lượt
+python3 scripts/check_printer_demo.py --scenario free --repeat 20
 ```
 
-Dùng riêng một lần `--printer-demo` với tên ca. `one` in J01 (8 trang). `empty` xác nhận máy chờ trước khi J01 vào hàng. `full` chạy ba người gửi, một máy in và hai ô chờ. J04 chờ khi hai ô đã đầy, rồi vào hàng sau khi máy lấy J02. Ca đầy kết thúc với 4 tài liệu, 14 trang, một STOP được gửi/nhận và 0 ô đang dùng.
+Dùng riêng một lần `--printer-demo` với tên ca. `one` in J01 (8 trang). `empty` xác nhận máy chờ trước khi J01 vào hàng. `full` chạy ba người gửi, một máy in và hai ô chờ. J04 chờ khi hai ô đã đầy, rồi vào hàng sau khi máy lấy J02. Ca đầy kết thúc với 4 tài liệu, 14 trang, một STOP được gửi/nhận và 0 ô đang dùng. `free` chạy cùng bốn lệnh nhưng không có mốc kịch bản, nên thứ tự giữa ba người gửi thay đổi giữa các lần chạy; máy vẫn in đúng thứ tự vào hàng. Dùng `one`/`empty`/`full` khi cần tái lập đúng dấu vết trên slide, dùng `free` để minh họa đồng bộ thật khi không điều phối.
 
 Terminal in dấu vết sau khi join. Đọc `event_seq` để theo dõi mốc chờ, gửi, lấy lệnh và in. Các dòng thêm/lấy có thêm `op_seq`, `enqueue_seq` và `count_after` để đối chiếu FIFO và số ô. [Đặc tả sự kiện](printer-demo-design.md#giao-diện-và-nhật-ký), [log thực tế](../results/week6/printer-demo.log)
 
@@ -110,13 +113,17 @@ Log được in **sau khi** mọi luồng kết thúc, không phải theo thời
 | `make test-pc` | 16 cấu hình lõi (1P/1C và nhiều luồng) | `Core preset tests: 16/16 PASS` | ~5 s |
 | `make test-errors` | 32 ca tiêm lỗi | `Error tests: 32/32 PASS` | < 1 s |
 | `make test-cli` | Chương trình chính 15 cấu hình × thường/quiet, 114 tham số sai, biên, formatter, lỗi main | `CLI/log PASS: runtime=30 invalid=114 ...` | ~11 s |
-| `make test-printer` | Ca một lệnh, hàng rỗng, hàng đầy, tham số sai và lỗi tạo luồng | `Printer errors PASS` và ba dòng `PASS printer=` | ~10 s |
+| `make test-printer` | Bốn ca máy in, 6 trace hỏng để tự kiểm oracle, tham số sai, lỗi tạo luồng và lỗi ghi output | Bốn dòng `PASS printer=`, sáu dòng `PASS oracle-rejects=`, `Printer errors PASS` | ~13 s |
+| `make test-printer-stress` | `empty`, `full`, `free` × `PRINTER_RUNS` lượt (mặc định 10) | Ba dòng `SUMMARY printer=... pass=...` | ~75 s |
 | `make test` | Hồi quy lõi và chế độ máy in | exit 0 | Tùy máy |
 | `make test-stress` | 7 cấu hình nhiều luồng × 20 lần, in bảng | `Stress PASS: 7 configurations, 140 runs` | ~18 s |
 | `python3 scripts/check_stress.py --runs 100` | Như trên, số lần tùy chọn | exit 0 | tăng theo số lần |
+| `python3 scripts/validate_week7.py --out <thư mục>` | Build sạch, `make test`, `make test-stress`, dấu vết và chạy lặp máy in, ASan/UBSan/LSan, TSan kèm ca đối chứng | `Week 7 validation completed, exit=0` | ~6 phút |
 | `python3 scripts/validate_week3.py` | Script dành cho bản nguồn Tuần 3; ghi đè `results/week3/` | `Week 3 validation completed, exit=0` | vài phút |
 
 Thời gian các bộ kiểm thử lõi lấy theo lần chạy ngày 20/10/2026 trên máy của Huy, đã build sẵn. Các ca lỗi cố ý có tiến trình con thoát mã 1 hoặc 2 theo yêu cầu của từng ca.
+
+Nên ghi minh chứng vào thư mục tạm, ví dụ `--out /tmp/evidence`, để không ghi đè `results/week7/`.
 
 Chạy ThreadSanitizer thủ công:
 
@@ -125,7 +132,18 @@ gcc -Iinclude -std=c11 -pthread -g -O1 -fsanitize=thread src/*.c -o /tmp/pc-tsan
 setarch "$(uname -m)" -R /tmp/pc-tsan --capacity 3 --producers 3 --consumers 2 --items-per-producer 100 --quiet
 ```
 
-## 6. Sự cố thường gặp
+## 6. Đóng gói và chạy lại từ bản sạch
+
+```sh
+make dist                                   # dist/os-producer-consumer.tar.gz từ commit HEAD
+tar -xzf dist/os-producer-consumer.tar.gz -C /tmp
+cd /tmp/os-producer-consumer && make && make test
+./bin/producer-consumer --printer-demo full
+```
+
+`make dist` dùng `git archive HEAD`, nên chỉ gồm file đã commit. Commit trước khi đóng gói. Kết quả chạy lại từ bản clone sạch ở [minh chứng Tuần 8](../results/week8/README.md).
+
+## 7. Sự cố thường gặp
 
 | Hiện tượng | Cách xử lý |
 | --- | --- |
