@@ -113,14 +113,15 @@ int cli_parse(int argc, char *const argv[], struct cli_options *options, FILE *e
         }
         if (strcmp(argv[i], "--printer-demo") == 0) {
             if (i != 1 || argc != 3 || argv[2] == NULL) {
-                fprintf(errors, "CLI: use --printer-demo one|empty|full without other options\n");
+                fprintf(errors, "CLI: use --printer-demo one|empty|full|free without other options\n");
                 return PC_CONFIG_ERROR;
             }
             if (strcmp(argv[2], "one") == 0) parsed.printer = PRINTER_ONE;
             else if (strcmp(argv[2], "empty") == 0) parsed.printer = PRINTER_EMPTY;
             else if (strcmp(argv[2], "full") == 0) parsed.printer = PRINTER_FULL;
+            else if (strcmp(argv[2], "free") == 0) parsed.printer = PRINTER_FREE;
             else {
-                fprintf(errors, "CLI: --printer-demo scenario must be one, empty or full\n");
+                fprintf(errors, "CLI: --printer-demo scenario must be one, empty, full or free\n");
                 return PC_CONFIG_ERROR;
             }
             *options = parsed;
@@ -185,7 +186,10 @@ int cli_print_help(FILE *output, const char *program)
         "  --producer-delay-ms Dp      0..60000 milliseconds, default 0\n"
         "  --consumer-delay-ms Dc      0..60000 milliseconds, default 0\n"
         "  --quiet                     suppress operation records; keep verification/summary\n"
-        "  --printer-demo one|empty|full  simulate the print queue; use without other options\n"
+        "  --printer-demo one|empty|full|free\n"
+        "                              print queue: 3 senders, 1 printer, 2 slots, 200 ms/page;\n"
+        "                              one/empty/full are scripted, free has no milestones;\n"
+        "                              use without other options\n"
         "  --help                      use alone; no workers\n"
         "Use --option value only; --option=value is not supported.\n"
         "Numeric values: unsigned decimal digits only. No duplicate/unknown options.\n"

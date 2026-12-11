@@ -3,6 +3,7 @@ AGENTS.md
 # Generated build products
 /build/
 /bin/
+/dist/
 *.o
 *.a
 *.so
