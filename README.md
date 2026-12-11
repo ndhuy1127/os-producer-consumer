@@ -26,7 +26,7 @@ Kế hoạch 8 tuần mở rộng lõi hiện tại thành mô phỏng ba ngư�
 | 5 | Lõi máy in và ca một lệnh trên terminal | Đã chạy ca [một lệnh](results/week5/README.md) |
 | 6 | Nhật ký chờ, giải phóng ô, kết thúc và ca đầy/rỗng | Đã chạy [các ca mô phỏng và hồi quy](results/week6/README.md) |
 | 7 | Rà soát bản tích hợp, ca chạy tự do `free`, oracle tự kiểm, chạy lại toàn bộ kiểm thử và sanitizer | Đã chạy [minh chứng Tuần 7](results/week7/README.md) trên `1f35e90` (`dev/huy`) |
-| 8 | Báo cáo cuối kỳ, slide bảo vệ, đóng gói và chạy lại từ bản clone sạch | [Báo cáo](docs/final-report/README.md), [slide](docs/slides/README.md), [minh chứng Tuần 8](results/week8/README.md); diễn tập chưa thực hiện |
+| 8 | Báo cáo cuối kỳ, slide bảo vệ, đóng gói và chạy lại từ bản clone sạch | [Báo cáo](docs/final-report/README.md), [slide](docs/slides/README.md); gói từ `d8dfc75` chạy lại đạt ([minh chứng Tuần 8](results/week8/README.md)); chưa diễn tập |
 
 Kết quả Tuần 7 (11/12/2026, commit `1f35e90`): 0 cảnh báo biên dịch; bộ đệm 12/12, lõi 16/16, tiêm lỗi 32/32, chương trình chính 30/30 lượt + 114 tham số sai; máy in 4/4 ca và oracle phát hiện 6/6 trace hỏng; chạy lặp lõi 140/140, máy in 60/60; ASan/UBSan/LSan và TSan 10/10 lệnh không cảnh báo. Xem [minh chứng](results/week7/README.md) và [bảng kết quả](results/week7/results-table.md).
 

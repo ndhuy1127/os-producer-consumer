@@ -819,8 +819,7 @@ def chapter5(r):
 
     week8 = load_week8()
     if week8:
-        r.h2("5.7. Chạy lại từ bản sao sạch")
-        r.p(week8["report_paragraph"])
+        week8_section(r, week8)
 
     r.h2("5.8. Nhận xét" if week8 else "5.7. Nhận xét")
     r.bullets([
@@ -840,6 +839,40 @@ def load_week8():
         return None
     with open(WEEK8, encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def week8_section(r, w):
+    """Section 5.7, built only from the fields scripts/validate_week8.py wrote."""
+    assert not w["failures"] and not w["package"]["forbidden"], "Week 8 run did not pass"
+    assert w["source_matches_week7"] and w["build_warnings"] == 0
+    env = dict(line.split("=", 1) for line in w["environment"])
+    day = env["date_asia_saigon"][:10].split("-")
+    elapsed = w["elapsed_s"]
+    stress = re.search(r"Stress PASS: (\d+) configurations, (\d+) runs", w["results"]["make test-stress"][0])
+    printers = [re.search(r"printer=(\w+) runs=(\d+) pass=(\d+) orders=(\d+)", line).groups()
+                for line in w["results"]["make test-printer-stress"]]
+    assert all(runs == passed for _, runs, passed, _ in printers)
+    runs = sum(int(runs) for _, runs, _, _ in printers)
+    per_case = printers[0][1]
+    free_orders = next(orders for name, _, _, orders in printers if name == "free")
+
+    r.h2("5.7. Chạy lại từ bản sao sạch")
+    r.p(f"Để chắc chắn bản nộp không phụ thuộc máy phát triển, ngày {day[2]}/{day[1]}/{day[0]} nhóm sao chép kho mã "
+        f"vào một thư mục mới, chuyển tới commit `{env['commit'][:7]}`, chạy `make dist`, giải nén gói vào thư mục "
+        "trống rồi chạy mọi lệnh trên chính gói đó bằng `scripts/validate_week8.py` (Bảng 5.8). Mã nguồn trong gói "
+        "trùng SHA-256 với bản đã kiểm thử ở mục 5.4–5.6, nên các kết quả ở đó áp dụng cho bản nộp.")
+    r.table("Kết quả chạy lại từ gói nộp", [
+        ["Bước", "Kết quả"],
+        ["Đóng gói (`make dist`)", f"{w['package']['members']} mục; không có tệp cục bộ (AGENTS.md, bin/, build/, "
+                                   "dist/); SHA-256 nguồn trùng Tuần 7"],
+        ["Biên dịch (`make`)", "0 cảnh báo với -Wall -Wextra -Wpedantic"],
+        ["`make test`", f"Đạt toàn bộ ({elapsed['make test']:.0f} s)"],
+        ["`make test-stress`", f"{stress.group(2)}/{stress.group(2)} lượt trên {stress.group(1)} cấu hình "
+                               f"({elapsed['make test-stress']:.0f} s)"],
+        ["`make test-printer-stress`", f"{runs}/{runs} lượt (empty, full, free × {per_case}); ca free cho "
+                                       f"{free_orders} thứ tự in khác nhau, lượt nào cũng đúng FIFO"],
+        ["Lệnh demo trên slide", "--printer-demo full, free; hai cấu hình nhiều luồng; --help: đều thoát mã 0"],
+    ], [5.4, 10.6])
 
 
 def chapter6(r):

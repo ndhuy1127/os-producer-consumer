@@ -113,7 +113,7 @@ Log được in **sau khi** mọi luồng kết thúc, không phải theo thời
 | `make test-pc` | 16 cấu hình lõi (1P/1C và nhiều luồng) | `Core preset tests: 16/16 PASS` | ~5 s |
 | `make test-errors` | 32 ca tiêm lỗi | `Error tests: 32/32 PASS` | < 1 s |
 | `make test-cli` | Chương trình chính 15 cấu hình × thường/quiet, 114 tham số sai, biên, formatter, lỗi main | `CLI/log PASS: runtime=30 invalid=114 ...` | ~11 s |
-| `make test-printer` | Bốn ca máy in, 6 trace hỏng để tự kiểm oracle, tham số sai, lỗi tạo luồng và lỗi ghi output | Bốn dòng `PASS printer=`, sáu dòng `PASS oracle-rejects=`, `Printer errors PASS` | ~13 s |
+| `make test-printer` | Bốn ca máy in, 6 trace hỏng để tự kiểm oracle, tham số sai, lỗi tạo luồng và lỗi ghi output | Bốn dòng `PASS printer=`, sáu dòng `PASS oracle-rejects=`, `Printer errors PASS` | ~12 s |
 | `make test-printer-stress` | `empty`, `full`, `free` × `PRINTER_RUNS` lượt (mặc định 10) | Ba dòng `SUMMARY printer=... pass=...` | ~75 s |
 | `make test` | Hồi quy lõi và chế độ máy in | exit 0 | Tùy máy |
 | `make test-stress` | 7 cấu hình nhiều luồng × 20 lần, in bảng | `Stress PASS: 7 configurations, 140 runs` | ~18 s |
@@ -121,7 +121,7 @@ Log được in **sau khi** mọi luồng kết thúc, không phải theo thời
 | `python3 scripts/validate_week7.py --out <thư mục>` | Build sạch, `make test`, `make test-stress`, dấu vết và chạy lặp máy in, ASan/UBSan/LSan, TSan kèm ca đối chứng | `Week 7 validation completed, exit=0` | ~6 phút |
 | `python3 scripts/validate_week3.py` | Script dành cho bản nguồn Tuần 3; ghi đè `results/week3/` | `Week 3 validation completed, exit=0` | vài phút |
 
-Thời gian các bộ kiểm thử lõi lấy theo lần chạy ngày 20/10/2026 trên máy của Huy, đã build sẵn. Các ca lỗi cố ý có tiến trình con thoát mã 1 hoặc 2 theo yêu cầu của từng ca.
+Thời gian các bộ kiểm thử lõi lấy theo lần chạy ngày 20/10/2026 trên máy của Huy, đã build sẵn; thời gian `make test-printer` và `make test-printer-stress` lấy theo [lần chạy từ gói nộp](../results/week8/README.md) ngày 11/12/2026. Các ca lỗi cố ý có tiến trình con thoát mã 1 hoặc 2 theo yêu cầu của từng ca.
 
 Nên ghi minh chứng vào thư mục tạm, ví dụ `--out /tmp/evidence`, để không ghi đè `results/week7/`.
 

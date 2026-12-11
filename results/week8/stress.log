@@ -1,0 +1,58 @@
+$ cd /tmp/pc-week8.76mz4ht0/os-producer-consumer && make test-stress
+python3 scripts/check_stress.py
+PASS stress=T06a runs=20/20 DATA/run=300 time=0.002-0.004s
+PASS stress=T06b runs=20/20 DATA/run=200 time=0.002-0.003s
+PASS stress=T07 runs=20/20 DATA/run=40000 time=0.113-0.149s
+PASS stress=T09a runs=20/20 DATA/run=0 time=0.001-0.002s
+PASS stress=T09b runs=20/20 DATA/run=60 time=0.207-0.213s
+PASS stress=N1-8P8C runs=20/20 DATA/run=4000 time=0.03-0.09s
+PASS stress=max-workers runs=20/20 DATA/run=6400 time=0.017-0.022s
+| Cấu hình | N/P/C/K/Dp/Dc | Lần chạy đạt | DATA mỗi lần | Thời gian (s) | count tối đa | Snapshot đầy | WAIT_SLOT | WAIT_ITEM | DATA còn đợi khi STOP | DATA ít/nhiều nhất của 1 consumer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T06a | 3/3/2/100/0/0 | 20/20 | 300 | 0.002–0.004 | 3 | 72–138 | 102–195 | 98–159 | 0–2 | 98–202 |
+| T06b | 2/2/5/100/0/0 | 20/20 | 200 | 0.002–0.003 | 2 | 56–103 | 4–168 | 106–195 | 0 | 10–74 |
+| T07 | 16/4/3/10000/0/0 | 20/20 | 40000 | 0.113–0.149 | 16 | 2621–3888 | 6166–7744 | 3398–6074 | 0 | 10982–15129 |
+| T09a | 1/1/4/0/0/0 | 20/20 | 0 | 0.001–0.002 | 1 | 4 | 3 | 4 | 0 | 0 |
+| T09b | 2/2/3/30/0/10 | 20/20 | 60 | 0.207–0.213 | 2 | 38–48 | 41–50 | 5–19 | 0–2 | 20 |
+| N1-8P8C | 1/8/8/500/0/0 | 20/20 | 4000 | 0.03–0.09 | 1 | 4008 | 1830–3476 | 2167–3527 | 0 | 365–696 |
+| max-workers | 64/64/64/100/0/0 | 20/20 | 6400 | 0.017–0.022 | 27–62 | 0 | 0–1692 | 2477–3746 | 0 | 17–268 |
+Stress PASS: 7 configurations, 140 runs
+exit_code=0 elapsed_s=16.70
+
+$ cd /tmp/pc-week8.76mz4ht0/os-producer-consumer && make test-printer-stress
+python3 scripts/check_printer_demo.py --scenario empty --scenario full --scenario free --repeat 10
+PASS printer=empty run=1/10 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=2/10 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=3/10 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=4/10 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=5/10 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=6/10 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=7/10 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=8/10 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=9/10 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=10/10 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+SUMMARY printer=empty runs=10 pass=10 orders=1 [J01:10] wait_slot_counts=[0:10]
+PASS printer=full run=1/10 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=2/10 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=3/10 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=4/10 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=5/10 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=6/10 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=7/10 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=8/10 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=9/10 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=10/10 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+SUMMARY printer=full runs=10 pass=10 orders=1 [J01,J02,J03,J04:10] wait_slot_counts=[1:10]
+PASS printer=free run=1/10 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=2 exit=0
+PASS printer=free run=2/10 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=1 exit=0
+PASS printer=free run=3/10 documents=4 pages=14 order=J03,J01,J04,J02 wait_slot=2 exit=0
+PASS printer=free run=4/10 documents=4 pages=14 order=J01,J04,J03,J02 wait_slot=1 exit=0
+PASS printer=free run=5/10 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=1 exit=0
+PASS printer=free run=6/10 documents=4 pages=14 order=J01,J04,J03,J02 wait_slot=1 exit=0
+PASS printer=free run=7/10 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=2 exit=0
+PASS printer=free run=8/10 documents=4 pages=14 order=J02,J01,J04,J03 wait_slot=1 exit=0
+PASS printer=free run=9/10 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=1 exit=0
+PASS printer=free run=10/10 documents=4 pages=14 order=J01,J04,J03,J02 wait_slot=1 exit=0
+SUMMARY printer=free runs=10 pass=10 orders=4 [J01,J04,J02,J03:5 J01,J04,J03,J02:3 J02,J01,J04,J03:1 J03,J01,J04,J02:1] wait_slot_counts=[1:7 2:3]
+exit_code=0 elapsed_s=72.15
+
