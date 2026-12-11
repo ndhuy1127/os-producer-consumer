@@ -1,0 +1,21 @@
+$ make test-stress
+python3 scripts/check_stress.py
+PASS stress=T06a runs=20/20 DATA/run=300 time=0.002-0.004s
+PASS stress=T06b runs=20/20 DATA/run=200 time=0.002-0.002s
+PASS stress=T07 runs=20/20 DATA/run=40000 time=0.106-0.139s
+PASS stress=T09a runs=20/20 DATA/run=0 time=0.001-0.001s
+PASS stress=T09b runs=20/20 DATA/run=60 time=0.205-0.208s
+PASS stress=N1-8P8C runs=20/20 DATA/run=4000 time=0.032-0.076s
+PASS stress=max-workers runs=20/20 DATA/run=6400 time=0.017-0.024s
+| Cấu hình | N/P/C/K/Dp/Dc | Lần chạy đạt | DATA mỗi lần | Thời gian (s) | count tối đa | Snapshot đầy | WAIT_SLOT | WAIT_ITEM | DATA còn đợi khi STOP | DATA ít/nhiều nhất của 1 consumer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| T06a | 3/3/2/100/0/0 | 20/20 | 300 | 0.002–0.004 | 3 | 108–145 | 140–174 | 57–101 | 0 | 116–184 |
+| T06b | 2/2/5/100/0/0 | 20/20 | 200 | 0.002 | 2 | 65–102 | 0–33 | 119–146 | 0 | 26–54 |
+| T07 | 16/4/3/10000/0/0 | 20/20 | 40000 | 0.106–0.139 | 16 | 2589–3559 | 6678–7763 | 3645–5035 | 0 | 12135–14586 |
+| T09a | 1/1/4/0/0/0 | 20/20 | 0 | 0.001 | 1 | 4 | 3 | 4 | 0 | 0 |
+| T09b | 2/2/3/30/0/10 | 20/20 | 60 | 0.205–0.208 | 2 | 37–48 | 40–50 | 4–13 | 0–2 | 20 |
+| N1-8P8C | 1/8/8/500/0/0 | 20/20 | 4000 | 0.032–0.076 | 1 | 4008 | 2041–3090 | 2263–3256 | 0 | 393–682 |
+| max-workers | 64/64/64/100/0/0 | 20/20 | 6400 | 0.017–0.024 | 35–58 | 0 | 2–1662 | 2423–3727 | 0 | 16–268 |
+Stress PASS: 7 configurations, 140 runs
+exit_code=0 elapsed_s=16.24
+

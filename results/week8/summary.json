@@ -1,0 +1,44 @@
+{
+  "environment": [
+    "date_utc=2026-12-11 07:12:40",
+    "date_asia_saigon=2026-12-11 14:12:40",
+    "platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine=x86_64",
+    "python=3.12.3",
+    "gcc=gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "make=GNU Make 4.3",
+    "commit=d8dfc75096ad09d4a30e3762211b7e0a12aa06d9"
+  ],
+  "package": {
+    "sha256": "a10bfe332a62f1a8702947930cde90e763ecab6f03eff8bbc96c41cefaf4602c",
+    "members": 172,
+    "forbidden": []
+  },
+  "clone_clean_after_dist": true,
+  "source_matches_week7": true,
+  "build_warnings": 0,
+  "results": {
+    "make test": [
+      "CLI/log PASS: runtime=30 invalid=114 (production+hook), help=2, parser_bounds=6, formatter=8, main_errors=6",
+      "Printer errors PASS: invalid=7 (production+hook), help=1, create_errors=4, output_errors=1"
+    ],
+    "make test-printer": [
+      "Printer errors PASS: invalid=7 (production+hook), help=1, create_errors=4, output_errors=1"
+    ],
+    "make test-stress": [
+      "Stress PASS: 7 configurations, 140 runs"
+    ],
+    "make test-printer-stress": [
+      "SUMMARY printer=empty runs=10 pass=10 orders=1 [J01:10] wait_slot_counts=[0:10]",
+      "SUMMARY printer=full runs=10 pass=10 orders=1 [J01,J02,J03,J04:10] wait_slot_counts=[1:10]",
+      "SUMMARY printer=free runs=10 pass=10 orders=4 [J01,J04,J02,J03:5 J01,J04,J03,J02:3 J02,J01,J04,J03:1 J03,J01,J04,J02:1] wait_slot_counts=[1:7 2:3]"
+    ]
+  },
+  "elapsed_s": {
+    "make test": 26.4,
+    "make test-printer": 12.1,
+    "make test-stress": 16.7,
+    "make test-printer-stress": 72.2
+  },
+  "failures": []
+}

@@ -24,9 +24,11 @@ MAIN_HOOK_TARGET := bin/main-hook-test
 MAIN_HOOK_OBJECTS := $(OBJECTS) build/test_main_hooks.o
 MAIN_HOOK_WRAPS := pc_run pc_result_destroy pthread_create sem_init sem_destroy
 comma := ,
+PRINTER_RUNS ?= 10
+DIST_NAME := os-producer-consumer
 
 .DEFAULT_GOAL := all
-.PHONY: all clean test help thread-demo buffer-test test-buffer pc-test pc-error-test test-pc test-errors cli-tests test-cli test-printer test-stress
+.PHONY: all clean test help thread-demo buffer-test test-buffer pc-test pc-error-test test-pc test-errors cli-tests test-cli test-printer test-printer-stress test-stress dist
 
 all: $(TARGET)
 
@@ -120,6 +122,9 @@ test-cli: cli-tests
 test-printer: $(TARGET) $(MAIN_HOOK_TARGET)
 	python3 scripts/check_printer_demo.py
 
+test-printer-stress: $(TARGET)
+	python3 scripts/check_printer_demo.py --scenario empty --scenario full --scenario free --repeat $(PRINTER_RUNS)
+
 test: test-buffer test-pc test-errors test-cli test-printer
 
 test-stress: $(TARGET)
@@ -127,8 +132,16 @@ test-stress: $(TARGET)
 
 -include $(sort $(OBJECTS:.o=.d) $(BUFFER_OBJECTS:.o=.d) $(THREAD_OBJECT:.o=.d) $(PC_OBJECTS:.o=.d) $(ERROR_OBJECTS:.o=.d) $(CLI_PARSE_OBJECTS:.o=.d) $(LOG_OBJECTS:.o=.d) $(MAIN_HOOK_OBJECTS:.o=.d))
 
+# Package the committed tree (HEAD) only; untracked local files such as
+# AGENTS.md are never included. Commit before packaging.
+dist:
+	@mkdir -p dist
+	git archive --format=tar.gz --prefix=$(DIST_NAME)/ -o dist/$(DIST_NAME).tar.gz HEAD
+	@git rev-parse HEAD
+	@sha256sum dist/$(DIST_NAME).tar.gz
+
 clean:
 	rm -rf -- build bin
 
 help:
-	@printf '%s\n' 'make: build bin/producer-consumer (P,C=1..64; mac dinh N=8 P=C=1 K=20), --help/--quiet.' 'make thread-demo: build bin/thread-demo.' 'make test-buffer: 12 ca bo dem tuan tu.' 'make test-pc: 16 preset loi 1P/1C va nhieu luong, timeout 60s.' 'make test-errors: 32 ca loi API/semaphore/tao luong, timeout tung ca.' 'make test-cli: CLI/log production, quiet, parser bounds va main error hooks.' 'make test-printer: demo one/empty/full, tham so sai va loi tao luong.' 'make test: tat ca nhom tren.' 'make test-stress: chay lap cau hinh nhieu luong (T07...), in bang ket qua.' 'python3 scripts/validate_week3.py: ghi minh chung results/week3 (gom ASan/UBSan/TSan).' 'make clean: don build/ va bin/.'
+	@printf '%s\n' 'make: build bin/producer-consumer (P,C=1..64; mac dinh N=8 P=C=1 K=20), --help/--quiet.' 'make thread-demo: build bin/thread-demo.' 'make test-buffer: 12 ca bo dem tuan tu.' 'make test-pc: 16 preset loi 1P/1C va nhieu luong, timeout 60s.' 'make test-errors: 32 ca loi API/semaphore/tao luong, timeout tung ca.' 'make test-cli: CLI/log production, quiet, parser bounds va main error hooks.' 'make test-printer: demo one/empty/full/free, tham so sai va loi tao luong.' 'make test-printer-stress: chay lap empty/full/free PRINTER_RUNS lan (mac dinh 10, ~75 s).' 'make test: tat ca nhom tren.' 'make test-stress: chay lap cau hinh nhieu luong (T07...), in bang ket qua.' 'python3 scripts/validate_week3.py: ghi minh chung results/week3 (gom ASan/UBSan/TSan).' 'make dist: dong goi ban da commit (HEAD) vao dist/os-producer-consumer.tar.gz.' 'make clean: don build/ va bin/.'

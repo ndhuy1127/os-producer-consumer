@@ -71,6 +71,20 @@ Chạy lặp (`make test-stress`, 20 lần mỗi cấu hình, mỗi lần kiểm
 
 Số lần chờ, snapshot và cách chia DATA giữa consumer phụ thuộc bộ lập lịch; các con số trên là của lần chạy được lưu, không phải hằng số. Kiểm thử chỉ quan sát những lịch chạy đã xảy ra.
 
+## Tuần 5–7 — ca mô phỏng máy in
+
+Chạy bằng `make test-printer` (mỗi ca một lần) và `make test-printer-stress` hoặc `check_printer_demo.py --repeat N`. Script dựng lại hàng đợi từ dấu vết, độc lập với bộ kiểm chứng trong C. Kết quả mới nhất: ngày 11/12/2026, commit `1f35e90` ([minh chứng Tuần 7](../results/week7/README.md)).
+
+| ID | Ca | Tiêu chí bắt buộc | Trạng thái |
+| --- | --- | --- | --- |
+| P01 | `--printer-demo one` | J01 đủ người gửi/tệp/số trang; vào, lấy, in đúng một lần; in ≥ 1600 ms; 1 STOP; cuối 0 ô; join 1P/1C | Đã hoàn thành — đạt từ Tuần 5, chạy lại Tuần 7 |
+| P02 | `--printer-demo empty` | `WAIT_ITEM` trước enqueue đầu tiên; sau đó như P01 | Đã hoàn thành — 20/20 lượt Tuần 7 |
+| P03 | `--printer-demo full` | J03 vào với `count_after=2`; `WAIT_SLOT` J04 khi hàng là [J02, J03] và J01 đang in; J04 vào sau khi lấy J02; in J01 → J04; 4 tài liệu/14 trang | Đã hoàn thành — 20/20 lượt Tuần 7 |
+| P04 | `--printer-demo free` | Không mốc; mỗi ID đúng một lần; lấy và in theo thứ tự vào hàng thực tế; J01 trước J04; `count_after` trong [0, 2]; 4 tài liệu/14 trang | Đã hoàn thành — 20/20 lượt, 5 thứ tự khác nhau |
+| P05 | Oracle tự kiểm | 6 bản trace hỏng (đổi thứ tự lấy, vượt sức chứa, sai thứ tự in, sai người gửi, in quá nhanh, sai tổng trang) phải bị từ chối | Đã hoàn thành — 6/6 bị phát hiện |
+| P06 | Tham số sai và lỗi | 7 đầu vào sai exit 2 không tạo luồng; lỗi tạo luồng ở 4 vị trí exit 1 và join đủ luồng đã tạo; ghi `/dev/full` exit 1 | Đã hoàn thành |
+| P07 | Sanitizer | Bốn ca máy in sạch với ASan/UBSan/LSan và TSan | Đã hoàn thành — kèm ca đối chứng lỗi cố ý |
+
 ## Cách đánh giá khi đã triển khai
 
 - Dữ liệu: đối chiếu tập ID sản xuất/tiêu thụ và tần suất; chỉ tổng số bằng nhau chưa đủ chứng minh không mất/lặp.
