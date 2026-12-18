@@ -874,7 +874,7 @@ def chapter5(r):
     week8 = load_week8()
     if week8:
         week8_section(r, week8)
-    n_minus_1_section(r, "5.8" if week8 else "5.7")
+    n_minus_1_section(r, "5.8" if week8 else "5.7", week8)
 
     r.h2("5.9. Nhận xét" if week8 else "5.8. Nhận xét")
     r.bullets([
@@ -901,7 +901,7 @@ def load_week8():
 def week8_section(r, w):
     """Section 5.7, built only from the fields scripts/validate_week8.py wrote."""
     assert not w["failures"] and not w["package"]["forbidden"], "Week 8 run did not pass"
-    assert w["source_matches_week7"] and w["build_warnings"] == 0
+    assert w["build_warnings"] == 0
     env = dict(line.split("=", 1) for line in w["environment"])
     day = env["date_asia_saigon"][:10].split("-")
     elapsed = w["elapsed_s"]
@@ -913,15 +913,33 @@ def week8_section(r, w):
     per_case = printers[0][1]
     free_orders = next(orders for name, _, _, orders in printers if name == "free")
 
+    # A package built after Week 7 may differ from the sources tested there; say how, do not stop.
+    differs = w.get("source_differs_from_week7")
+    if w["source_matches_week7"]:
+        source_text = ("Mã nguồn trong gói trùng SHA-256 với bản đã kiểm thử ở mục 5.4–5.6, nên các kết quả ở đó "
+                       "áp dụng cho bản nộp.")
+        source_cell = "SHA-256 nguồn trùng Tuần 7"
+    else:
+        files = ", ".join(f"`{path}`" for path in differs) if differs else "một số tệp"
+        source_text = f"So với bản đã kiểm thử ở mục 5.4–5.6, gói khác SHA-256 ở {files}"
+        if differs is None or any(path.endswith((".c", ".h")) for path in differs):
+            source_text += ("; kết quả ở các mục đó thuộc bản cũ, còn bản nộp được kiểm tra lại bằng các bước trong "
+                            "bảng dưới, trừ sanitizer.")
+        else:
+            source_text += "; mã C có ở Tuần 7 không đổi, nên kết quả ở các mục đó vẫn áp dụng cho phần mã này."
+        source_cell = f"SHA-256 nguồn khác Tuần 7 ở {len(differs)} tệp" if differs else "SHA-256 nguồn khác Tuần 7"
+    if w["package"].get("n_minus_1"):
+        source_text += " Gói có cả phương án N − 1, được kiểm thử riêng ở mục 5.8."
+
     r.h2("5.7. Chạy lại từ bản sao sạch")
     r.p(f"Để chắc chắn bản nộp không phụ thuộc máy phát triển, ngày {day[2]}/{day[1]}/{day[0]} nhóm sao chép kho mã "
         f"vào một thư mục mới, chuyển tới commit `{env['commit'][:7]}`, chạy `make dist`, giải nén gói vào thư mục "
-        "trống rồi chạy mọi lệnh trên chính gói đó bằng `scripts/validate_week8.py` (Bảng 5.8). Mã nguồn trong gói "
-        "trùng SHA-256 với bản đã kiểm thử ở mục 5.4–5.6, nên các kết quả ở đó áp dụng cho bản nộp.")
+        f"trống rồi chạy mọi lệnh trên chính gói đó bằng `scripts/validate_week8.py` (Bảng {r.chapter}."
+        f"{r.tables + 1}). " + source_text)
     r.table("Kết quả chạy lại từ gói nộp", [
         ["Bước", "Kết quả"],
         ["Đóng gói (`make dist`)", f"{w['package']['members']} mục; không có tệp cục bộ (AGENTS.md, bin/, build/, "
-                                   "dist/); SHA-256 nguồn trùng Tuần 7"],
+                                   f"dist/); {source_cell}"],
         ["Biên dịch (`make`)", "0 cảnh báo với -Wall -Wextra -Wpedantic"],
         ["`make test`", f"Đạt toàn bộ ({elapsed['make test']:.0f} s)"],
         ["`make test-stress`", f"{stress.group(2)}/{stress.group(2)} lượt trên {stress.group(1)} cấu hình "
@@ -941,7 +959,7 @@ def read_hashes(path):
         return {line.split()[1]: line.split()[0] for line in handle if line.strip()}
 
 
-def n_minus_1_section(r, number):
+def n_minus_1_section(r, number, week8=None):
     """Section on the N - 1 variant, built only from what scripts/validate_spsc.py wrote."""
     with open(os.path.join(N_MINUS_1, "summary.json"), encoding="utf-8") as handle:
         w = json.load(handle)
@@ -974,7 +992,7 @@ def n_minus_1_section(r, number):
     old = read_hashes(os.path.join(ROOT, "results", "week7", "source.sha256"))
     new = read_hashes(os.path.join(N_MINUS_1, "source.sha256"))
     changed = sorted(path for path in old if new.get(path) != old[path])
-    assert changed == ["Makefile"], changed
+    changed_c = [path for path in changed if path.endswith((".c", ".h"))]
 
     r.h2(f"{number}. Phương án N − 1 không semaphore")
     r.p(f"Ngày {day[2]}/{day[1]}/{day[0]}, phương án ở mục 3.9 được kiểm thử bằng script "
@@ -1002,9 +1020,18 @@ def n_minus_1_section(r, number):
         ["Đối chứng: chỉ số `size_t` thường", "TSan báo data race; bản -O2 treo"],
         ["Hồi quy `make test`", f"Đạt toàn bộ ({w['elapsed_s']['make test']:.0f} s)"],
     ], [5.4, 10.6])
-    r.p("Phần này thêm tệp mới và thêm đích mới vào Makefile sau lần chạy lại từ gói nộp ở mục 5.7. Các tệp nguồn đã "
-        "có ở Tuần 7, trừ Makefile, trùng SHA-256 với bản đã kiểm thử ở mục 5.4–5.6, và `make test` trên mã mới vẫn "
-        "đạt toàn bộ.")
+    if week8 and week8["package"].get("n_minus_1"):
+        when = "Gói nộp chạy lại ở mục 5.7 đã có phần này."
+    else:
+        when = "Phần này thêm tệp mới và thêm đích mới vào Makefile sau lần chạy lại từ gói nộp ở mục 5.7."
+    if changed_c:
+        same = (f"Trong các tệp nguồn đã có ở Tuần 7, mã C khác ở {', '.join(changed_c)}; `make test` trên mã mới "
+                "vẫn đạt toàn bộ.")
+    else:
+        except_ = f", trừ {', '.join(changed)}," if changed else ""
+        same = (f"Các tệp nguồn đã có ở Tuần 7{except_} trùng SHA-256 với bản đã kiểm thử ở mục 5.4–5.6, và "
+                "`make test` trên mã mới vẫn đạt toàn bộ.")
+    r.p(f"{when} {same}")
 
 
 def chapter6(r):

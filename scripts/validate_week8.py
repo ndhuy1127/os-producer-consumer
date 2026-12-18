@@ -9,8 +9,9 @@ Run from the root of a fresh clone of the commit under test, for example:
 The script runs `make dist`, checks what the archive contains, extracts it into
 an empty directory and runs the build, the regression and stress tests and the
 demo commands there, so the result describes the package that would be handed
-in, not the working tree. It also checks that the sources still match the ones
-tested in Week 7 (results/week7/source.sha256). Exit 1 if any step fails.
+in, not the working tree. It also records which sources differ from the ones
+tested in Week 7 (results/week7/source.sha256); a difference is recorded, not a
+failure, because later work may change them. Exit 1 if any step fails.
 """
 
 import argparse
@@ -51,7 +52,8 @@ def package(recorder):
     if forbidden:
         recorder.failures.append(f"package contains local-only files: {forbidden[:5]}")
     recorder.summary["package"] = {"sha256": digest.group(1) if digest else None, "members": len(names),
-                                   "forbidden": forbidden}
+                                   "forbidden": forbidden,
+                                   "n_minus_1": any(name.endswith("/src/spsc_ring.c") for name in names)}
     if not digest:
         recorder.failures.append("make dist printed no sha256")
     # The build and tests must not leave tracked files modified in the clone.
@@ -59,13 +61,22 @@ def package(recorder):
         "package.log", "git status --porcelain --untracked-files=no").stdout.strip()
 
 
+def differing_files(output):
+    """Paths that `sha256sum -c --quiet` reports as changed or missing."""
+    return sorted(line.rsplit(": FAILED", 1)[0] for line in output.splitlines() if ": FAILED" in line)
+
+
 def run_package(recorder, root):
     with tarfile.open(PACKAGE, "r:gz") as archive:
         archive.extractall(root, filter="data")
     folder = os.path.join(root, os.listdir(root)[0])
     in_package = f"cd {shlex.quote(folder)} && "
-    recorder.summary["source_matches_week7"] = recorder.run(
-        "package.log", in_package + "sha256sum -c --quiet results/week7/source.sha256").returncode == 0
+    week7 = recorder.run("package.log", in_package + "sha256sum -c --quiet results/week7/source.sha256",
+                         expect=None)
+    recorder.summary["source_differs_from_week7"] = differing_files(week7.stdout)
+    recorder.summary["source_matches_week7"] = week7.returncode == 0
+    if week7.returncode != 0 and not recorder.summary["source_differs_from_week7"]:
+        recorder.failures.append("sha256sum -c results/week7/source.sha256 failed without naming a file")
     build = recorder.run("build.log", in_package + "make")
     warnings = [line for line in (build.stdout + build.stderr).splitlines() if "warning" in line.lower()]
     recorder.summary["build_warnings"] = len(warnings)
