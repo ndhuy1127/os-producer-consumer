@@ -1,0 +1,25 @@
+$ make clean
+rm -rf -- build bin
+exit_code=0 elapsed_s=0.10
+
+$ make all thread-demo spsc-demo spsc-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/buffer.c -o build/buffer.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/cli.c -o build/cli.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/main.c -o build/main.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/pc.c -o build/pc.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/pc_queue.c -o build/pc_queue.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/printer_demo.c -o build/printer_demo.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/runtime_log.c -o build/runtime_log.o
+cc  build/buffer.o build/cli.o build/main.o build/pc.o build/pc_queue.o build/printer_demo.o build/runtime_log.o -pthread -o bin/producer-consumer
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c examples/thread_lifecycle.c -o build/thread_lifecycle.o
+cc  build/thread_lifecycle.o -pthread -o bin/thread-demo
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/spsc_ring.c -o build/spsc_ring.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/spsc_run.c -o build/spsc_run.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c examples/spsc_demo.c -o build/spsc_demo.o
+cc  build/spsc_ring.o build/spsc_run.o build/spsc_demo.o -pthread -o bin/spsc-demo
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_spsc.c -o build/test_spsc.o
+cc  build/spsc_ring.o build/spsc_run.o build/test_spsc.o -pthread -o bin/spsc-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -DSPSC_FAULT_ALL_SLOTS -c src/spsc_ring.c -o build/spsc_ring_fault.o
+cc  build/spsc_ring_fault.o build/spsc_run.o build/test_spsc.o -pthread -o bin/spsc-fault-test
+exit_code=0 elapsed_s=1.89
+

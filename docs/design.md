@@ -6,6 +6,8 @@ Tuần 1 đã ghép thiết kế Châu với API thực tế của Huy, chốt �
 
 **Tuần 3 mở rộng lên P producer và C consumer (1..64 mỗi loại)**, giữ nguyên các nguyên tắc ở phần 1–7; chi tiết ở [phần 11](#11-tuần-3--nhiều-producerconsumer). Phần 9–10 mô tả snapshot Tuần 2. W3-C và W3-H do Claude Code thực hiện theo yêu cầu của Huy; Châu chưa review.
 
+**Phần 12 (19/12/2026)** bổ sung phương án N − 1 không semaphore cho đúng 1 producer/1 consumer theo góp ý giữa kỳ, dưới dạng mô-đun riêng ([phần 12](#12-phương-án-n--1-cho-1-producer--1-consumer-không-semaphore)).
+
 ## 1. Bài toán và cấu hình
 
 Producer tạo dữ liệu hữu hạn, consumer lấy dữ liệu qua hàng đợi có N chỗ rồi xử lý. Mục tiêu: không ghi quá sức chứa, không đọc rỗng, không mất/lặp item và mọi luồng tự kết thúc.
@@ -22,6 +24,8 @@ Tên cờ và quy tắc từ chối lỗi, quiet/help, mã thoát 0/1/2 ở [con
 | Bất biến | `0 <= count <= N`, `0 <= head, tail < N`; khởi tạo head = tail = count = 0; push/pop trọn vẹn trong guard |
 | API | `buffer_init`, `buffer_push`, `buffer_pop`, `buffer_destroy` tuần tự; push từ chối khi đầy, pop từ chối khi trống |
 | Bộ nhớ/lỗi | Main sở hữu đối tượng buffer; init cấp phát mảng, destroy thu hồi; kiểm tra N và tràn kích thước cấp phát, không để trạng thái khởi tạo dở gây double-free |
+
+`count` cần thiết vì bộ đệm dùng đủ N ô: khi `head == tail` thì có thể rỗng hoặc đầy. Phương án chừa trống một ô (chứa tối đa N − 1 phần tử) không cần `count`, và với đúng 1 producer/1 consumer thì không cần cả semaphore; xem [phần 12](#12-phương-án-n--1-cho-1-producer--1-consumer-không-semaphore).
 
 Đã có [item.h](../include/item.h), [buffer.h](../include/buffer.h), [buffer.c](../src/buffer.c), [test_buffer.c](../tests/test_buffer.c) của Huy. 12 ca tuần tự và sanitizer 11 ca thường đã chạy trên máy Huy; nguồn/hash được đối chiếu khi kiểm tra bản chung. Giữ nguyên mã C/header vì phù hợp hợp đồng, không cài đặt đồng bộ vào buffer. Chữ ký thực tế:
 
@@ -230,3 +234,60 @@ Nhiều producer cùng chờ `empty` hay nhiều consumer cùng chờ `full` là
 ### 11.4 Kiểm thử
 
 16 preset lõi, 32 ca tiêm lỗi, chương trình chính 15 cấu hình × thường/quiet, chạy lặp 7 cấu hình × 20 lần, ASan/UBSan và TSan đều đạt ngày 20/10/2026. Cấu hình và kết quả ở [test-plan](test-plan.md), [bảng kết quả](../results/week3/results-table.md); lập luận tính đúng ở [báo cáo nháp](final-report/bao-cao-nhap.md).
+
+## 12. Phương án N − 1 cho 1 producer / 1 consumer, không semaphore
+
+Bổ sung ngày 19/12/2026 theo góp ý của thầy ở buổi báo cáo giữa kỳ: khi chỉ có một producer và một consumer thì không cần semaphore, chỉ cần mảng N ô và cho chứa tối đa N − 1 phần tử. Claude Code thực hiện theo yêu cầu của Huy. Đây là **mô-đun riêng để so sánh**, không thay chương trình chính; [minh chứng](../results/week8/n-minus-1/README.md).
+
+### 12.1 Ý tưởng
+
+Bộ đệm ở [phần 2](#2-bộ-đệm-vòng-fifo) dùng đủ N ô. Khi `head == tail` thì bộ đệm có thể rỗng hoặc đầy, nên cần thêm `count`. Nhưng `count` bị producer tăng và consumer giảm, tức hai luồng cùng ghi một biến, nên phải nằm trong `guard`.
+
+Phương án N − 1 luôn chừa trống một ô:
+
+- **Rỗng** khi `in == out`.
+- **Đầy** khi `(in + 1) % N == out`, lúc đó bộ đệm có N − 1 phần tử.
+
+Không còn trạng thái nào mà `in == out` có hai nghĩa, nên không cần `count`. Với đúng 1 producer và 1 consumer, `in` chỉ producer ghi, `out` chỉ consumer ghi, mỗi bên chỉ đọc chỉ số của bên kia. Không còn biến nào bị hai luồng cùng ghi nên bỏ được `guard`. Việc chờ chỗ trống/chờ phần tử được thay bằng vòng lặp kiểm tra chỉ số nên bỏ được `empty`/`full`.
+
+```text
+producer:  while ((in + 1) % N == out) chờ;   buffer[in] = x;   in = (in + 1) % N
+consumer:  while (in == out) chờ;             x = buffer[out];  out = (out + 1) % N
+```
+
+### 12.2 Lập luận tính đúng
+
+- **Bất biến.** Các ô từ `out` đến trước `in` (theo vòng) là phần tử đã ghi, chưa đọc; số phần tử `(in − out) mod N` luôn trong [0, N − 1]. Các ô còn lại thuộc producer.
+- **Không đè, không đọc rỗng.** Producer chỉ ghi ô `in` khi `(in + 1) % N != out`, tức ô `in` nằm ngoài đoạn chưa đọc. Consumer chỉ đọc ô `out` khi `in != out`, tức đoạn chưa đọc khác rỗng. Ô producer ghi và ô consumer đọc không bao giờ là một.
+- **Không mất, không lặp, FIFO.** `in` chỉ tăng sau khi ô đã được ghi; `out` chỉ tăng sau khi ô đã được đọc. Mỗi ô được đọc đúng một lần, theo đúng thứ tự ghi.
+- **Không bế tắc.** Producer chỉ chờ khi đã có N − 1 ≥ 1 phần tử, lúc đó consumer có phần tử để lấy; consumer chỉ chờ khi rỗng, lúc đó producer có chỗ. Main gửi STOP **sau khi join producer**, nên tại mọi thời điểm vẫn chỉ một luồng ghi `in`.
+- **Điều kiện trong C11.** `in`/`out` phải là `_Atomic`. Ghi chỉ số bằng `memory_order_release` sau khi ghi/đọc xong ô; đọc chỉ số bên kia bằng `memory_order_acquire` trước khi dùng ô. Nhờ vậy consumer thấy `in` mới thì cũng thấy nội dung ô, producer thấy `out` mới thì ô đó đã được đọc xong. Dùng `size_t` thường là data race, hành vi không xác định: trong lần chạy đối chứng, bản `-O2` giữ chỉ số trong thanh ghi và treo, TSan báo data race ở bản `-O0`.
+
+### 12.3 Cài đặt
+
+| Tệp | Nội dung |
+| --- | --- |
+| [spsc_ring.h](../include/spsc_ring.h), [spsc_ring.c](../src/spsc_ring.c) | `spsc_ring_init/try_push/try_pop/destroy`: mảng `slots` ô (≥ 2), hai chỉ số `_Atomic size_t`, trả `FULL` khi có `slots − 1` phần tử, `EMPTY` khi `in == out`; tham số `used` cho biết số phần tử mỗi bên thấy ngay trước thao tác |
+| [spsc_run.c](../src/spsc_run.c) | `spsc_run`: 1 producer sinh K DATA (ID 0..K−1), 1 consumer; cả hai chờ bận và gọi `sched_yield` khi chờ (chỉ nhường CPU, không đồng bộ). Main join producer rồi gửi một STOP, join consumer, rồi kiểm tra đủ K DATA, FIFO theo ID, value, một STOP, vòng rỗng, tạo = join = 2 |
+| [spsc_demo.c](../examples/spsc_demo.c) | `make spsc-demo`, `./bin/spsc-demo --slots N --items K [--producer-delay-ms D] [--consumer-delay-ms D]`; mã thoát 0/1/2 như chương trình chính |
+| [test_spsc.c](../tests/test_spsc.c) | `make test-spsc`: 8 ca tuần tự (đầy ở N − 1, N = 2 chứa 1, dùng lại ô, quay vòng so với hàng đợi tham chiếu, STOP, đối số sai, hủy) và 8 ca hai luồng |
+| Đối chứng | `bin/spsc-fault-test`: cùng ca tuần tự trên bản biên dịch với `-DSPSC_FAULT_ALL_SLOTS` (dùng đủ N ô mà không có `count`), phải thất bại. [spsc_plain_control.c](../tests/spsc_plain_control.c): giả mã dịch thẳng với chỉ số thường, chỉ dùng trong [validate_spsc.py](../scripts/validate_spsc.py) |
+
+`src/spsc_ring.c` và `src/spsc_run.c` không được link vào `bin/producer-consumer`.
+
+### 12.4 So sánh với chương trình chính
+
+| | Chương trình chính (ba semaphore) | Phương án N − 1 |
+| --- | --- | --- |
+| Số luồng | 1..64 producer, 1..64 consumer | Đúng 1 producer, 1 consumer |
+| Ô dùng được | N | N − 1; N = 1 không dùng được, muốn đủ N chỗ thì cấp N + 1 ô |
+| Biến dùng chung bị ghi | `head`, `tail`, `count`, dữ liệu kiểm chứng, tất cả trong `guard` | `in` (chỉ producer), `out` (chỉ consumer) |
+| Chờ | `sem_wait`: luồng ngủ, không tốn CPU | Chờ bận: tốn CPU suốt lúc chờ, không có lời gọi hệ thống |
+| Thứ tự bộ nhớ | `sem_wait`/`sem_post` | `_Atomic` release/acquire |
+| Kiểm chứng | Bản ghi `op_seq`, `enqueue_seq`, `count_after` chụp trong `guard`, oracle dựng lại từ log | Mỗi luồng tự đếm, main đọc sau join; không có thứ tự thao tác chung |
+
+Chương trình chính giữ ba semaphore vì: từ hai producer trở lên, hai luồng cùng ghi `in` nên vẫn cần khóa; bản ghi kiểm chứng cần một thứ tự thao tác chung chụp trong `guard`; và với độ trễ mô phỏng (ví dụ consumer chậm 20 ms) chờ bận sẽ chiếm trọn một nhân CPU.
+
+### 12.5 Kiểm thử
+
+Ngày 19/12/2026, `scripts/validate_spsc.py` trả mã 0: build 0 cảnh báo, `make test-spsc` và `make test` đạt, 20/20 lượt chạy lặp, 9 lệnh demo đúng mã thoát, ASan/UBSan 4/4 và TSan 4/4 lệnh không cảnh báo; bản dùng đủ N ô bị 372 kiểm tra bắt lỗi, bản chỉ số thường bị TSan báo data race. Ca consumer chậm cho thấy producer gặp đầy đúng ở N − 1 = 3 phần tử. Chi tiết ở [minh chứng](../results/week8/n-minus-1/README.md); kiểm thử chỉ quan sát các lịch chạy đã xảy ra.

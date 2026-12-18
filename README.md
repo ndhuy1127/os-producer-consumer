@@ -13,6 +13,8 @@ Giảng viên: **Nguyễn Quang Minh**.
 
 Chương trình dòng lệnh C11 dùng POSIX Threads và POSIX semaphore: P producer và C consumer (1..64 mỗi loại) trao đổi dữ liệu qua bộ đệm vòng FIFO N chỗ, đồng bộ bằng ba semaphore `empty`/`full`/`guard`; mỗi producer sinh K phần tử có ID riêng p·K+j; main gửi một tín hiệu STOP cho mỗi consumer để mọi luồng tự kết thúc. Chương trình ghi lại mọi thao tác trong vùng găng và tự kiểm chứng sau khi chạy: không mất/lặp dữ liệu, FIFO, bộ đệm không tràn/không đọc rỗng, mọi luồng được join.
 
+Theo góp ý của thầy ở buổi báo cáo giữa kỳ, kho có thêm một chương trình riêng cho trường hợp **1 producer / 1 consumer không dùng semaphore**: mảng N ô chỉ chứa tối đa N − 1 phần tử (luôn chừa trống một ô), nên `in == out` là rỗng, `(in + 1) % N == out` là đầy, không cần `count`; `in` chỉ producer ghi, `out` chỉ consumer ghi nên không cần khóa. Xem [design.md §12](docs/design.md#12-phương-án-n--1-cho-1-producer--1-consumer-không-semaphore) và [minh chứng](results/week8/n-minus-1/README.md).
+
 ## Trạng thái
 
 Kế hoạch 8 tuần mở rộng lõi hiện tại thành mô phỏng ba người gửi tài liệu tới một máy in. Chi tiết ở [kế hoạch](docs/plan.md), [tiến độ](docs/progress.md) và [báo cáo tuần](docs/reports/README.md).
@@ -27,6 +29,7 @@ Kế hoạch 8 tuần mở rộng lõi hiện tại thành mô phỏng ba ngư�
 | 6 | Nhật ký chờ, giải phóng ô, kết thúc và ca đầy/rỗng | Đã chạy [các ca mô phỏng và hồi quy](results/week6/README.md) |
 | 7 | Rà soát bản tích hợp, ca chạy tự do `free`, oracle tự kiểm, chạy lại toàn bộ kiểm thử và sanitizer | Đã chạy [minh chứng Tuần 7](results/week7/README.md) trên `1f35e90` (`dev/huy`) |
 | 8 | Báo cáo cuối kỳ, slide bảo vệ, đóng gói và chạy lại từ bản clone sạch | [Báo cáo](docs/final-report/README.md), [slide](docs/slides/README.md); gói từ `d8dfc75` chạy lại đạt ([minh chứng Tuần 8](results/week8/README.md)); chưa diễn tập |
+| 8 (bổ sung) | Bộ đệm N − 1 cho 1P/1C không semaphore theo góp ý giữa kỳ; thêm vào báo cáo và slide | Kiểm thử đạt ngày 19/12/2026 ([minh chứng](results/week8/n-minus-1/README.md)); chưa commit lúc chạy, phải `make dist` lại trước khi nộp |
 
 Kết quả Tuần 7 (11/12/2026, commit `1f35e90`): 0 cảnh báo biên dịch; bộ đệm 12/12, lõi 16/16, tiêm lỗi 32/32, chương trình chính 30/30 lượt + 114 tham số sai; máy in 4/4 ca và oracle phát hiện 6/6 trace hỏng; chạy lặp lõi 140/140, máy in 60/60; ASan/UBSan/LSan và TSan 10/10 lệnh không cảnh báo. Xem [minh chứng](results/week7/README.md) và [bảng kết quả](results/week7/results-table.md).
 
@@ -39,8 +42,9 @@ sudo apt install build-essential python3
 make
 ./bin/producer-consumer --capacity 3 --producers 3 --consumers 2 --items-per-producer 100
 ./bin/producer-consumer --printer-demo full
-make test          # bộ đệm, lõi, tiêm lỗi, CLI/log và demo máy in
+make test          # bộ đệm, lõi, tiêm lỗi, CLI/log, demo máy in và bộ đệm N − 1
 make test-stress   # chạy lặp các cấu hình nhiều luồng (~18 s)
+make spsc-demo && ./bin/spsc-demo --slots 4 --items 30 --consumer-delay-ms 5   # 1P/1C, không semaphore
 make dist          # gói mã nguồn của commit HEAD vào dist/
 ```
 
@@ -61,9 +65,10 @@ Mã thoát: 0 thành công, 1 lỗi runtime/kiểm chứng, 2 tham số sai. Cá
 | Đường dẫn | Vai trò |
 | --- | --- |
 | [src/](src/README.md), [include/](include/README.md) | Bộ đệm, hàng đợi đồng bộ, lõi P/C, mô phỏng máy in, CLI, log, main |
-| [tests/](tests/README.md) | Test bộ đệm, lõi, tiêm lỗi, formatter, main |
+| [tests/](tests/README.md) | Test bộ đệm, lõi, tiêm lỗi, formatter, main, bộ đệm N − 1 |
 | [scripts/](scripts/README.md) | Script kiểm thử, chạy lặp, ghi minh chứng, kiểm tra khung |
 | [examples/thread_lifecycle.c](examples/thread_lifecycle.c) | Ví dụ tạo/join 3 luồng (Tuần 1) |
+| [examples/spsc_demo.c](examples/spsc_demo.c) | `bin/spsc-demo`: 1 producer/1 consumer trên bộ đệm N − 1, không semaphore ([src/spsc_ring.c](src/spsc_ring.c), [src/spsc_run.c](src/spsc_run.c)) |
 | [Makefile](Makefile) | Build chương trình, ví dụ, test; `make help` |
 | [docs/design.md](docs/design.md) | Thiết kế Tuần 1–3 |
 | [docs/printer-demo-design.md](docs/printer-demo-design.md) | Đặc tả Tuần 4 cho chế độ mô phỏng máy in |

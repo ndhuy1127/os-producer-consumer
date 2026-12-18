@@ -2,11 +2,13 @@
 
     python docs/tools/build_slides.py   (Windows with Microsoft PowerPoint for the PDF)
 
-Run numbers come from results/week7 through evidence.py. Speaker notes hold the
-talk script; they are also written to docs/slides/kich-ban-trinh-bay.md.
+Run numbers come from results/week7 through evidence.py, and those of the N - 1
+slide from results/week8/n-minus-1/summary.json. Speaker notes hold the talk
+script; they are also written to docs/slides/kich-ban-trinh-bay.md.
 """
 
 import copy
+import json
 import os
 import subprocess
 import sys
@@ -31,6 +33,8 @@ ENV = ev.environment()
 COMMIT = ENV["commit"][:7]
 FREE_RUNS, FREE_PASS, FREE_ORDERS, FREE_WAITS = ev.free_distribution()
 SCRIPT = []  # (slide number, title, presenter, notes)
+N_MINUS_1 = os.path.join(ROOT, "results", "week8", "n-minus-1", "summary.json")
+N_MINUS_1_SLIDE = 20  # cited from the ring_fifo notes and the Q&A table
 
 
 def remove_slide(presentation, index):
@@ -110,13 +114,14 @@ def title_slide(presentation):
 def agenda(presentation):
     slide = new_slide(presentation, "Nội dung trình bày",
                       "Bài trình bày gồm sáu phần: bài toán, thiết kế đồng bộ, phần mô phỏng máy in, "
-                      "cách kiểm chứng và kết quả, demo trực tiếp, cuối cùng là phân công và kết luận.", "Huy")
+                      "cách kiểm chứng và kết quả, demo trực tiếp, cuối cùng là phân công, kết luận và phần bổ sung "
+                      "theo góp ý giữa kỳ của thầy.", "Huy")
     items = [("Bài toán và yêu cầu", "Producer–Consumer, bộ đệm N chỗ, tiêu chí đúng"),
              ("Thiết kế đồng bộ", "Bộ đệm vòng, empty / full / guard, kết thúc bằng STOP"),
              ("Mô phỏng hàng đợi máy in", "3 người gửi, 1 máy in, 2 ô chờ; ca đầy, rỗng, chạy tự do"),
              ("Kiểm thử và kết quả", "Oracle độc lập, chạy lặp, ASan/LSan/UBSan, TSan"),
              ("Demo trực tiếp", "Chạy ca hàng đợi đầy trên terminal"),
-             ("Phân công và kết luận", "Tiến độ 8 tuần, hạn chế, hướng phát triển")]
+             ("Phân công và kết luận", "Tiến độ 8 tuần, hạn chế; góp ý giữa kỳ: 1P/1C không semaphore")]
     for index, (head, body) in enumerate(items):
         column, row = index % 2, index // 2
         left = X0 + column * 4.65
@@ -201,7 +206,9 @@ def ring_fifo(presentation):
                       "Bộ đệm vòng dùng head, tail và count; chỉ số tăng theo modulo N. FIFO được định nghĩa "
                       "theo thứ tự thao tác thực sự trong guard: mỗi lần thêm nhận số enqueue_seq ngay trong "
                       "vùng găng, lần lấy phải nhận đúng số tiếp theo. ID p nhân K cộng j cho phép biết producer "
-                      "nào tạo phần tử và kiểm tra thứ tự riêng của từng producer.", "Châu")
+                      "nào tạo phần tử và kiểm tra thứ tự riêng của từng producer. Vì dùng đủ N ô, khi head bằng "
+                      "tail thì bộ đệm có thể rỗng hoặc đầy, nên cần biến count; cách chừa trống một ô để bỏ count "
+                      f"nằm ở slide {N_MINUS_1_SLIDE}.", "Châu")
     d.draw_ring_buffer(slide, X0, 1.05, W0, 2.3)
     cards = [("enqueue_seq trong guard", "Mỗi lần thêm nhận số thứ tự 1, 2, 3…; lần lấy phải trả đúng số kế tiếp."),
              ("ID = p·K + j", "Không trùng giữa producer; suy ngược được chủ sở hữu (ID div K) và thứ tự j."),
@@ -385,7 +392,7 @@ def demo(presentation):
                                         "$ ./bin/producer-consumer --capacity 2 --producers 3 \\",
                                         "      --consumers 2 --items-per-producer 40 \\",
                                         "      --consumer-delay-ms 20 --quiet",
-                                        "$ make test          # ~30 s (đo: 27 s)"], size=11)
+                                        "$ make test          # ~30 s (đo 19/12: 32 s)"], size=11)
     d.card(slide, X0 + 5.6, 1.0, W0 - 5.6, 2.4, "Cần chỉ ra",
            "J03 vào: count_after = 2\nJ04: CHỜ CHỖ TRỐNG\nMáy lấy J02 → J04 ĐÃ GỬI\nIn xong J01 → J04\n"
            "documents=4 pages=14 PASS", body_size=11)
@@ -406,7 +413,8 @@ def plan(presentation):
     slide = new_slide(presentation, "Phân công và tiến độ 8 tuần",
                       "Tuần 1 đến 3 xây dựng lõi Producer–Consumer nhiều luồng. Tuần 4 rà soát và chốt đặc tả máy in, "
                       "tuần 5 và 6 triển khai và nghiệm thu ca đầy, rỗng. Tuần 7 thêm ca chạy tự do, chạy lại toàn bộ "
-                      "kiểm thử và sanitizer; tuần 8 hoàn thiện báo cáo, slide và chạy lại từ bản sao sạch.", "Huy")
+                      "kiểm thử và sanitizer; tuần 8 hoàn thiện báo cáo, slide, chạy lại từ bản sao sạch và bổ sung "
+                      "phương án N − 1 theo góp ý giữa kỳ.", "Huy")
     rows = [["Tuần", "Lê Hải Châu", "Nguyễn Đức Huy", "Kết quả"],
             ["1", "Lý thuyết, giả mã, ví dụ luồng", "Môi trường, Makefile, bộ đệm", "Bộ đệm 12/12"],
             ["2", "Producer/consumer, semaphore, STOP", "CLI, log, ca đầy/rỗng/N = 1", "1P/1C đúng (PR #3)"],
@@ -415,7 +423,7 @@ def plan(presentation):
             ["5", "Luồng gửi / luồng in", "Dữ liệu mẫu, ca một lệnh", "Ca one"],
             ["6", "Sự kiện chờ, nhả ô, STOP", "Log, tổng kết, ca đầy/rỗng", "Ca empty, full (PR #5, #7)"],
             ["7", "Rà soát, mô hình, thuật toán", "Hồi quy, bảng kết quả, hướng dẫn", "Ca free, sanitizer sạch"],
-            ["8", "Sơ đồ, slide đồng bộ", "Đóng gói, chạy từ bản sạch", "Báo cáo, slide, gói nộp"]]
+            ["8", "Sơ đồ, slide đồng bộ", "Đóng gói, bản sạch, bản N − 1", "Báo cáo, slide, gói nộp"]]
     d.table(slide, X0, 1.0, W0, rows, [0.6, 2.9, 2.9, 2.2], size=10, row_height=0.5, align=["c", "l", "l", "l"])
     footnote(slide, "Phân công theo kế hoạch 8 tuần. Trạng thái và minh chứng từng tuần: docs/progress.md, docs/reports/.")
 
@@ -425,7 +433,8 @@ def conclusion(presentation):
                       "Nhóm đã có chương trình đúng với nhiều producer và consumer, dừng có kiểm soát bằng STOP, và "
                       "ứng dụng máy in minh họa được hàng đợi đầy, rỗng. Hạn chế: kiểm thử chỉ bao phủ các lịch chạy "
                       "đã xảy ra, không chứng minh mọi lịch; không bảo đảm công bằng; demo máy in dùng dữ liệu cố định. "
-                      "Hướng phát triển: nhiều máy in, ưu tiên lệnh, đọc danh sách lệnh từ tệp.", "Huy")
+                      "Hướng phát triển: nhiều máy in, ưu tiên lệnh, đọc danh sách lệnh từ tệp. Slide tiếp theo là "
+                      "phần nhóm bổ sung theo góp ý của thầy ở buổi báo cáo giữa kỳ.", "Huy")
     columns = [("Đạt được", d.RED, d.RED_LIGHT,
                 "Lõi P/C 1–64 luồng, đúng FIFO, không mất/lặp\nDừng có kiểm soát bằng STOP, cả khi C > N\n"
                 "Mô phỏng máy in: ca một lệnh, rỗng, đầy, tự do\nKiểm chứng hai lớp, sanitizer sạch"),
@@ -445,6 +454,57 @@ def conclusion(presentation):
           content=[[("Hai semaphore đếm (empty, full) cho biết khi nào được chờ, một semaphore nhị phân (guard) "
                      "bảo vệ bộ đệm; luôn chờ quyền trước rồi mới vào vùng găng để tránh bế tắc.",
                      {"size": 13, "bold": True, "color": "FFFFFF"})]], margin=0.2)
+
+
+def n_minus_1(presentation):
+    with open(N_MINUS_1, encoding="utf-8") as handle:
+        run = json.load(handle)
+    assert not run["failures"] and run["build_warnings"] == 0, "N - 1 run did not pass"
+    env = dict(line.split("=", 1) for line in run["environment"])
+    day = env["date_asia_saigon"][:10].split("-")
+    tests = run["test_spsc"]
+    sequential = int(next(line for line in tests if line.startswith("PASS sequential:")).split()[2])
+    threads = [line for line in tests if line.startswith("PASS ") and "slots=" in line]
+    assert "SPSC tests: PASS (0 failed checks)" in tests
+    controls = run["controls"]
+    caught = controls["all_slots_without_count"]["failed_checks"]
+    assert controls["all_slots_without_count"]["exit"] != 0 and controls["plain_indices_tsan_O0"]["data_race_reported"]
+    slow = next(item for item in run["demo"] if item["name"] == "slow-consumer")
+    assert slow["producer_max_used"] == slow["slots"] - 1 and slow["full_waits"] > 0
+
+    slide = new_slide(presentation, "Góp ý giữa kỳ: 1P/1C không cần semaphore",
+                      "Ở buổi báo cáo giữa kỳ thầy góp ý: khi chỉ có một producer và một consumer thì không cần "
+                      "semaphore, chỉ cần mảng N ô và cho chứa tối đa N − 1 phần tử. Nhóm đã bổ sung phương án này "
+                      "thành một chương trình riêng. Vì luôn chừa trống một ô, in bằng out chỉ có nghĩa là rỗng, còn "
+                      "in cộng một chia dư cho N bằng out là đầy, nên không cần biến count. Biến in chỉ producer ghi, "
+                      "out chỉ consumer ghi, nên cũng không cần khóa. Trong C, hai chỉ số phải là biến atomic, ghi "
+                      "bằng release và đọc bằng acquire; bản dùng biến thường bị ThreadSanitizer báo data race, bản "
+                      "biên dịch O2 thì treo. Đổi lại, hai luồng phải chờ bận, và từ hai producer trở lên thì hai "
+                      "luồng cùng ghi in nên vẫn cần khóa; vì vậy chương trình chính giữ ba semaphore.", "Huy")
+    d.draw_ring_n_minus_1(slide, X0, 1.0, W0, 2.3)
+    code_box(slide, X0, 3.45, 4.45, 1.85, ["// producer: chỉ ghi in",
+                                           "while ((in + 1) % N == out) sched_yield();",
+                                           "buf[in] = x;  in = (in + 1) % N;    // release",
+                                           "// consumer: chỉ ghi out",
+                                           "while (in == out) sched_yield();",
+                                           "x = buf[out]; out = (out + 1) % N;  // release",
+                                           "$ ./bin/spsc-demo --slots 4 --items 30 \\",
+                                           "      --consumer-delay-ms 5"], size=9)
+    rows = [["", "Chương trình chính", "Bản N − 1"],
+            ["Số luồng", "1–64 mỗi phía", "1 producer, 1 consumer"],
+            ["Ô dùng được", "N", "N − 1"],
+            ["Đồng bộ", "empty, full, guard", "in, out atomic; không khóa"],
+            ["Khi phải chờ", "Ngủ trong sem_wait", "Chờ bận, tốn CPU"]]
+    d.table(slide, X0 + 4.6, 3.45, W0 - 4.6, rows, [1.3, 1.5, 1.7], size=10, row_height=0.37,
+            align=["l", "l", "l"], bold_first_col=True, header_fill=d.TEAL)
+    tiles = [(f"{sequential} + {len(threads)}", "ca tuần tự + ca hai luồng đạt"),
+             (run["repeat_threads"], "lượt chạy lặp ca hai luồng"),
+             (f"{run['sanitizers']['asan-ubsan']} · {run['sanitizers']['tsan']}", "lệnh sạch ASan/UBSan · TSan"),
+             (str(caught), "kiểm tra bắt lỗi bản dùng đủ N ô")]
+    for index, (value, label) in enumerate(tiles):
+        kpi(slide, X0 + index * 2.3, 5.45, 2.15, 1.05, value, label, accent=d.TEAL)
+    footnote(slide, f"Chạy ngày {day[2]}/{day[1]}/{day[0]}: scripts/validate_spsc.py exit 0 · chương trình riêng "
+                    "bin/spsc-demo · results/week8/n-minus-1, docs/design.md §12.")
 
 
 def closing(presentation, slide):
@@ -480,6 +540,9 @@ def write_script():
               "| Làm sao biết không mất/lặp dữ liệu? | Đếm tần suất từng ID ở hai phía, không chỉ so tổng; oracle Python độc lập dựng lại hàng đợi từ log. | slide 14 |",
               "| Vì sao consumer nhận số phần tử khác nhau? | sem_post không quy định luồng nào được đánh thức; bài không yêu cầu công bằng. | slide 16 |",
               "| Giá trị semaphore trên slide 11 đo thế nào? | Không đo; suy ra từ count_after và quy tắc wait/post. Chương trình không gọi sem_getvalue. | slide 11 |",
+              f"| Chỉ có 1 producer và 1 consumer thì có cần semaphore không? | Không bắt buộc: mảng N ô chỉ chứa N − 1 phần tử, in == out là rỗng, (in + 1) % N == out là đầy, nên không cần count; in chỉ producer ghi, out chỉ consumer ghi nên không cần khóa. Trong C hai chỉ số phải là `_Atomic` (release/acquire); đổi lại phải chờ bận. | slide {N_MINUS_1_SLIDE}, [design.md §12](../design.md#12-phương-án-n--1-cho-1-producer--1-consumer-không-semaphore) |",
+              "| Vậy sao chương trình chính không dùng luôn cách N − 1? | Từ hai producer trở lên, hai luồng cùng ghi in nên vẫn cần khóa; chờ bận chiếm CPU khi có độ trễ mô phỏng; bản ghi kiểm chứng cần một thứ tự thao tác chung chụp trong guard. | [results/week8/n-minus-1](../../results/week8/n-minus-1/README.md) |",
+              "| Dùng biến int thường cho in/out có được không? | Không: đó là data race, hành vi không xác định. Bản đối chứng dùng size_t thường bị TSan báo data race, bản -O2 giữ chỉ số trong thanh ghi và treo. | [controls.log](../../results/week8/n-minus-1/controls.log) |",
               "| Kiểm thử có chứng minh chương trình đúng mọi lúc không? | Không. Kiểm thử chỉ quan sát lịch chạy đã xảy ra; lập luận tính đúng trong báo cáo bổ sung phần này. | Báo cáo cuối kỳ, mục 3.8 |", ""]
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(lines))
@@ -494,8 +557,9 @@ def main():
     title_slide(presentation)
     for build in (agenda, problem, printer_case, architecture, semaphores, ring_fifo, termination,
                   job_lifecycle, full_case, semaphore_values, empty_case, free_case, verification,
-                  results, stress, demo, plan, conclusion):
+                  results, stress, demo, plan, conclusion, n_minus_1):
         build(presentation)
+    assert SCRIPT[-1][0] == N_MINUS_1_SLIDE, SCRIPT[-1][:2]
     ids = presentation.slides._sldIdLst
     ids.remove(closing_id)
     ids.append(closing_id)

@@ -1,0 +1,476 @@
+$ ./bin/spsc-fault-test sequential
+FAIL sequential: 8 cases
+SPSC tests: FAIL (372 failed checks)
+[stderr]
+FAIL test_full_at_slots_minus_one:80: spsc_ring_try_push(&ring, data(3), &used) == SPSC_FULL
+FAIL test_full_at_slots_minus_one:82: index_in(&ring) == 3 && index_out(&ring) == 0
+FAIL test_full_at_slots_minus_one:83: index_in(&ring) != index_out(&ring)
+FAIL test_full_at_slots_minus_one:87: spsc_ring_try_pop(&ring, &out, &used) == SPSC_OK
+FAIL test_full_at_slots_minus_one:88: out.kind == ITEM_DATA && out.id == id && out.value == data(id).value
+FAIL test_full_at_slots_minus_one:89: used == 3 - id
+FAIL test_full_at_slots_minus_one:87: spsc_ring_try_pop(&ring, &out, &used) == SPSC_OK
+FAIL test_full_at_slots_minus_one:88: out.kind == ITEM_DATA && out.id == id && out.value == data(id).value
+FAIL test_full_at_slots_minus_one:89: used == 3 - id
+FAIL test_full_at_slots_minus_one:87: spsc_ring_try_pop(&ring, &out, &used) == SPSC_OK
+FAIL test_full_at_slots_minus_one:88: out.kind == ITEM_DATA && out.id == id && out.value == data(id).value
+FAIL test_full_at_slots_minus_one:89: used == 3 - id
+FAIL test_two_slots_hold_one_item:104: spsc_ring_try_push(&ring, data(100 + round), NULL) == SPSC_FULL
+FAIL test_two_slots_hold_one_item:105: spsc_ring_try_pop(&ring, &out, NULL) == SPSC_OK
+FAIL test_two_slots_hold_one_item:106: out.id == round
+FAIL test_two_slots_hold_one_item:104: spsc_ring_try_push(&ring, data(100 + round), NULL) == SPSC_FULL
+FAIL test_two_slots_hold_one_item:105: spsc_ring_try_pop(&ring, &out, NULL) == SPSC_OK
+FAIL test_two_slots_hold_one_item:106: out.id == round
+FAIL test_two_slots_hold_one_item:104: spsc_ring_try_push(&ring, data(100 + round), NULL) == SPSC_FULL
+FAIL test_two_slots_hold_one_item:105: spsc_ring_try_pop(&ring, &out, NULL) == SPSC_OK
+FAIL test_two_slots_hold_one_item:106: out.id == round
+FAIL test_two_slots_hold_one_item:104: spsc_ring_try_push(&ring, data(100 + round), NULL) == SPSC_FULL
+FAIL test_two_slots_hold_one_item:105: spsc_ring_try_pop(&ring, &out, NULL) == SPSC_OK
+FAIL test_two_slots_hold_one_item:106: out.id == round
+FAIL test_two_slots_hold_one_item:104: spsc_ring_try_push(&ring, data(100 + round), NULL) == SPSC_FULL
+FAIL test_two_slots_hold_one_item:105: spsc_ring_try_pop(&ring, &out, NULL) == SPSC_OK
+FAIL test_two_slots_hold_one_item:106: out.id == round
+FAIL test_reuse_after_pop_when_full:121: spsc_ring_try_push(&ring, data(4), NULL) == SPSC_FULL
+FAIL test_reuse_after_pop_when_full:123: spsc_ring_try_pop(&ring, &out, NULL) == SPSC_OK
+FAIL test_reuse_after_pop_when_full:124: out.id == id
+FAIL test_reuse_after_pop_when_full:123: spsc_ring_try_pop(&ring, &out, NULL) == SPSC_OK
+FAIL test_reuse_after_pop_when_full:124: out.id == id
+FAIL test_reuse_after_pop_when_full:123: spsc_ring_try_pop(&ring, &out, NULL) == SPSC_OK
+FAIL test_reuse_after_pop_when_full:124: out.id == id
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:159: status == SPSC_OK
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:155: used == tail - head
+FAIL test_wrap_around_against_reference:160: out.id == reference[head]
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:145: used == tail - head
+FAIL test_wrap_around_against_reference:147: status == SPSC_FULL
+exit_code=1 elapsed_s=0.00
+
+$ gcc -std=c11 -O0 -g -pthread -fsanitize=thread tests/spsc_plain_control.c -o build/san/tsan-plain-control
+exit_code=0 elapsed_s=0.14
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R ./build/san/tsan-plain-control 20000
+[stderr]
+==================
+WARNING: ThreadSanitizer: data race (pid=1590)
+  Write of size 8 at 0x555555558060 by thread T2:
+    #0 producer tests/spsc_plain_control.c:31 (tsan-plain-control+0x1364) (BuildId: e61548b054ff95b6905a9abd1419a21ee4f28d1f)
+
+  Previous read of size 8 at 0x555555558060 by thread T1:
+    #0 consumer tests/spsc_plain_control.c:40 (tsan-plain-control+0x13d8) (BuildId: e61548b054ff95b6905a9abd1419a21ee4f28d1f)
+
+  Location is global 'in' of size 8 at 0x555555558060 (tsan-plain-control+0x4060)
+
+  Thread T2 (tid=1593, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x5ac1a) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #1 main tests/spsc_plain_control.c:54 (tsan-plain-control+0x159d) (BuildId: e61548b054ff95b6905a9abd1419a21ee4f28d1f)
+
+  Thread T1 (tid=1592, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x5ac1a) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #1 main tests/spsc_plain_control.c:53 (tsan-plain-control+0x157c) (BuildId: e61548b054ff95b6905a9abd1419a21ee4f28d1f)
+
+SUMMARY: ThreadSanitizer: data race tests/spsc_plain_control.c:31 in producer
+==================
+exit_code=66 elapsed_s=0.09
+
+$ gcc -std=c11 -O2 -pthread tests/spsc_plain_control.c -o build/san/plain-control-O2
+exit_code=0 elapsed_s=0.13
+
+$ ./build/san/plain-control-O2 1000000
+exit_code=timeout elapsed_s=10.00
+
+$ gcc -std=c11 -O0 -pthread tests/spsc_plain_control.c -o build/san/plain-control-O0
+exit_code=0 elapsed_s=0.12
+
+$ ./build/san/plain-control-O0 1000000
+plain-control: slots=4 items=1000000 errors=0
+exit_code=0 elapsed_s=0.05
+
+$ objdump -d --no-show-raw-insn build/san/plain-control-O2   # only <producer>
+12e0:	endbr64
+    12e4:	mov    0x2d25(%rip),%rdi        # 4010 <items>
+    12eb:	test   %rdi,%rdi
+    12ee:	js     1339 <producer+0x59>
+    12f0:	mov    0x2d59(%rip),%rax        # 4050 <in>
+    12f7:	mov    0x2d4a(%rip),%rdx        # 4048 <out>
+    12fe:	add    $0x1,%rdi
+    1302:	xor    %ecx,%ecx
+    1304:	lea    0x2d55(%rip),%r8        # 4060 <buffer>
+    130b:	nopl   0x0(%rax,%rax,1)
+    1310:	mov    %rax,%rsi
+    1313:	lea    0x1(%rax),%rax
+    1317:	and    $0x3,%eax
+    131a:	nopw   0x0(%rax,%rax,1)
+    1320:	cmp    %rdx,%rax
+    1323:	je     1320 <producer+0x40>
+    1325:	mov    %rcx,(%r8,%rsi,8)
+    1329:	add    $0x1,%rcx
+    132d:	cmp    %rcx,%rdi
+    1330:	jne    1310 <producer+0x30>
+    1332:	mov    %rax,0x2d17(%rip)        # 4050 <in>
+    1339:	xor    %eax,%eax
+    133b:	ret
+    133c:	nopl   0x0(%rax)
+
+$ objdump -d --no-show-raw-insn build/san/plain-control-O2   # only <consumer>
+1340:	endbr64
+    1344:	mov    0x2d05(%rip),%rdx        # 4050 <in>
+    134b:	mov    0x2cf6(%rip),%rax        # 4048 <out>
+    1352:	xor    %r10d,%r10d
+    1355:	xor    %esi,%esi
+    1357:	mov    0x2ce2(%rip),%rdi        # 4040 <errors>
+    135e:	mov    0x2cab(%rip),%r9        # 4010 <items>
+    1365:	lea    0x2cf4(%rip),%r8        # 4060 <buffer>
+    136c:	nopl   0x0(%rax)
+    1370:	cmp    %rax,%rdx
+    1373:	je     1370 <consumer+0x30>
+    1375:	mov    (%r8,%rax,8),%rcx
+    1379:	add    $0x1,%rax
+    137d:	and    $0x3,%eax
+    1380:	cmp    %rcx,%rsi
+    1383:	je     138f <consumer+0x4f>
+    1385:	add    $0x1,%rdi
+    1389:	mov    $0x1,%r10d
+    138f:	cmp    %rcx,%r9
+    1392:	jle    13a0 <consumer+0x60>
+    1394:	add    $0x1,%rsi
+    1398:	jmp    1370 <consumer+0x30>
+    139a:	nopw   0x0(%rax,%rax,1)
+    13a0:	test   %r10b,%r10b
+    13a3:	je     13ac <consumer+0x6c>
+    13a5:	mov    %rdi,0x2c94(%rip)        # 4040 <errors>
+    13ac:	mov    %rax,0x2c95(%rip)        # 4048 <out>
+    13b3:	xor    %eax,%eax
+    13b5:	ret
+

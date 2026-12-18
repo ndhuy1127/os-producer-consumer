@@ -6,7 +6,7 @@
 The cover, front matter, styles, headers/footers and section layout come from
 docs/bao-cao-tuan-3/Bao-cao-tien-do-Tuan-3.docx; the body is rebuilt here. Run
 numbers come from results/week7 (and results/week8 once it exists) through
-evidence.py.
+evidence.py; those of the N - 1 variant come from results/week8/n-minus-1.
 """
 
 import copy
@@ -32,6 +32,7 @@ OUT_DIR = os.path.join(ROOT, "docs", "final-report")
 DOCX = os.path.join(OUT_DIR, "Bao-cao-cuoi-ky.docx")
 FIGURES = os.path.join(os.path.dirname(__file__), "build", "figures")
 WEEK8 = os.path.join(ROOT, "results", "week8", "summary.json")
+N_MINUS_1 = os.path.join(ROOT, "results", "week8", "n-minus-1")
 TEXT_WIDTH = 9071  # twips: A4 21 cm minus 3 cm left and 2 cm right margins
 
 SUMMARY = ev.summary()
@@ -115,7 +116,8 @@ class Report:
             "dòng lệnh giải bài toán với nhiều luồng sản xuất và tiêu thụ, đồng bộ bằng POSIX semaphore, rồi dùng "
             "chính hàng đợi đó cho một ứng dụng minh họa: ba người dùng gửi tài liệu tới một máy in dùng chung qua "
             "hàng đợi hai ô. Báo cáo trình bày bài toán và kế hoạch 8 tuần, cơ sở lý thuyết, thiết kế chương trình, "
-            "mô phỏng hàng đợi máy in, phương pháp kiểm chứng và kết quả kiểm thử. Số liệu kiểm thử trong báo cáo "
+            "mô phỏng hàng đợi máy in, phương pháp kiểm chứng và kết quả kiểm thử, cùng phương án một producer – "
+            "một consumer không dùng semaphore mà nhóm bổ sung theo góp ý ở buổi báo cáo giữa kỳ. Số liệu kiểm thử trong báo cáo "
             "lấy từ các log được lưu trong kho mã nguồn của đề tài.",
             "Chúng em xin cảm ơn thầy Nguyễn Quang Minh đã hướng dẫn trong suốt quá trình thực hiện. Do thời gian "
             "và kiến thức còn hạn chế, báo cáo không tránh khỏi thiếu sót; chúng em rất mong nhận được góp ý của thầy.",
@@ -381,7 +383,8 @@ def chapter2(r):
         "tử đã có, khởi tạo bằng 0 [8, §31.4]. Producer chờ `empty` trước khi ghi và `post(full)` sau khi ghi; "
         "consumer chờ `full` trước khi lấy và `post(empty)` sau khi lấy. Hai semaphore này chỉ cho biết có được ghi "
         "hay lấy hay không; khi có nhiều producer hoặc nhiều consumer, chúng không ngăn hai luồng cùng phía cùng sửa "
-        "chỉ số, nên cần thêm một khóa loại trừ lẫn nhau quanh thao tác trên bộ đệm.")
+        "chỉ số, nên cần thêm một khóa loại trừ lẫn nhau quanh thao tác trên bộ đệm. Trường hợp đặc biệt chỉ có một "
+        "producer và một consumer có thể giải mà không cần semaphore nếu bộ đệm luôn chừa trống một ô (mục 3.9).")
     r.p("Vị trí của khóa quyết định chương trình có bế tắc hay không [8, §31.4]. Nếu producer lấy khóa trước rồi "
         "mới chờ `empty` trong lúc bộ đệm đầy, nó ngủ khi vẫn giữ khóa; consumer cần chính khóa đó để lấy phần tử "
         "và tạo chỗ trống nên cũng phải chờ: hai bên chờ nhau mãi mãi. Cách đúng là chỉ đặt khóa quanh thao tác "
@@ -436,6 +439,8 @@ def chapter3(r):
     r.p("Giao diện gồm bốn hàm `buffer_init`, `buffer_push`, `buffer_pop` và `buffer_destroy`. Thêm vào bộ đệm đầy "
         "hoặc lấy từ bộ đệm rỗng trả mã lỗi và không làm thay đổi trạng thái. Trong chương trình nhiều luồng, các "
         "hàm này chỉ được gọi khi đang giữ `guard`.")
+    r.p("Biến `count` cần thiết vì bộ đệm dùng đủ N ô: chỉ nhìn `head` và `tail` thì trạng thái đầy và rỗng giống "
+        "nhau. Nếu chấp nhận chừa trống một ô thì hai chỉ số là đủ; mục 3.9 trình bày phương án này.")
 
     r.h2("3.3. Đồng bộ bằng ba semaphore")
     r.p("Nhóm dùng ba semaphore không tên với `pshared = 0` [2], vai trò như Bảng 3.2. Hai phía thao tác đối xứng "
@@ -552,6 +557,52 @@ def chapter3(r):
         "công. Thiết kế không bảo đảm các consumer nhận số phần tử bằng nhau vì `sem_post` không quy định luồng nào "
         "được đánh thức [4]. Kết quả kiểm thử ở Chương 5 là bằng chứng thực nghiệm bổ sung, không thay thế lập luận "
         "cho mọi lịch xen kẽ.")
+
+    r.h2("3.9. Phương án N − 1 ô cho một producer, một consumer")
+    r.p("Ở buổi báo cáo giữa kỳ, thầy góp ý rằng khi chỉ có một producer và một consumer thì không cần semaphore: "
+        "chỉ cần mảng N ô và cho chứa tối đa N − 1 phần tử. Nhóm bổ sung phương án này thành một mô-đun riêng "
+        "(`src/spsc_ring.c`, `src/spsc_run.c` và chương trình `spsc-demo`) để so sánh; chương trình chính ở mục "
+        "3.1–3.8 giữ nguyên.")
+    r.p("Bộ đệm chỉ có hai chỉ số: `in` là ô ghi tiếp theo, `out` là ô lấy tiếp theo, không có `count`. Bộ đệm rỗng "
+        f"khi in = out và đầy khi (in + 1) mod N = out, tức luôn chừa trống một ô (Hình 3.{r.figures + 1}). Nhờ vậy "
+        "in = out chỉ "
+        "còn một nghĩa là rỗng. Với một producer và một consumer, `in` chỉ producer ghi, `out` chỉ consumer ghi, mỗi "
+        "bên chỉ đọc chỉ số của bên kia; không còn biến nào bị hai luồng cùng ghi nên không cần guard. Việc chờ chỗ "
+        "trống hoặc chờ phần tử được thay bằng vòng lặp kiểm tra chỉ số nên cũng không cần empty, full.")
+    r.figure("fig-ring-n-minus-1", 15, "Bộ đệm N − 1 với N = 4: chỉ có hai chỉ số in, out và luôn chừa trống một ô")
+    r.code([
+        "producer:  while ((in + 1) % N == out) chờ;",
+        "           buf[in] = x;     in = (in + 1) % N;      // chỉ producer ghi in",
+        "consumer:  while (in == out) chờ;",
+        "           x = buf[out];    out = (out + 1) % N;    // chỉ consumer ghi out",
+    ])
+    r.p("**Tính đúng.** Các ô từ `out` tới trước `in` (theo vòng) là phần tử đã ghi mà chưa lấy, nên số phần tử "
+        "(in − out) mod N luôn nằm trong [0, N − 1]. Producer chỉ ghi ô `in` khi (in + 1) mod N ≠ out, tức ô đó nằm "
+        "ngoài đoạn chưa lấy; consumer chỉ đọc ô `out` khi in ≠ out, tức đoạn chưa lấy khác rỗng. Vì vậy hai luồng "
+        "không bao giờ truy cập cùng một ô. `in` chỉ tăng sau khi ô đã được ghi, `out` chỉ tăng sau khi ô đã được "
+        "đọc, nên mỗi phần tử được lấy đúng một lần theo thứ tự ghi. Producer chỉ chờ khi đã có N − 1 ≥ 1 phần tử, "
+        "lúc đó consumer có việc để làm; consumer chỉ chờ khi rỗng, lúc đó producer có chỗ trống. Main chỉ gửi STOP "
+        "sau khi join producer, nên tại mọi thời điểm vẫn chỉ có một luồng ghi `in`.")
+    r.p("**Điều kiện khi cài bằng C.** Mỗi luồng vẫn đọc biến mà luồng kia ghi, nên `in` và `out` phải là biến "
+        "`_Atomic`: chỉ số được ghi bằng `memory_order_release` sau khi đã ghi hoặc đọc xong ô, và chỉ số của bên kia "
+        "được đọc bằng `memory_order_acquire` trước khi dùng ô. Nhờ đó khi consumer thấy giá trị `in` mới thì cũng "
+        "thấy nội dung ô vừa ghi. Dùng biến thường thì đây là data race, hành vi không xác định: ở bản đối chứng, "
+        "trình biên dịch với -O2 giữ chỉ số trong thanh ghi nên vòng chờ không bao giờ thấy thay đổi và chương trình "
+        f"treo, còn ThreadSanitizer báo data race (mục 5.8). Bảng 3.{r.tables + 1} so sánh hai cách làm.")
+    r.table("So sánh chương trình chính với phương án N − 1", [
+        ["Tiêu chí", "Chương trình chính (mục 3.2–3.3)", "Phương án N − 1"],
+        ["Số luồng", "1–64 producer, 1–64 consumer", "Đúng 1 producer, 1 consumer"],
+        ["Số ô dùng được", "N", "N − 1; muốn đủ N chỗ thì cấp N + 1 ô"],
+        ["Biến dùng chung bị ghi", "head, tail, count và dữ liệu kiểm chứng, tất cả trong guard",
+         "in (chỉ producer ghi), out (chỉ consumer ghi)"],
+        ["Cách chờ", "sem_wait: luồng ngủ, không tốn CPU", "Chờ bận, gọi sched_yield: tốn CPU suốt lúc chờ"],
+        ["Kiểm chứng", "Bản ghi thao tác chụp trong guard; oracle dựng lại hàng đợi từ log",
+         "Mỗi luồng tự đếm; main kiểm tra sau khi join"],
+    ], [3.6, 6.2, 6.2])
+    r.p("Chương trình chính vẫn dùng ba semaphore vì phải chạy với nhiều producer và consumer: từ hai producer trở lên, "
+        "hai luồng cùng ghi `in` nên lại cần khóa. Khi một phía chậm, ví dụ máy in mất 200 ms cho mỗi trang, chờ bận "
+        "chiếm trọn một nhân CPU trong khi `sem_wait` cho luồng ngủ. Ngoài ra, bản ghi kiểm chứng cần một thứ tự thao "
+        "tác chung chụp trong guard.")
 
 
 def chapter4(r):
@@ -730,7 +781,8 @@ def chapter5(r):
 
     r.h2("5.3. Ma trận kiểm thử")
     r.p("Bảng 5.3 liệt kê các tình huống kiểm thử. Các ca T01–T09 và nhóm mở rộng thuộc lõi Producer–Consumer, "
-        "được xây dựng từ Tuần 1 đến Tuần 3; các ca P01–P07 thuộc mô phỏng máy in, bổ sung từ Tuần 5 đến Tuần 7.")
+        "được xây dựng từ Tuần 1 đến Tuần 3; các ca P01–P07 thuộc mô phỏng máy in, bổ sung từ Tuần 5 đến Tuần 7; "
+        "các ca S01–S05 thuộc phương án N − 1 ở mục 3.9, bổ sung ở Tuần 8.")
     r.table("Ma trận tình huống kiểm thử", [
         ["Ca", "Mục tiêu", "Nội dung"],
         ["T01", "Bộ đệm tuần tự", "Khởi tạo, đầy/rỗng, quay vòng, đối số sai, lỗi cấp phát (12 ca)"],
@@ -745,6 +797,8 @@ def chapter5(r):
         ["P05", "Oracle máy in", "Sáu dấu vết bị làm hỏng phải bị từ chối (Bảng 5.2)"],
         ["P06", "Lỗi của chế độ máy in", "7 tham số sai, 4 lỗi tạo luồng, lỗi ghi output"],
         ["P07", "Chạy lặp và sanitizer", "Mỗi ca empty/full/free chạy 20 lượt; ASan/UBSan/LSan và TSan"],
+        ["S01–S05", "Bộ đệm N − 1, 1P/1C", "Đầy ở N − 1, quay vòng, hai luồng với N = 2..1024, đầy/rỗng thật, "
+                                           "sanitizer, hai bản lỗi cố ý (mục 5.8)"],
     ], [2.4, 4.4, 9.2])
 
     r.h2("5.4. Kết quả tổng hợp")
@@ -820,8 +874,9 @@ def chapter5(r):
     week8 = load_week8()
     if week8:
         week8_section(r, week8)
+    n_minus_1_section(r, "5.8" if week8 else "5.7")
 
-    r.h2("5.8. Nhận xét" if week8 else "5.7. Nhận xét")
+    r.h2("5.9. Nhận xét" if week8 else "5.8. Nhận xét")
     r.bullets([
         "Tình huống đầy và rỗng thực sự xảy ra cả ở lõi nhiều luồng (WAIT_SLOT, WAIT_ITEM trong Bảng 5.5) lẫn trong mô "
         "phỏng máy in, và chương trình vẫn tiếp tục đúng sau đó.",
@@ -830,6 +885,8 @@ def chapter5(r):
         "Ca chạy tự do cho thấy kết quả đúng không phụ thuộc mốc điều phối: thứ tự giữa người gửi thay đổi, nhưng "
         "FIFO và tổng tài liệu/trang luôn đúng.",
         "Bộ kiểm chứng đã được kiểm tra ngược: oracle từ chối 6/6 dấu vết hỏng, sanitizer phát hiện 2/2 lỗi cố ý.",
+        "Phương án N − 1 chạy đúng với một producer, một consumer mà không có semaphore hay khóa, nhưng chỉ khi hai "
+        "chỉ số là biến atomic; bản dùng đủ N ô mà không có count bị kiểm thử phát hiện ngay.",
         "Kiểm thử chỉ quan sát những lịch chạy đã xảy ra; lập luận ở mục 3.8 bổ sung cho phần này.",
     ])
 
@@ -875,6 +932,81 @@ def week8_section(r, w):
     ], [5.4, 10.6])
 
 
+def grouped(value):
+    return f"{value:,}".replace(",", "\u00a0")  # no line break inside a number
+
+
+def read_hashes(path):
+    with open(path, encoding="utf-8") as handle:
+        return {line.split()[1]: line.split()[0] for line in handle if line.strip()}
+
+
+def n_minus_1_section(r, number):
+    """Section on the N - 1 variant, built only from what scripts/validate_spsc.py wrote."""
+    with open(os.path.join(N_MINUS_1, "summary.json"), encoding="utf-8") as handle:
+        w = json.load(handle)
+    assert not w["failures"] and w["build_warnings"] == 0, "N - 1 run did not pass"
+    env = dict(line.split("=", 1) for line in w["environment"])
+    day = env["date_asia_saigon"][:10].split("-")
+    tests = w["test_spsc"]
+    assert "SPSC tests: PASS (0 failed checks)" in tests
+    sequential = int(next(line for line in tests if line.startswith("PASS sequential:")).split()[2])
+    threads = [re.match(r"PASS (\S+): slots=(\d+) items=(\d+)", line).groups()
+               for line in tests if line.startswith("PASS ") and " slots=" in line]
+    fast = [slots for name, slots, _ in threads if name.startswith("fast-")]
+    fast_items = {items for name, _, items in threads if name.startswith("fast-")}
+    assert len(fast_items) == 1
+    demo = {item["name"]: item for item in w["demo"]}
+    expected = {"slots-1": 2, "bad-flag": 2}
+    assert all(item["exit"] == expected.get(name, 0) for name, item in demo.items())
+    assert all(item.get("verification", "PASS") == "PASS" for item in w["demo"])
+    big = demo["big-1024"]
+    slow = next(line for line in tests if line.startswith("PASS slow-consumer:"))
+    slow_slots = int(re.search(r"slots=(\d+)", slow).group(1))
+    assert f"producer_max_used={slow_slots - 1} " in slow and " full_waits=0" not in slow
+    controls = w["controls"]
+    caught = controls["all_slots_without_count"]["failed_checks"]
+    assert controls["all_slots_without_count"]["exit"] != 0 and caught > 0
+    assert controls["plain_indices_tsan_O0"]["data_race_reported"]
+    assert controls["plain_indices-O2"]["exit"] == "timeout"
+    assert controls["plain_indices-O2_producer_register_only_loops"]
+    assert controls["plain_indices-O2_consumer_register_only_loops"]
+    old = read_hashes(os.path.join(ROOT, "results", "week7", "source.sha256"))
+    new = read_hashes(os.path.join(N_MINUS_1, "source.sha256"))
+    changed = sorted(path for path in old if new.get(path) != old[path])
+    assert changed == ["Makefile"], changed
+
+    r.h2(f"{number}. Phương án N − 1 không semaphore")
+    r.p(f"Ngày {day[2]}/{day[1]}/{day[0]}, phương án ở mục 3.9 được kiểm thử bằng script "
+        f"`scripts/validate_spsc.py` (Bảng {r.chapter}.{r.tables + 1}). Chương trình kiểm thử `test_spsc.c` gồm {sequential} ca tuần tự, "
+        f"trong đó có ca so sánh 600 bước thêm/lấy với một hàng đợi tham chiếu, và {len(threads)} ca hai luồng. "
+        f"Ca consumer chậm (N = {slow_slots}) yêu cầu producer thực sự gặp vòng đầy và thấy đúng "
+        f"N − 1 = {slow_slots - 1} phần tử; ca producer chậm yêu cầu consumer thực sự gặp vòng rỗng.")
+    r.p("Để chắc chắn kiểm thử phân biệt được bản đúng và bản sai, nhóm biên dịch thêm hai bản lỗi cố ý. Bản thứ "
+        "nhất dùng đủ N ô mà không có count: khi đã có N phần tử thì in = out, vòng đầy bị hiểu là rỗng; các ca tuần "
+        f"tự phát hiện {caught} kiểm tra sai. Bản thứ hai dịch thẳng giả mã với chỉ số kiểu `size_t` thường: "
+        "ThreadSanitizer báo data race; bản biên dịch với -O2 không kết thúc trong 10 s vì mã máy của cả hai vòng chờ "
+        "chỉ so sánh hai thanh ghi, không đọc lại bộ nhớ.")
+    r.table("Kết quả kiểm thử phương án N − 1", [
+        ["Bước", "Kết quả"],
+        ["Biên dịch", "0 cảnh báo với -Wall -Wextra -Wpedantic"],
+        ["`make test-spsc`", f"{sequential}/{sequential} ca tuần tự; {len(threads)}/{len(threads)} ca hai luồng, "
+                             f"gồm N = {', '.join(fast)} với {grouped(int(fast_items.pop()))} DATA mỗi ca"],
+        ["Chạy lặp", f"{w['repeat_threads']} lượt toàn bộ ca hai luồng đạt"],
+        ["Chương trình `spsc-demo`", f"{len(demo)} lệnh đúng mã thoát; N = {big['slots']} với "
+                                     f"{grouped(big['items'])} DATA: producer thấy tối đa "
+                                     f"{big['producer_max_used']} phần tử"],
+        ["Sanitizer", f"ASan + UBSan {w['sanitizers']['asan-ubsan']}, TSan {w['sanitizers']['tsan']} lệnh không "
+                      "cảnh báo"],
+        ["Đối chứng: đủ N ô, không có count", f"Thất bại như mong đợi, {caught} kiểm tra sai"],
+        ["Đối chứng: chỉ số `size_t` thường", "TSan báo data race; bản -O2 treo"],
+        ["Hồi quy `make test`", f"Đạt toàn bộ ({w['elapsed_s']['make test']:.0f} s)"],
+    ], [5.4, 10.6])
+    r.p("Phần này thêm tệp mới và thêm đích mới vào Makefile sau lần chạy lại từ gói nộp ở mục 5.7. Các tệp nguồn đã "
+        "có ở Tuần 7, trừ Makefile, trùng SHA-256 với bản đã kiểm thử ở mục 5.4–5.6, và `make test` trên mã mới vẫn "
+        "đạt toàn bộ.")
+
+
 def chapter6(r):
     r.h1("CHƯƠNG 6. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN")
     r.h2("6.1. Kết quả đạt được")
@@ -888,6 +1020,8 @@ def chapter6(r):
         ["Kết thúc hữu hạn", "C phần tử STOP; đúng cả khi C > N, K = 0, còn DATA khi gửi STOP", "Mục 3.5, Bảng 5.5"],
         ["Cấu hình, log, đầu vào sai", "N, P, C, K, Dp, Dc; 114 đầu vào sai bị từ chối với mã 2", "Bảng 5.4, A.1"],
         ["Ứng dụng minh họa", "Bốn kịch bản máy in; ca đầy, rỗng, tự do; 60/60 lượt chạy lặp đạt", "Chương 4, Bảng 5.6"],
+        ["Góp ý giữa kỳ", "1 producer, 1 consumer không semaphore: mảng N ô dùng N − 1; kiểm thử và sanitizer đạt",
+         "Mục 3.9, 5.8"],
     ], [3.8, 8.4, 3.8])
 
     r.h2("6.2. Tiến độ thực hiện")
@@ -903,7 +1037,8 @@ def chapter6(r):
          "PR #5, #7 (03/12/2026)"],
         ["7", "Ca chạy tự do; oracle tự kiểm; chạy lặp máy in; LSan, TSan; chạy lại toàn bộ kiểm thử",
          f"commit {COMMIT}, results/week7"],
-        ["8", "Báo cáo, slide, đóng gói và chạy lại từ bản sao sạch", "results/week8"],
+        ["8", "Báo cáo, slide, đóng gói và chạy lại từ bản sao sạch; phương án N − 1 theo góp ý giữa kỳ",
+         "results/week8"],
     ], [1.4, 9.6, 5.0], ["c", "l", "l"])
 
     r.h2("6.3. Hạn chế")
@@ -916,13 +1051,16 @@ def chapter6(r):
         "Mô phỏng máy in dùng bốn lệnh cố định, một máy in; ba kịch bản đầu dùng mốc điều phối để tái lập được.",
         "Bản ghi thao tác chiếm bộ nhớ O(P × K + C); log in sau khi chạy, không phải log thời gian thực. Thời gian "
         "đo trên WSL2 chỉ để tham khảo.",
+        "Phương án N − 1 chỉ đúng với đúng một producer và một consumer, phải chờ bận và chưa được đo so sánh thông "
+        "lượng hay mức dùng CPU với bản ba semaphore.",
     ])
 
     r.h2("6.4. Hướng phát triển")
     r.bullets([
         "Nhiều máy in (C > 1) và lệnh in có độ ưu tiên; đọc danh sách lệnh từ tệp hoặc tham số dòng lệnh.",
         "Cài thêm phiên bản dùng mutex và biến điều kiện để so sánh với lời giải bằng semaphore.",
-        "Đo thông lượng và thời gian chờ theo N, P, C trên máy Linux thật thay vì WSL2.",
+        "Đo thông lượng và thời gian chờ theo N, P, C trên máy Linux thật thay vì WSL2; so sánh thêm mức dùng CPU "
+        "của phương án N − 1 với bản ba semaphore.",
         "Giao diện trực quan hiển thị trạng thái hàng đợi theo thời gian thực.",
     ])
 
@@ -955,20 +1093,24 @@ def appendix(r):
         "make test",
         "make test-stress",
         "make test-printer-stress",
+        "make spsc-demo",
+        "./bin/spsc-demo --slots 4 --items 30 --consumer-delay-ms 5",
+        "make test-spsc",
     ])
     r.p("Ca `full` kỳ vọng thứ tự in J01 → J02 → J03 → J04 với một sự kiện CHỜ CHỖ TRỐNG của J04 và dòng tổng kết "
-        "`documents=4 pages=14 ... verification=PASS`. Lệnh có `--consumers 5` kỳ vọng 200 DATA và 5 STOP. Hướng dẫn "
-        "đầy đủ ở `docs/run-guide.md` trong kho mã nguồn [9].")
+        "`documents=4 pages=14 ... verification=PASS`. Lệnh có `--consumers 5` kỳ vọng 200 DATA và 5 STOP. Lệnh "
+        "`spsc-demo` chạy phương án N − 1 ở mục 3.9, nhận số ô từ 2 đến 65 536; với 4 ô và consumer chậm như trên, "
+        "kỳ vọng `producer_max_used=3` và `verification=PASS`. Hướng dẫn đầy đủ ở `docs/run-guide.md` trong kho mã nguồn [9].")
 
     r.h1("PHỤ LỤC B. CẤU TRÚC KHO MÃ NGUỒN VÀ GÓI NỘP")
     r.p("Gói nộp được tạo bằng `make dist` từ commit đã chốt (`git archive`), gồm đúng các tệp được Git theo dõi, "
         "kèm mã băm SHA-256 để đối chiếu. Cấu trúc chính như Bảng B.1.")
     r.table("Cấu trúc kho mã nguồn", [
         ["Đường dẫn", "Nội dung"],
-        ["`src/`, `include/`", "Mã nguồn C11 của chương trình"],
+        ["`src/`, `include/`", "Mã nguồn C11 của chương trình; `spsc_ring`, `spsc_run` là phương án N − 1 riêng"],
         ["`tests/`, `examples/`", "Chương trình kiểm thử C; ví dụ tạo và join luồng"],
         ["`scripts/`", "Oracle Python, chạy lặp, kiểm tra tổng hợp từng tuần"],
-        ["`Makefile`", "make, make test, make test-stress, make test-printer-stress, make dist"],
+        ["`Makefile`", "make, make test, make test-stress, make test-printer-stress, make spsc-demo, make dist"],
         ["`results/`", "Log và bảng kết quả thực chạy theo tuần"],
         ["`docs/`", "Kế hoạch, thiết kế, đặc tả máy in, hướng dẫn chạy, báo cáo tuần, báo cáo cuối kỳ, slide"],
         ["`docs/tools/`", "Script sinh hình, slide và báo cáo từ log"],

@@ -38,4 +38,5 @@ Thứ tự J03,J01,J04,J02 của ca `free` không xuất hiện trong 20 lượt
 
 - Lần chạy này không lặp lại ASan/UBSan/LSan và TSan. Vì mã nguồn trong gói trùng SHA-256 với bản Tuần 7, kết quả sanitizer ở [Tuần 7](../week7/README.md) áp dụng cho cùng mã nguồn.
 - Gói được tạo từ commit `d8dfc75`. Commit sau đó chỉ thêm thư mục này, báo cáo tuần và tài liệu; nếu commit nộp cuối cùng khác, chạy lại `make dist` và so `source.sha256` trước khi nộp.
+- Ngày 19/12/2026 có thêm phương án N − 1 cho 1 producer/1 consumer không semaphore ([minh chứng riêng](n-minus-1/README.md)): thêm tệp mã mới và sửa Makefile, nên gói trong lần chạy này **không** chứa phần đó. Phải tạo lại gói và chạy lại `validate_week8.py` trên commit có phần N − 1 trước khi nộp.
 - Chưa diễn tập trình bày và demo trên máy dùng khi bảo vệ.

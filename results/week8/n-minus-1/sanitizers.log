@@ -1,0 +1,94 @@
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -O1 -g -pthread -Iinclude -fsanitize=address,undefined -fno-sanitize-recover=undefined src/spsc_ring.c src/spsc_run.c tests/test_spsc.c -o build/san/asan-ubsan-spsc-test
+exit_code=0 elapsed_s=0.45
+
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -O1 -g -pthread -Iinclude -fsanitize=address,undefined -fno-sanitize-recover=undefined src/spsc_ring.c src/spsc_run.c examples/spsc_demo.c -o build/san/asan-ubsan-spsc-demo
+exit_code=0 elapsed_s=0.40
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ ./build/san/asan-ubsan-spsc-test all
+PASS sequential: 8 cases
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=198939 empty_waits=199677
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=37427 empty_waits=51819
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=19364 empty_waits=38164
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=228 empty_waits=21113
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=5 empty_waits=14182
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=0
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=20
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.26
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ ./build/san/asan-ubsan-spsc-demo --slots 4 --items 200000
+config: slots=4 usable=3 items=200000 producer_delay_ms=0 consumer_delay_ms=0 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=200000 consumed=200000 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=3 consumer_max_used=3 usable=3 full_waits=22708 empty_waits=45180 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.03
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ ./build/san/asan-ubsan-spsc-demo --slots 2 --items 50000
+config: slots=2 usable=1 items=50000 producer_delay_ms=0 consumer_delay_ms=0 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=50000 consumed=50000 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=1 consumer_max_used=1 usable=1 full_waits=48469 empty_waits=49713 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.02
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ ./build/san/asan-ubsan-spsc-demo --slots 4 --items 30 --consumer-delay-ms 2
+config: slots=4 usable=3 items=30 producer_delay_ms=0 consumer_delay_ms=2 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=30 consumed=30 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=3 consumer_max_used=3 usable=3 full_waits=26 empty_waits=1 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.07
+
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -O1 -g -pthread -Iinclude -fsanitize=thread src/spsc_ring.c src/spsc_run.c tests/test_spsc.c -o build/san/tsan-spsc-test
+exit_code=0 elapsed_s=0.33
+
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -O1 -g -pthread -Iinclude -fsanitize=thread src/spsc_ring.c src/spsc_run.c examples/spsc_demo.c -o build/san/tsan-spsc-demo
+exit_code=0 elapsed_s=0.29
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R ./build/san/tsan-spsc-test all
+PASS sequential: 8 cases
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=165650 empty_waits=126814
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=34878 empty_waits=2459
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=51652 empty_waits=975
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=26228 empty_waits=953
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=14693 empty_waits=99
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=26 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.65
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R ./build/san/tsan-spsc-demo --slots 4 --items 200000
+config: slots=4 usable=3 items=200000 producer_delay_ms=0 consumer_delay_ms=0 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=200000 consumed=200000 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=3 consumer_max_used=3 usable=3 full_waits=13261 empty_waits=1008 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.11
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R ./build/san/tsan-spsc-demo --slots 2 --items 50000
+config: slots=2 usable=1 items=50000 producer_delay_ms=0 consumer_delay_ms=0 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=50000 consumed=50000 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=1 consumer_max_used=1 usable=1 full_waits=34277 empty_waits=27397 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.04
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ setarch x86_64 -R ./build/san/tsan-spsc-demo --slots 4 --items 30 --consumer-delay-ms 2
+config: slots=4 usable=3 items=30 producer_delay_ms=0 consumer_delay_ms=2 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=30 consumed=30 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=3 consumer_max_used=3 usable=3 full_waits=27 empty_waits=1 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.07
+

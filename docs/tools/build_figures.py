@@ -28,6 +28,7 @@ def figure_specs():
         ("fig-printer-model", 9.0, 3.2, d.draw_printer_model),
         ("fig-architecture", 8.0, 4.6, d.draw_architecture),
         ("fig-ring-buffer", 9.0, 2.2, d.draw_ring_buffer),
+        ("fig-ring-n-minus-1", 9.0, 2.3, d.draw_ring_n_minus_1),
         ("fig-semaphore-flow", 9.0, 2.6, d.draw_semaphore_flow),
         ("fig-lifecycle", 9.0, 2.3, d.draw_lifecycle),
         ("fig-job-lifecycle", 9.0, 3.0, d.draw_job_lifecycle),

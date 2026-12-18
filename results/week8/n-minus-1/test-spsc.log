@@ -1,0 +1,21 @@
+$ make test-spsc
+timeout 120s ./bin/spsc-test all
+PASS sequential: 8 cases
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199551 empty_waits=199943
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=99706 empty_waits=100264
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=64436 empty_waits=65826
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=7782 empty_waits=9529
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=68 empty_waits=3919
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+PASS doi chung: ban dung du N o khong co count bi phat hien (373 kiem tra sai)
+timeout 60s ./bin/spsc-demo --slots 4 --items 100000
+config: slots=4 usable=3 items=100000 producer_delay_ms=0 consumer_delay_ms=0 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=100000 consumed=100000 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=3 consumer_max_used=3 usable=3 full_waits=33583 empty_waits=31969 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.54
+

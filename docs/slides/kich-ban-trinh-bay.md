@@ -23,7 +23,8 @@ Sinh tự động từ ghi chú của [Slide-bao-ve-cuoi-ky.pptx](Slide-bao-ve-c
 | 17 | Demo trực tiếp | Châu, Huy |
 | 18 | Phân công và tiến độ 8 tuần | Huy |
 | 19 | Kết luận và hướng phát triển | Huy |
-| 20 | Cảm ơn | Huy |
+| 20 | Góp ý giữa kỳ: 1P/1C không cần semaphore | Huy |
+| 21 | Cảm ơn | Huy |
 
 ## Lời thoại
 
@@ -33,7 +34,7 @@ Em chào thầy. Nhóm em gồm Lê Hải Châu và Nguyễn Đức Huy, trình 
 
 ### Slide 2 — Nội dung trình bày (Huy)
 
-Bài trình bày gồm sáu phần: bài toán, thiết kế đồng bộ, phần mô phỏng máy in, cách kiểm chứng và kết quả, demo trực tiếp, cuối cùng là phân công và kết luận.
+Bài trình bày gồm sáu phần: bài toán, thiết kế đồng bộ, phần mô phỏng máy in, cách kiểm chứng và kết quả, demo trực tiếp, cuối cùng là phân công, kết luận và phần bổ sung theo góp ý giữa kỳ của thầy.
 
 ### Slide 3 — Bài toán và yêu cầu (Châu)
 
@@ -53,7 +54,7 @@ empty đếm chỗ trống, khởi tạo N; full đếm phần tử, khởi tạ
 
 ### Slide 7 — Bộ đệm vòng và thứ tự FIFO (Châu)
 
-Bộ đệm vòng dùng head, tail và count; chỉ số tăng theo modulo N. FIFO được định nghĩa theo thứ tự thao tác thực sự trong guard: mỗi lần thêm nhận số enqueue_seq ngay trong vùng găng, lần lấy phải nhận đúng số tiếp theo. ID p nhân K cộng j cho phép biết producer nào tạo phần tử và kiểm tra thứ tự riêng của từng producer.
+Bộ đệm vòng dùng head, tail và count; chỉ số tăng theo modulo N. FIFO được định nghĩa theo thứ tự thao tác thực sự trong guard: mỗi lần thêm nhận số enqueue_seq ngay trong vùng găng, lần lấy phải nhận đúng số tiếp theo. ID p nhân K cộng j cho phép biết producer nào tạo phần tử và kiểm tra thứ tự riêng của từng producer. Vì dùng đủ N ô, khi head bằng tail thì bộ đệm có thể rỗng hoặc đầy, nên cần biến count; cách chừa trống một ô để bỏ count nằm ở slide 20.
 
 ### Slide 8 — Kết thúc bằng STOP (Châu)
 
@@ -97,13 +98,17 @@ Demo chạy ba lệnh. Lệnh thứ nhất là ca đầy: chỉ vào dòng CHỜ
 
 ### Slide 18 — Phân công và tiến độ 8 tuần (Huy)
 
-Tuần 1 đến 3 xây dựng lõi Producer–Consumer nhiều luồng. Tuần 4 rà soát và chốt đặc tả máy in, tuần 5 và 6 triển khai và nghiệm thu ca đầy, rỗng. Tuần 7 thêm ca chạy tự do, chạy lại toàn bộ kiểm thử và sanitizer; tuần 8 hoàn thiện báo cáo, slide và chạy lại từ bản sao sạch.
+Tuần 1 đến 3 xây dựng lõi Producer–Consumer nhiều luồng. Tuần 4 rà soát và chốt đặc tả máy in, tuần 5 và 6 triển khai và nghiệm thu ca đầy, rỗng. Tuần 7 thêm ca chạy tự do, chạy lại toàn bộ kiểm thử và sanitizer; tuần 8 hoàn thiện báo cáo, slide, chạy lại từ bản sao sạch và bổ sung phương án N − 1 theo góp ý giữa kỳ.
 
 ### Slide 19 — Kết luận và hướng phát triển (Huy)
 
-Nhóm đã có chương trình đúng với nhiều producer và consumer, dừng có kiểm soát bằng STOP, và ứng dụng máy in minh họa được hàng đợi đầy, rỗng. Hạn chế: kiểm thử chỉ bao phủ các lịch chạy đã xảy ra, không chứng minh mọi lịch; không bảo đảm công bằng; demo máy in dùng dữ liệu cố định. Hướng phát triển: nhiều máy in, ưu tiên lệnh, đọc danh sách lệnh từ tệp.
+Nhóm đã có chương trình đúng với nhiều producer và consumer, dừng có kiểm soát bằng STOP, và ứng dụng máy in minh họa được hàng đợi đầy, rỗng. Hạn chế: kiểm thử chỉ bao phủ các lịch chạy đã xảy ra, không chứng minh mọi lịch; không bảo đảm công bằng; demo máy in dùng dữ liệu cố định. Hướng phát triển: nhiều máy in, ưu tiên lệnh, đọc danh sách lệnh từ tệp. Slide tiếp theo là phần nhóm bổ sung theo góp ý của thầy ở buổi báo cáo giữa kỳ.
 
-### Slide 20 — Cảm ơn (Huy)
+### Slide 20 — Góp ý giữa kỳ: 1P/1C không cần semaphore (Huy)
+
+Ở buổi báo cáo giữa kỳ thầy góp ý: khi chỉ có một producer và một consumer thì không cần semaphore, chỉ cần mảng N ô và cho chứa tối đa N − 1 phần tử. Nhóm đã bổ sung phương án này thành một chương trình riêng. Vì luôn chừa trống một ô, in bằng out chỉ có nghĩa là rỗng, còn in cộng một chia dư cho N bằng out là đầy, nên không cần biến count. Biến in chỉ producer ghi, out chỉ consumer ghi, nên cũng không cần khóa. Trong C, hai chỉ số phải là biến atomic, ghi bằng release và đọc bằng acquire; bản dùng biến thường bị ThreadSanitizer báo data race, bản biên dịch O2 thì treo. Đổi lại, hai luồng phải chờ bận, và từ hai producer trở lên thì hai luồng cùng ghi in nên vẫn cần khóa; vì vậy chương trình chính giữ ba semaphore.
+
+### Slide 21 — Cảm ơn (Huy)
 
 Nhóm em xin cảm ơn thầy đã lắng nghe và mong nhận được câu hỏi, góp ý của thầy.
 
@@ -118,4 +123,7 @@ Nhóm em xin cảm ơn thầy đã lắng nghe và mong nhận được câu h�
 | Làm sao biết không mất/lặp dữ liệu? | Đếm tần suất từng ID ở hai phía, không chỉ so tổng; oracle Python độc lập dựng lại hàng đợi từ log. | slide 14 |
 | Vì sao consumer nhận số phần tử khác nhau? | sem_post không quy định luồng nào được đánh thức; bài không yêu cầu công bằng. | slide 16 |
 | Giá trị semaphore trên slide 11 đo thế nào? | Không đo; suy ra từ count_after và quy tắc wait/post. Chương trình không gọi sem_getvalue. | slide 11 |
+| Chỉ có 1 producer và 1 consumer thì có cần semaphore không? | Không bắt buộc: mảng N ô chỉ chứa N − 1 phần tử, in == out là rỗng, (in + 1) % N == out là đầy, nên không cần count; in chỉ producer ghi, out chỉ consumer ghi nên không cần khóa. Trong C hai chỉ số phải là `_Atomic` (release/acquire); đổi lại phải chờ bận. | slide 20, [design.md §12](../design.md#12-phương-án-n--1-cho-1-producer--1-consumer-không-semaphore) |
+| Vậy sao chương trình chính không dùng luôn cách N − 1? | Từ hai producer trở lên, hai luồng cùng ghi in nên vẫn cần khóa; chờ bận chiếm CPU khi có độ trễ mô phỏng; bản ghi kiểm chứng cần một thứ tự thao tác chung chụp trong guard. | [results/week8/n-minus-1](../../results/week8/n-minus-1/README.md) |
+| Dùng biến int thường cho in/out có được không? | Không: đó là data race, hành vi không xác định. Bản đối chứng dùng size_t thường bị TSan báo data race, bản -O2 giữ chỉ số trong thanh ghi và treo. | [controls.log](../../results/week8/n-minus-1/controls.log) |
 | Kiểm thử có chứng minh chương trình đúng mọi lúc không? | Không. Kiểm thử chỉ quan sát lịch chạy đã xảy ra; lập luận tính đúng trong báo cáo bổ sung phần này. | Báo cáo cuối kỳ, mục 3.8 |

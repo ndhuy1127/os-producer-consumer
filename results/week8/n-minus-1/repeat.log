@@ -1,0 +1,240 @@
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199514 empty_waits=199996
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=96098 empty_waits=99852
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=56666 empty_waits=59622
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=2384 empty_waits=4589
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=8 empty_waits=2020
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.24
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199991 empty_waits=199920
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=99355 empty_waits=102005
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=65356 empty_waits=65876
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=10245 empty_waits=12622
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=6 empty_waits=7461
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=0
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.21
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=197734 empty_waits=199967
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=98734 empty_waits=102398
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=63724 empty_waits=66546
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=7534 empty_waits=10047
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=8 empty_waits=4862
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.21
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199918 empty_waits=199994
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=95928 empty_waits=99947
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=56616 empty_waits=60298
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=2537 empty_waits=5256
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=6 empty_waits=1975
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=20
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.27
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199949 empty_waits=199899
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=96850 empty_waits=103952
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=59371 empty_waits=70040
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=6002 empty_waits=9747
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=8 empty_waits=4924
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=20
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.22
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199551 empty_waits=199811
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=99620 empty_waits=100539
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=64637 empty_waits=66790
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=6764 empty_waits=9804
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=10 empty_waits=3754
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=0
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.22
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199948 empty_waits=199999
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=69644 empty_waits=86107
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=41689 empty_waits=56296
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=3190 empty_waits=9018
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=5 empty_waits=7133
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.25
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199969 empty_waits=199995
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=72532 empty_waits=89230
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=40097 empty_waits=55915
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=3120 empty_waits=8904
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=13 empty_waits=7318
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=26 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.27
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199959 empty_waits=199995
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=98324 empty_waits=99667
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=57740 empty_waits=60926
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=2393 empty_waits=4572
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=10 empty_waits=2359
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.26
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199979 empty_waits=200001
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=96466 empty_waits=101454
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=62785 empty_waits=66197
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=7151 empty_waits=11355
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=562 empty_waits=30
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.20
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199737 empty_waits=199999
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=97764 empty_waits=100478
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=57073 empty_waits=61387
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=2017 empty_waits=3899
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=7 empty_waits=1493
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=26 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=0
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.25
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199987 empty_waits=199997
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=98415 empty_waits=100668
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=58763 empty_waits=61917
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=2288 empty_waits=4236
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=10 empty_waits=616
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.25
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199988 empty_waits=199999
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=100061 empty_waits=99942
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=65665 empty_waits=66752
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=6285 empty_waits=8861
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=18 empty_waits=2607
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.21
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199992 empty_waits=199930
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=100063 empty_waits=101610
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=65180 empty_waits=65794
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=10244 empty_waits=12384
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=3 empty_waits=7713
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.21
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199906 empty_waits=199997
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=71295 empty_waits=90487
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=42400 empty_waits=56124
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=4287 empty_waits=10312
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=31 empty_waits=8025
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=26 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.23
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199976 empty_waits=199998
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=63357 empty_waits=85586
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=39100 empty_waits=55184
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=3311 empty_waits=9219
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=7 empty_waits=7251
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.24
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199970 empty_waits=199999
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=54822 empty_waits=80666
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=40206 empty_waits=55913
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=3130 empty_waits=9241
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=12 empty_waits=7217
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.24
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199988 empty_waits=199943
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=98718 empty_waits=100335
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=64842 empty_waits=65043
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=9262 empty_waits=13420
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=2 empty_waits=9640
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=26 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.20
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199966 empty_waits=199993
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=63204 empty_waits=83724
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=41064 empty_waits=51944
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=3466 empty_waits=9576
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=44 empty_waits=6211
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=20
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.24
+
+$ ./bin/spsc-test threads
+PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199926 empty_waits=199995
+PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=98358 empty_waits=102180
+PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=63251 empty_waits=68097
+PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=6918 empty_waits=9963
+PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=3 empty_waits=4731
+PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1
+PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21
+PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1
+SPSC tests: PASS (0 failed checks)
+exit_code=0 elapsed_s=0.21
+

@@ -328,7 +328,38 @@ def draw_ring_buffer(slide, x, y, w, h):
             arrow(slide, left + 3 * (cell + 0.06) + 0.05, y + 0.58 + cell / 2,
                   left + part - 0.12, y + 0.58 + cell / 2, color=RED, width=2)
     text(slide, x, y + h - 0.3, w, 0.3,
-         "tail quay về 0 khi chạm N (modulo N) · đầy khi count = N, rỗng khi count = 0 · head = tail không đủ để phân biệt",
+         "tail quay về 0 khi chạm N (modulo N) · dùng đủ N ô nên head = tail có thể là rỗng hoặc đầy → cần count",
+         size=10, color=GRAY, italic=True, align="center")
+
+
+def draw_ring_n_minus_1(slide, x, y, w, h):
+    """N = 4 ring that keeps one cell free: in/out alone tell empty from full."""
+    steps = [
+        ("01 RỖNG", ["", "", "", ""], 0, 0, "in = out → rỗng", None),
+        ("02 ĐẦY: 3 / 4 Ô", ["A", "B", "C", ""], 3, 0, "(in + 1) % 4 = out → đầy", None),
+        ("03 LẤY A, THÊM D", ["", "B", "C", "D"], 0, 1, "(0 + 1) % 4 = 1 = out → đầy", 3),
+    ]
+    part = w / 3.0
+    for index, (title, cells, cin, cout, rule, fresh) in enumerate(steps):
+        left = x + index * part
+        text(slide, left, y, part - 0.3, 0.3, title, size=12, bold=True, color=TEAL)
+        cell = min(0.5, (part - 0.55) / 4.3)
+        for c, value in enumerate(cells):
+            cx = left + c * (cell + 0.06)
+            text(slide, cx, y + 0.32, cell, 0.25, str(c), size=9, color=GRAY, align="center")
+            fill = GOLD if c == fresh else (TEAL if value else WHITE)
+            box(slide, cx, y + 0.58, cell, cell, fill=fill, line=TEAL if value else LINE,
+                content=value or "—", size=13, bold=True, color=WHITE if value else GRAY, radius=0.04)
+            marks = [label for label, at in (("in", cin), ("out", cout)) if at == c]
+            if marks:
+                text(slide, cx - 0.1, y + 0.62 + cell, cell + 0.2, 0.25, "/".join(marks), size=9, bold=True,
+                     color=RED_DARK, align="center")
+        text(slide, left, y + 0.9 + cell, part - 0.25, 0.3, rule, size=10, color=DARK)
+        if index < 2:
+            arrow(slide, left + 4 * (cell + 0.06) + 0.03, y + 0.58 + cell / 2,
+                  left + part - 0.1, y + 0.58 + cell / 2, color=TEAL, width=2)
+    text(slide, x, y + h - 0.3, w, 0.3,
+         "Luôn chừa trống 1 ô nên in = out chỉ có nghĩa rỗng → không cần count · in chỉ producer ghi, out chỉ consumer ghi",
          size=10, color=GRAY, italic=True, align="center")
 
 

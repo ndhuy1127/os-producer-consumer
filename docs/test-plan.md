@@ -85,6 +85,18 @@ Chạy bằng `make test-printer` (mỗi ca một lần) và `make test-printer-
 | P06 | Tham số sai và lỗi | 7 đầu vào sai exit 2 không tạo luồng; lỗi tạo luồng ở 4 vị trí exit 1 và join đủ luồng đã tạo; ghi `/dev/full` exit 1 | Đã hoàn thành |
 | P07 | Sanitizer | Bốn ca máy in sạch với ASan/UBSan/LSan và TSan | Đã hoàn thành — kèm ca đối chứng lỗi cố ý |
 
+## Bổ sung — bộ đệm N − 1 cho 1 producer / 1 consumer, không semaphore
+
+Theo góp ý giữa kỳ ([design.md §12](design.md#12-phương-án-n--1-cho-1-producer--1-consumer-không-semaphore)). Chạy bằng `make test-spsc` và `scripts/validate_spsc.py`; kết quả ngày 19/12/2026 trên `dev/huy` (`c3f2157` cộng thay đổi chưa commit, SHA-256 trong [minh chứng](../results/week8/n-minus-1/README.md)).
+
+| ID | Tình huống | Tiêu chí bắt buộc | Trạng thái |
+| --- | --- | --- | --- |
+| S01 | Quy tắc N − 1, tuần tự | Vòng N ô trả FULL sau N − 1 lần thêm, khi đó `in != out`; N = 2 chứa đúng 1; N = 0, 1 bị từ chối; lấy theo FIFO; dùng lại ô vừa trống; 600 bước thêm/lấy so với hàng đợi tham chiếu, chỉ số quay vòng nhiều lần | Đã hoàn thành — 8/8 ca |
+| S02 | Hai luồng, nhiều kích thước | N = 2, 3, 4, 16, 1024 với 200 000 DATA: đủ DATA, FIFO theo ID, value đúng, một STOP, vòng rỗng cuối, tạo = join = 2 | Đã hoàn thành — 5/5 cấu hình, chạy lặp 20/20 lượt |
+| S03 | Đầy, rỗng, K = 0 | Consumer chậm: producer gặp đầy và thấy đúng N − 1 phần tử; producer chậm: consumer gặp rỗng; K = 0: consumer chờ rồi nhận STOP | Đã hoàn thành |
+| S04 | Đối chứng | Bản dùng đủ N ô không có `count` phải làm S01 thất bại; bản chỉ số `size_t` thường phải bị TSan báo data race | Đã hoàn thành — 372 kiểm tra sai; TSan báo data race |
+| S05 | Sanitizer và tham số | ASan/UBSan và TSan sạch trên S01–S03 và 3 lệnh demo; `--slots 1`, cờ lạ thoát mã 2 | Đã hoàn thành — 4/4 mỗi công cụ |
+
 ## Cách đánh giá khi đã triển khai
 
 - Dữ liệu: đối chiếu tập ID sản xuất/tiêu thụ và tần suất; chỉ tổng số bằng nhau chưa đủ chứng minh không mất/lặp.

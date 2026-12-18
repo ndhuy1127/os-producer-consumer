@@ -1,0 +1,82 @@
+$ ./bin/spsc-demo --slots 4 --items 100000
+config: slots=4 usable=3 items=100000 producer_delay_ms=0 consumer_delay_ms=0 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=100000 consumed=100000 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=3 consumer_max_used=3 usable=3 full_waits=29622 empty_waits=30900 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.01
+
+$ ./bin/spsc-demo --slots 2 --items 100000
+config: slots=2 usable=1 items=100000 producer_delay_ms=0 consumer_delay_ms=0 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=100000 consumed=100000 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=1 consumer_max_used=1 usable=1 full_waits=99990 empty_waits=100001 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.04
+
+$ ./bin/spsc-demo --slots 1024 --items 1000000
+config: slots=1024 usable=1023 items=1000000 producer_delay_ms=0 consumer_delay_ms=0 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=1000000 consumed=1000000 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=1023 consumer_max_used=1023 usable=1023 full_waits=16 empty_waits=38386 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.03
+
+$ ./bin/spsc-demo --slots 4 --items 30 --consumer-delay-ms 5
+config: slots=4 usable=3 items=30 producer_delay_ms=0 consumer_delay_ms=5 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=30 consumed=30 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=3 consumer_max_used=3 usable=3 full_waits=27 empty_waits=1 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.15
+
+$ ./bin/spsc-demo --slots 4 --items 20 --producer-delay-ms 5
+config: slots=4 usable=3 items=20 producer_delay_ms=5 consumer_delay_ms=0 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=20 consumed=20 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=0 consumer_max_used=1 usable=3 full_waits=0 empty_waits=21 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.11
+
+$ ./bin/spsc-demo --slots 2 --items 0
+config: slots=2 usable=1 items=0 producer_delay_ms=0 consumer_delay_ms=0 producers=1 consumers=1 semaphores=0 locks=0
+data: produced=0 consumed=0 fifo_errors=0 value_errors=0 stop=1
+ring: producer_max_used=0 consumer_max_used=1 usable=1 full_waits=0 empty_waits=1 final_empty=1
+threads: created=2 joined=2
+verification=PASS
+exit_code=0 elapsed_s=0.00
+
+$ ./bin/spsc-demo --slots 1
+[stderr]
+spsc-demo: invalid argument near '--slots'
+Usage: spsc-demo [--slots N] [--items K] [--producer-delay-ms D] [--consumer-delay-ms D]
+  1 producer, 1 consumer, ring of N cells holding at most N - 1 items.
+  No semaphore, no lock, no count: in/out are C11 atomics, waiting is a busy loop.
+  --slots N              2..65536 (default 4)
+  --items K              0..10000000 DATA items (default 100000)
+  --producer-delay-ms D  0..1000 ms after each push (default 0)
+  --consumer-delay-ms D  0..1000 ms after each pop (default 0)
+exit_code=2 elapsed_s=0.00
+
+$ ./bin/spsc-demo --capacity 4
+[stderr]
+spsc-demo: invalid argument near '--capacity'
+Usage: spsc-demo [--slots N] [--items K] [--producer-delay-ms D] [--consumer-delay-ms D]
+  1 producer, 1 consumer, ring of N cells holding at most N - 1 items.
+  No semaphore, no lock, no count: in/out are C11 atomics, waiting is a busy loop.
+  --slots N              2..65536 (default 4)
+  --items K              0..10000000 DATA items (default 100000)
+  --producer-delay-ms D  0..1000 ms after each push (default 0)
+  --consumer-delay-ms D  0..1000 ms after each pop (default 0)
+exit_code=2 elapsed_s=0.00
+
+$ ./bin/spsc-demo --help
+Usage: spsc-demo [--slots N] [--items K] [--producer-delay-ms D] [--consumer-delay-ms D]
+  1 producer, 1 consumer, ring of N cells holding at most N - 1 items.
+  No semaphore, no lock, no count: in/out are C11 atomics, waiting is a busy loop.
+  --slots N              2..65536 (default 4)
+  --items K              0..10000000 DATA items (default 100000)
+  --producer-delay-ms D  0..1000 ms after each push (default 0)
+  --consumer-delay-ms D  0..1000 ms after each pop (default 0)
+exit_code=0 elapsed_s=0.00
+
