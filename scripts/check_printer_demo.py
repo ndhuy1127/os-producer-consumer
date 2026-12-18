@@ -2,7 +2,7 @@
 """Check the printer CLI and replay actual events from its trace."""
 
 import argparse
-from collections import deque
+from collections import Counter, deque
 import os
 import subprocess
 
@@ -25,6 +25,8 @@ EVENT_LABELS = {
 }
 APP = "./bin/producer-consumer"
 HOOK = "./bin/main-hook-test"
+SCENARIOS = ("one", "empty", "full", "free")
+ALL_SENDERS = ("full", "free")
 
 
 def execute(binary, args, expected=0, mode=""):
@@ -92,7 +94,14 @@ def verify_trace(scenario, output):
         else:
             assert name == "WAIT_ITEM" and job == "-", line
 
-    expected_jobs = list(JOBS) if scenario == "full" else ["J01"]
+    if scenario == "free":
+        # No milestones: any interleaving of the senders is valid, but each job
+        # appears once and sender A still submits J01 before J04.
+        expected_jobs = enqueued[:-1]
+        assert sorted(expected_jobs) == list(JOBS), enqueued
+        assert expected_jobs.index("J01") < expected_jobs.index("J04"), enqueued
+    else:
+        expected_jobs = list(JOBS) if scenario == "full" else ["J01"]
     assert enqueued == dequeued == [*expected_jobs, "-"], (enqueued, dequeued)
     assert completed == expected_jobs and not queue and started is None, (completed, queue)
     if scenario == "empty":
@@ -104,12 +113,75 @@ def verify_trace(scenario, output):
         positions = [events.index(key) for key in order]
         assert positions == sorted(positions), events
 
-    expected_workers = "3P/1C" if scenario == "full" else "1P/1C"
+    expected_workers = "3P/1C" if scenario in ALL_SENDERS else "1P/1C"
     expected_pages = sum(int(JOBS[job][2]) for job in expected_jobs)
     assert summary == dict(documents=str(len(expected_jobs)), pages=str(expected_pages), final_count="0",
                            stop_enqueued="1", stop_dequeued="1", created=expected_workers,
                            joined=expected_workers, verification="PASS", run_status="0"), summary
+    summary["order"] = ",".join(completed)
+    summary["wait_slot"] = sum(name == "WAIT_SLOT" for name, _ in events)
     return summary
+
+
+def find_line(lines, event, job):
+    matches = [i for i, line in enumerate(lines) if f" event={event} " in line and f" id={job} " in line]
+    assert len(matches) == 1, (event, job, matches)
+    return matches[0]
+
+
+def set_fields(line, **values):
+    words = line.split(" ")
+    for key, value in values.items():
+        positions = [i for i, word in enumerate(words) if word.startswith(f"{key}=")]
+        assert len(positions) == 1, (key, line)
+        words[positions[0]] = f"{key}={value}"
+    return " ".join(words)
+
+
+def job_fields(job):
+    user, file, pages = JOBS[job]
+    return dict(id=job, user=user, file=file, pages=pages)
+
+
+def verify_oracle_rejects(full_output):
+    """A replay oracle that cannot fail proves nothing: corrupt a real full trace
+    in several ways and require each corrupted copy to be rejected."""
+    original = full_output.splitlines()
+
+    def fifo_swap(lines):
+        first, second = find_line(lines, "DEQUEUE", "J02"), find_line(lines, "DEQUEUE", "J03")
+        lines[first] = set_fields(lines[first], **job_fields("J03"))
+        lines[second] = set_fields(lines[second], **job_fields("J02"))
+
+    def over_capacity(lines):
+        index = find_line(lines, "ENQUEUE", "J03")
+        lines[index] = set_fields(lines[index], count_after="3")
+
+    def print_order(lines):
+        index = find_line(lines, "PRINT_DONE", "J02")
+        lines[index] = set_fields(lines[index], **job_fields("J03"))
+
+    def wrong_sender(lines):
+        index = find_line(lines, "ENQUEUE", "J04")
+        lines[index] = set_fields(lines[index], user="B")
+
+    def short_print(lines):
+        index = find_line(lines, "PRINT_DONE", "J01")
+        lines[index] = set_fields(lines[index], t_ms="1")
+
+    def summary_pages(lines):
+        lines[-1] = lines[-1].replace("pages=14", "pages=13")
+
+    for mutation in (fifo_swap, over_capacity, print_order, wrong_sender, short_print, summary_pages):
+        lines = list(original)
+        mutation(lines)
+        assert lines != original, mutation.__name__
+        try:
+            verify_trace("full", "\n".join(lines) + "\n")
+        except AssertionError:
+            print(f"PASS oracle-rejects={mutation.__name__}")
+            continue
+        raise AssertionError(f"oracle accepted corrupted trace: {mutation.__name__}")
 
 
 def verify_errors():
@@ -119,13 +191,14 @@ def verify_errors():
         ["--printer-demo=one"],
         ["--printer-demo", "empty", "--printer-demo", "one"],
         ["--printer-demo", "full", "--quiet"],
+        ["--printer-demo", "free", "--capacity", "2"],
         ["--capacity", "2", "--printer-demo", "one"],
     ]
     for args in invalid:
         for binary in (APP, HOOK):
             run = execute(binary, args, expected=2, mode="forbid")
             assert not run.stdout and run.stderr.startswith("CLI:"), (args, run)
-    assert "--printer-demo one|empty|full" in execute(HOOK, ["--help"], mode="forbid").stdout
+    assert "--printer-demo one|empty|full|free" in execute(HOOK, ["--help"], mode="forbid").stdout
 
     for failing_create in range(1, 5):
         run = execute(HOOK, ["--printer-demo", "full"], expected=1, mode=f"printer-create-{failing_create}")
@@ -148,19 +221,36 @@ def verify_errors():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scenario", choices=("one", "empty", "full"), action="append",
+    parser.add_argument("--scenario", choices=SCENARIOS, action="append",
                         help="Run only the selected scenarios")
+    parser.add_argument("--repeat", type=int, default=1, help="Run each selected scenario this many times")
     parser.add_argument("--trace", action="store_true", help="Print the actual trace before each result")
     options = parser.parse_args()
-    for scenario in options.scenario or ("one", "empty", "full"):
-        run = execute(APP, ["--printer-demo", scenario])
-        assert not run.stderr, run.stderr
-        summary = verify_trace(scenario, run.stdout)
-        if options.trace:
-            print(f"$ {APP} --printer-demo {scenario}")
-            print(run.stdout, end="")
-        print(f"PASS printer={scenario} documents={summary['documents']} pages={summary['pages']} exit=0")
+    assert options.repeat >= 1, "--repeat must be positive"
+    full_output = None
+    for scenario in options.scenario or SCENARIOS:
+        orders, waits = Counter(), Counter()
+        for attempt in range(1, options.repeat + 1):
+            run = execute(APP, ["--printer-demo", scenario])
+            assert not run.stderr, run.stderr
+            summary = verify_trace(scenario, run.stdout)
+            if scenario == "full":
+                full_output = run.stdout
+            orders[summary["order"]] += 1
+            waits[summary["wait_slot"]] += 1
+            if options.trace:
+                print(f"$ {APP} --printer-demo {scenario}")
+                print(run.stdout, end="")
+            run_label = f" run={attempt}/{options.repeat}" if options.repeat > 1 else ""
+            print(f"PASS printer={scenario}{run_label} documents={summary['documents']} pages={summary['pages']} "
+                  f"order={summary['order']} wait_slot={summary['wait_slot']} exit=0")
+        if options.repeat > 1:
+            order_text = " ".join(f"{order}:{n}" for order, n in sorted(orders.items()))
+            wait_text = " ".join(f"{w}:{n}" for w, n in sorted(waits.items()))
+            print(f"SUMMARY printer={scenario} runs={options.repeat} pass={options.repeat} "
+                  f"orders={len(orders)} [{order_text}] wait_slot_counts=[{wait_text}]")
     if options.scenario is None:
+        verify_oracle_rejects(full_output)
         verify_errors()
 
 

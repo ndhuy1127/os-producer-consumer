@@ -1,0 +1,37 @@
+$ make clean
+rm -rf -- build bin
+exit_code=0 elapsed_s=0.00
+
+$ make all thread-demo pc-test pc-error-test cli-tests
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/buffer.c -o build/buffer.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/cli.c -o build/cli.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/main.c -o build/main.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/pc.c -o build/pc.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/pc_queue.c -o build/pc_queue.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/printer_demo.c -o build/printer_demo.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/runtime_log.c -o build/runtime_log.o
+cc  build/buffer.o build/cli.o build/main.o build/pc.o build/pc_queue.o build/printer_demo.o build/runtime_log.o -pthread -o bin/producer-consumer
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c examples/thread_lifecycle.c -o build/thread_lifecycle.o
+cc  build/thread_lifecycle.o -pthread -o bin/thread-demo
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_pc.c -o build/test_pc.o
+cc  build/buffer.o build/pc_queue.o build/pc.o build/test_pc.o -pthread -o bin/pc-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_pc_faults.c -o build/test_pc_faults.o
+cc  build/buffer.o build/pc_queue.o build/pc.o build/test_pc_faults.o -Wl,--wrap=sem_init -Wl,--wrap=sem_wait -Wl,--wrap=sem_trywait -Wl,--wrap=sem_post -Wl,--wrap=sem_destroy -Wl,--wrap=pthread_create -Wl,--wrap=pthread_join -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=free -Wl,--wrap=buffer_push -Wl,--wrap=buffer_pop -pthread -o bin/pc-error-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_cli.c -o build/test_cli.o
+cc  build/buffer.o build/pc_queue.o build/pc.o build/cli.o build/test_cli.o -pthread -o bin/cli-parse-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_runtime_log.c -o build/test_runtime_log.o
+cc  build/runtime_log.o build/test_runtime_log.o -pthread -o bin/log-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_main_hooks.c -o build/test_main_hooks.o
+cc  build/buffer.o build/cli.o build/main.o build/pc.o build/pc_queue.o build/printer_demo.o build/runtime_log.o build/test_main_hooks.o -Wl,--wrap=pc_run -Wl,--wrap=pc_result_destroy -Wl,--wrap=pthread_create -Wl,--wrap=sem_init -Wl,--wrap=sem_destroy -pthread -o bin/main-hook-test
+exit_code=0 elapsed_s=2.44
+
+$ ./bin/thread-demo
+worker 1: sum(1..10) = 55
+worker 2: sum(1..20) = 210
+joined worker 1: result = 55, expected = 55, OK
+joined worker 2: result = 210, expected = 210, OK
+worker 3: sum(1..30) = 465
+joined worker 3: result = 465, expected = 465, OK
+completed: all 3 workers joined and verified
+exit_code=0 elapsed_s=0.00
+

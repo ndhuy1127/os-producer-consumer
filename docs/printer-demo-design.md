@@ -27,7 +27,7 @@ Mốc `EAGAIN` xác nhận luồng chưa lấy được quyền tại thời đi
 
 ## Giao diện và nhật ký
 
-`--printer-demo one|empty|full` là giao diện đã chốt cho phần triển khai. Dùng một giá trị kịch bản mỗi lần và báo lỗi tham số nếu kèm cờ của chế độ sinh dữ liệu. Bổ sung cú pháp vào `--help`. Giữ mã thoát 0 khi kiểm chứng thành công, 1 khi lỗi chạy/kiểm chứng và 2 khi tham số sai.
+`--printer-demo one|empty|full` là giao diện đã chốt cho phần triển khai (Tuần 7 thêm `free`, xem bên dưới). Dùng một giá trị kịch bản mỗi lần và báo lỗi tham số nếu kèm cờ của chế độ sinh dữ liệu. Bổ sung cú pháp vào `--help`. Giữ mã thoát 0 khi kiểm chứng thành công, 1 khi lỗi chạy/kiểm chứng và 2 khi tham số sai.
 
 Chốt trình bày terminal bằng **dấu vết in sau khi join**. Worker ghi sự kiện vào bộ nhớ trong lúc chạy. Mỗi sự kiện có số thứ tự và thời điểm tính bằng ms kể từ lúc bắt đầu theo đồng hồ đơn điệu. Sự kiện hàng đợi có thêm `op_seq`, `enqueue_seq`, `count_after` và sức chứa, chụp trong `guard`. Dùng thứ tự thao tác để kiểm tra FIFO. Sự kiện có lệnh mang đủ ID, người gửi, tên tệp và số trang. Sự kiện chờ của máy hoặc STOP chưa gắn lệnh DATA dùng dấu `-` ở các trường này.
 
@@ -62,5 +62,15 @@ Các mốc được báo bằng cơ chế đồng bộ của kịch bản, đặ
 | Hồi quy | Chạy `make test` trên bản tích hợp. | Bộ kiểm thử chế độ Producer–Consumer hiện tại thoát 0. |
 
 Trong ca đầy, mốc đồng bộ có thể kéo dài thời gian từ bắt đầu đến kết thúc J01. Kiểm thử đối chiếu thứ tự sự kiện, số ô và ID. Thời lượng 200 ms/trang là độ trễ mô phỏng. Số lần thiếu quyền có thể thay đổi ngoài những sự kiện bắt buộc của từng kịch bản.
+
+## Bổ sung Tuần 7 — ca chạy tự do `free`
+
+Ba ca trên dùng mốc kịch bản để dấu vết tái lập được và khớp slide. Để cho thấy hàng đợi vẫn đúng khi không có điều phối nào ngoài semaphore, Tuần 7 thêm `--printer-demo free`. Ba người gửi được tạo cùng lúc sau máy in, mỗi người gửi ngay danh sách của mình (A = [J01, J04], B = [J02], C = [J03]) mà không chờ mốc nào. Máy in không chờ mốc.
+
+| Kịch bản | Điều phối | Tiêu chí đạt |
+| --- | --- | --- |
+| `free` | Không có mốc. Thứ tự giữa A, B, C do bộ lập lịch quyết định. | Mỗi ID vào hàng, được lấy và in xong đúng một lần. Thứ tự lấy và in xong trùng thứ tự vào hàng thực tế. J01 vào trước J04. `count_after` luôn trong [0, 2]. Tổng 4 tài liệu/14 trang, 1 STOP, cuối 0 ô, join 3P/1C. Không bắt buộc có `WAIT_SLOT`. |
+
+Bộ kiểm chứng trong `printer_demo.c` ghi thứ tự vào hàng thực tế rồi đối chiếu lượt lấy, bắt đầu và kết thúc in với thứ tự đó. Với `one`, `empty`, `full`, thứ tự này còn phải là J01, J02, J03, J04. Kết quả 20 lượt ở [minh chứng Tuần 7](../results/week7/README.md#chạy-lặp-máy-in).
 
 Tuần 5 triển khai đường chạy `one` và giao diện đã chốt. Tuần 6 hoàn thiện sự kiện và nghiệm thu `empty`, `full`, kết thúc và hồi quy. Khi chạy, lưu lệnh thực tế, cấu hình, SHA nguồn, mã thoát và dấu vết để báo cáo Tuần 7 có thể đối chiếu.

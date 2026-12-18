@@ -1,0 +1,91 @@
+$ cd /tmp/pc-week8.76mz4ht0/os-producer-consumer && ./bin/producer-consumer --printer-demo full
+t_ms=0 event_seq=1 event=WAIT_ITEM id=- user=- file=- pages=- | MÁY CHỜ LỆNH
+t_ms=0 event_seq=2 event=ENQUEUE id=J01 user=A file=BaoCao.pdf pages=8 op_seq=1 enqueue_seq=1 count_after=1 capacity=2 | ĐÃ GỬI
+t_ms=0 event_seq=3 event=DEQUEUE id=J01 user=A file=BaoCao.pdf pages=8 op_seq=2 enqueue_seq=1 count_after=0 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=0 event_seq=4 event=PRINT_START id=J01 user=A file=BaoCao.pdf pages=8 | BẮT ĐẦU IN
+t_ms=0 event_seq=5 event=ENQUEUE id=J02 user=B file=DeCuong.pdf pages=2 op_seq=3 enqueue_seq=2 count_after=1 capacity=2 | ĐÃ GỬI
+t_ms=0 event_seq=6 event=ENQUEUE id=J03 user=C file=BaiTap.pdf pages=3 op_seq=4 enqueue_seq=3 count_after=2 capacity=2 | ĐÃ GỬI
+t_ms=0 event_seq=7 event=WAIT_SLOT id=J04 user=A file=PhuLuc.pdf pages=1 | CHỜ CHỖ TRỐNG
+t_ms=1600 event_seq=8 event=PRINT_DONE id=J01 user=A file=BaoCao.pdf pages=8 | IN XONG
+t_ms=1600 event_seq=9 event=DEQUEUE id=J02 user=B file=DeCuong.pdf pages=2 op_seq=5 enqueue_seq=2 count_after=1 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=1600 event_seq=10 event=PRINT_START id=J02 user=B file=DeCuong.pdf pages=2 | BẮT ĐẦU IN
+t_ms=1600 event_seq=11 event=ENQUEUE id=J04 user=A file=PhuLuc.pdf pages=1 op_seq=6 enqueue_seq=4 count_after=2 capacity=2 | ĐÃ GỬI
+t_ms=2000 event_seq=12 event=PRINT_DONE id=J02 user=B file=DeCuong.pdf pages=2 | IN XONG
+t_ms=2000 event_seq=13 event=DEQUEUE id=J03 user=C file=BaiTap.pdf pages=3 op_seq=7 enqueue_seq=3 count_after=1 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=2000 event_seq=14 event=PRINT_START id=J03 user=C file=BaiTap.pdf pages=3 | BẮT ĐẦU IN
+t_ms=2000 event_seq=15 event=STOP_ENQUEUE id=- user=- file=- pages=- op_seq=8 enqueue_seq=5 count_after=2 capacity=2 | GỬI STOP
+t_ms=2600 event_seq=16 event=PRINT_DONE id=J03 user=C file=BaiTap.pdf pages=3 | IN XONG
+t_ms=2600 event_seq=17 event=DEQUEUE id=J04 user=A file=PhuLuc.pdf pages=1 op_seq=9 enqueue_seq=4 count_after=1 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=2600 event_seq=18 event=PRINT_START id=J04 user=A file=PhuLuc.pdf pages=1 | BẮT ĐẦU IN
+t_ms=2801 event_seq=19 event=PRINT_DONE id=J04 user=A file=PhuLuc.pdf pages=1 | IN XONG
+t_ms=2801 event_seq=20 event=STOP_DEQUEUE id=- user=- file=- pages=- op_seq=10 enqueue_seq=5 count_after=0 capacity=2 | NHẬN STOP
+printer: documents=4 pages=14 final_count=0 stop_enqueued=1 stop_dequeued=1 created=3P/1C joined=3P/1C verification=PASS run_status=0
+exit_code=0 elapsed_s=2.80
+
+$ cd /tmp/pc-week8.76mz4ht0/os-producer-consumer && ./bin/producer-consumer --printer-demo free
+t_ms=0 event_seq=1 event=WAIT_ITEM id=- user=- file=- pages=- | MÁY CHỜ LỆNH
+t_ms=0 event_seq=2 event=ENQUEUE id=J01 user=A file=BaoCao.pdf pages=8 op_seq=1 enqueue_seq=1 count_after=1 capacity=2 | ĐÃ GỬI
+t_ms=0 event_seq=3 event=ENQUEUE id=J04 user=A file=PhuLuc.pdf pages=1 op_seq=2 enqueue_seq=2 count_after=2 capacity=2 | ĐÃ GỬI
+t_ms=0 event_seq=4 event=WAIT_SLOT id=J02 user=B file=DeCuong.pdf pages=2 | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=5 event=DEQUEUE id=J01 user=A file=BaoCao.pdf pages=8 op_seq=3 enqueue_seq=1 count_after=1 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=0 event_seq=6 event=PRINT_START id=J01 user=A file=BaoCao.pdf pages=8 | BẮT ĐẦU IN
+t_ms=0 event_seq=7 event=ENQUEUE id=J03 user=C file=BaiTap.pdf pages=3 op_seq=4 enqueue_seq=3 count_after=2 capacity=2 | ĐÃ GỬI
+t_ms=1600 event_seq=8 event=PRINT_DONE id=J01 user=A file=BaoCao.pdf pages=8 | IN XONG
+t_ms=1600 event_seq=9 event=DEQUEUE id=J04 user=A file=PhuLuc.pdf pages=1 op_seq=5 enqueue_seq=2 count_after=1 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=1600 event_seq=10 event=PRINT_START id=J04 user=A file=PhuLuc.pdf pages=1 | BẮT ĐẦU IN
+t_ms=1600 event_seq=11 event=ENQUEUE id=J02 user=B file=DeCuong.pdf pages=2 op_seq=6 enqueue_seq=4 count_after=2 capacity=2 | ĐÃ GỬI
+t_ms=1800 event_seq=12 event=PRINT_DONE id=J04 user=A file=PhuLuc.pdf pages=1 | IN XONG
+t_ms=1800 event_seq=13 event=DEQUEUE id=J03 user=C file=BaiTap.pdf pages=3 op_seq=7 enqueue_seq=3 count_after=1 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=1801 event_seq=14 event=PRINT_START id=J03 user=C file=BaiTap.pdf pages=3 | BẮT ĐẦU IN
+t_ms=1801 event_seq=15 event=STOP_ENQUEUE id=- user=- file=- pages=- op_seq=8 enqueue_seq=5 count_after=2 capacity=2 | GỬI STOP
+t_ms=2401 event_seq=16 event=PRINT_DONE id=J03 user=C file=BaiTap.pdf pages=3 | IN XONG
+t_ms=2401 event_seq=17 event=DEQUEUE id=J02 user=B file=DeCuong.pdf pages=2 op_seq=9 enqueue_seq=4 count_after=1 capacity=2 | ĐÃ LẤY LỆNH
+t_ms=2401 event_seq=18 event=PRINT_START id=J02 user=B file=DeCuong.pdf pages=2 | BẮT ĐẦU IN
+t_ms=2801 event_seq=19 event=PRINT_DONE id=J02 user=B file=DeCuong.pdf pages=2 | IN XONG
+t_ms=2801 event_seq=20 event=STOP_DEQUEUE id=- user=- file=- pages=- op_seq=10 enqueue_seq=5 count_after=0 capacity=2 | NHẬN STOP
+printer: documents=4 pages=14 final_count=0 stop_enqueued=1 stop_dequeued=1 created=3P/1C joined=3P/1C verification=PASS run_status=0
+exit_code=0 elapsed_s=2.80
+
+$ cd /tmp/pc-week8.76mz4ht0/os-producer-consumer && ./bin/producer-consumer --capacity 2 --producers 3 --consumers 2 --items-per-producer 40 --consumer-delay-ms 20 --quiet
+config: N=2 P=3 C=2 K=40 Dp_ms=0 Dc_ms=20
+DATA: enqueued=120 dequeued=120 processed=120 missing=0 duplicate=0 out_of_range=0 value_errors=0 FIFO_errors=0 order_errors=0
+buffer: min=0 max=2 final=0 count_errors=0; STOP: enqueued=2 dequeued=2
+waits: WAIT_SLOT=76 WAIT_ITEM=2 records=244 data_pending_after_producer_join=2
+producers(DATA): P0=40 P1=40 P2=40
+consumers(DATA/STOP): C0=60/1 C1=60/1
+workers: created=3P/2C joined=3P/2C; verification=PASS run_status=0
+exit_code=0 elapsed_s=1.22
+
+$ cd /tmp/pc-week8.76mz4ht0/os-producer-consumer && ./bin/producer-consumer --capacity 2 --producers 2 --consumers 5 --items-per-producer 100 --quiet
+config: N=2 P=2 C=5 K=100 Dp_ms=0 Dc_ms=0
+DATA: enqueued=200 dequeued=200 processed=200 missing=0 duplicate=0 out_of_range=0 value_errors=0 FIFO_errors=0 order_errors=0
+buffer: min=0 max=2 final=0 count_errors=0; STOP: enqueued=5 dequeued=5
+waits: WAIT_SLOT=119 WAIT_ITEM=188 records=410 data_pending_after_producer_join=2
+producers(DATA): P0=100 P1=100
+consumers(DATA/STOP): C0=42/1 C1=38/1 C2=40/1 C3=39/1 C4=41/1
+workers: created=2P/5C joined=2P/5C; verification=PASS run_status=0
+exit_code=0 elapsed_s=0.00
+
+$ cd /tmp/pc-week8.76mz4ht0/os-producer-consumer && ./bin/producer-consumer --help
+Usage: ./bin/producer-consumer [options]
+Finite Producer-Consumer: P producers, C consumers, bounded FIFO buffer.
+  --capacity N                1..65536 (also semaphore/size limits), default 8
+  --producers P               1..64, default 1
+  --consumers C               1..64, default 1
+  --items-per-producer K      0..1000000 and P*K <= 1000000, default 20; K=0 is valid
+Producer p creates DATA IDs p*K..p*K+K-1; main sends one STOP per consumer.
+  --producer-delay-ms Dp      0..60000 milliseconds, default 0
+  --consumer-delay-ms Dc      0..60000 milliseconds, default 0
+  --quiet                     suppress operation records; keep verification/summary
+  --printer-demo one|empty|full|free
+                              print queue: 3 senders, 1 printer, 2 slots, 200 ms/page;
+                              one/empty/full are scripted, free has no milestones;
+                              use without other options
+  --help                      use alone; no workers
+Use --option value only; --option=value is not supported.
+Numeric values: unsigned decimal digits only. No duplicate/unknown options.
+Records reflect operations inside guard and are printed after all joins.
+WAIT_SLOT/WAIT_ITEM mean EAGAIN observed, not measured kernel blocking.
+Exit: 0 success/help, 1 runtime/verification/output error, 2 argument/config error.
+exit_code=0 elapsed_s=0.00
+

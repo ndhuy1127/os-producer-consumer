@@ -3,9 +3,12 @@
 
 #include <stdio.h>
 
-enum printer_scenario { PRINTER_NONE, PRINTER_ONE, PRINTER_EMPTY, PRINTER_FULL };
+enum printer_scenario { PRINTER_NONE, PRINTER_ONE, PRINTER_EMPTY, PRINTER_FULL, PRINTER_FREE };
 
 /* Run a finite demo and write the captured trace after joining every worker.
+ * one/empty/full follow scripted milestones so the trace is reproducible.
+ * free starts all three senders at once without milestones: the order among
+ * senders depends on the scheduler, and only the queue semaphores coordinate.
  * Return a pc_status value. The caller retains ownership of output. */
 int printer_demo_run(enum printer_scenario scenario, FILE *output);
 

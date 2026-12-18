@@ -1,0 +1,19 @@
+date_utc=2026-12-18 20:01:23
+date_asia_saigon=2026-12-19 03:01:23
+platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+machine=x86_64
+python=3.12.3
+gcc=gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+make=GNU Make 4.3
+branch=dev/huy
+head=c3f2157bea951163573fa332ca9e9562d4bd9dea
+working_tree_changes=8
+# git status --porcelain (excluding results/):
+M Makefile
+?? examples/spsc_demo.c
+?? include/spsc_ring.h
+?? scripts/validate_spsc.py
+?? src/spsc_ring.c
+?? src/spsc_run.c
+?? tests/spsc_plain_control.c
+?? tests/test_spsc.c

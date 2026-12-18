@@ -1,0 +1,18 @@
+$ git status --porcelain --untracked-files=all
+exit_code=0 elapsed_s=0.06
+
+$ make dist
+git archive --format=tar.gz --prefix=os-producer-consumer/ -o dist/os-producer-consumer.tar.gz HEAD
+d8dfc75096ad09d4a30e3762211b7e0a12aa06d9
+a10bfe332a62f1a8702947930cde90e763ecab6f03eff8bbc96c41cefaf4602c  dist/os-producer-consumer.tar.gz
+exit_code=0 elapsed_s=0.32
+
+# archive members: 172
+# forbidden members: none
+
+$ git status --porcelain --untracked-files=no
+exit_code=0 elapsed_s=0.07
+
+$ cd /tmp/pc-week8.76mz4ht0/os-producer-consumer && sha256sum -c --quiet results/week7/source.sha256
+exit_code=0 elapsed_s=0.00
+

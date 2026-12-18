@@ -1,0 +1,53 @@
+{
+  "environment": [
+    "date_utc=2026-12-11 06:39:14",
+    "date_asia_saigon=2026-12-11 13:39:14",
+    "platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine=x86_64",
+    "python=3.12.3",
+    "gcc=gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "make=GNU Make 4.3",
+    "commit=1f35e90077cc238ec6370bfe1b3eda380d5baafb"
+  ],
+  "build_warnings": 0,
+  "regression": [
+    "Sequential buffer tests: 12/12 PASS",
+    "Core preset tests: 16/16 PASS",
+    "Error tests: 32/32 PASS",
+    "CLI/log PASS: runtime=30 invalid=114 (production+hook), help=2, parser_bounds=6, formatter=8, main_errors=6",
+    "PASS printer=one documents=1 pages=8 order=J01 wait_slot=0 exit=0",
+    "PASS printer=empty documents=1 pages=8 order=J01 wait_slot=0 exit=0",
+    "PASS printer=full documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0",
+    "PASS printer=free documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0",
+    "PASS oracle-rejects=fifo_swap",
+    "PASS oracle-rejects=over_capacity",
+    "PASS oracle-rejects=print_order",
+    "PASS oracle-rejects=wrong_sender",
+    "PASS oracle-rejects=short_print",
+    "PASS oracle-rejects=summary_pages",
+    "Printer errors PASS: invalid=7 (production+hook), help=1, create_errors=4, output_errors=1"
+  ],
+  "stress": [
+    "Stress PASS: 7 configurations, 140 runs"
+  ],
+  "printer_traces": [
+    "PASS printer=one documents=1 pages=8 order=J01 wait_slot=0 exit=0",
+    "PASS printer=empty documents=1 pages=8 order=J01 wait_slot=0 exit=0",
+    "PASS printer=full documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0",
+    "PASS printer=free documents=4 pages=14 order=J02,J01,J04,J03 wait_slot=1 exit=0"
+  ],
+  "printer_stress": [
+    "SUMMARY printer=empty runs=20 pass=20 orders=1 [J01:20] wait_slot_counts=[0:20]",
+    "SUMMARY printer=full runs=20 pass=20 orders=1 [J01,J02,J03,J04:20] wait_slot_counts=[1:20]",
+    "SUMMARY printer=free runs=20 pass=20 orders=5 [J01,J02,J03,J04:2 J01,J04,J02,J03:13 J01,J04,J03,J02:2 J02,J01,J03,J04:1 J02,J01,J04,J03:2] wait_slot_counts=[1:14 2:6]"
+  ],
+  "sanitizers": {
+    "asan-ubsan-lsan": "10/10",
+    "tsan": "10/10"
+  },
+  "sanitizer_controls": {
+    "asan-ubsan-lsan": "detected",
+    "tsan": "detected"
+  },
+  "failures": []
+}

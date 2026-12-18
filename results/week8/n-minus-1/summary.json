@@ -1,0 +1,207 @@
+{
+  "environment": [
+    "date_utc=2026-12-18 20:01:23",
+    "date_asia_saigon=2026-12-19 03:01:23",
+    "platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "machine=x86_64",
+    "python=3.12.3",
+    "gcc=gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "make=GNU Make 4.3",
+    "branch=dev/huy",
+    "head=c3f2157bea951163573fa332ca9e9562d4bd9dea",
+    "working_tree_changes=8"
+  ],
+  "build_warnings": 0,
+  "test_spsc": [
+    "PASS sequential: 8 cases",
+    "PASS fast-2: slots=2 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1 consumer_max_used=1 full_waits=199551 empty_waits=199943",
+    "PASS fast-3: slots=3 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=2 consumer_max_used=2 full_waits=99706 empty_waits=100264",
+    "PASS fast-4: slots=4 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=64436 empty_waits=65826",
+    "PASS fast-16: slots=16 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=15 consumer_max_used=15 full_waits=7782 empty_waits=9529",
+    "PASS fast-1024: slots=1024 items=200000 Dp=0 Dc=0 consumed=200000 fifo_errors=0 stop=1 producer_max_used=1023 consumer_max_used=1023 full_waits=68 empty_waits=3919",
+    "PASS slow-consumer: slots=4 items=30 Dp=0 Dc=2 consumed=30 fifo_errors=0 stop=1 producer_max_used=3 consumer_max_used=3 full_waits=27 empty_waits=1",
+    "PASS slow-producer: slots=4 items=20 Dp=2 Dc=0 consumed=20 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=21",
+    "PASS no-data: slots=2 items=0 Dp=0 Dc=0 consumed=0 fifo_errors=0 stop=1 producer_max_used=0 consumer_max_used=1 full_waits=0 empty_waits=1",
+    "SPSC tests: PASS (0 failed checks)",
+    "PASS doi chung: ban dung du N o khong co count bi phat hien (373 kiem tra sai)",
+    "verification=PASS"
+  ],
+  "elapsed_s": {
+    "make test-spsc": 0.5,
+    "make test": 32.0
+  },
+  "regression": [
+    "Sequential buffer tests: 12/12 PASS",
+    "Core preset tests: 16/16 PASS",
+    "Error tests: 32/32 PASS",
+    "CLI/log PASS: runtime=30 invalid=114 (production+hook), help=2, parser_bounds=6, formatter=8, main_errors=6",
+    "PASS printer=one documents=1 pages=8 order=J01 wait_slot=0 exit=0",
+    "PASS printer=empty documents=1 pages=8 order=J01 wait_slot=0 exit=0",
+    "PASS printer=full documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0",
+    "PASS printer=free documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0",
+    "PASS oracle-rejects=fifo_swap",
+    "PASS oracle-rejects=over_capacity",
+    "PASS oracle-rejects=print_order",
+    "PASS oracle-rejects=wrong_sender",
+    "PASS oracle-rejects=short_print",
+    "PASS oracle-rejects=summary_pages",
+    "Printer errors PASS: invalid=7 (production+hook), help=1, create_errors=4, output_errors=1",
+    "SPSC tests: PASS (0 failed checks)",
+    "PASS doi chung: ban dung du N o khong co count bi phat hien (373 kiem tra sai)"
+  ],
+  "repeat_threads": "20/20",
+  "demo": [
+    {
+      "name": "fast-4",
+      "args": "--slots 4 --items 100000",
+      "exit": 0,
+      "elapsed_s": 0.01,
+      "slots": 4,
+      "items": 100000,
+      "consumed": 100000,
+      "fifo_errors": 0,
+      "stop": 1,
+      "producer_max_used": 3,
+      "consumer_max_used": 3,
+      "full_waits": 29622,
+      "empty_waits": 30900,
+      "final_empty": 1,
+      "verification": "PASS"
+    },
+    {
+      "name": "fast-2",
+      "args": "--slots 2 --items 100000",
+      "exit": 0,
+      "elapsed_s": 0.04,
+      "slots": 2,
+      "items": 100000,
+      "consumed": 100000,
+      "fifo_errors": 0,
+      "stop": 1,
+      "producer_max_used": 1,
+      "consumer_max_used": 1,
+      "full_waits": 99990,
+      "empty_waits": 100001,
+      "final_empty": 1,
+      "verification": "PASS"
+    },
+    {
+      "name": "big-1024",
+      "args": "--slots 1024 --items 1000000",
+      "exit": 0,
+      "elapsed_s": 0.03,
+      "slots": 1024,
+      "items": 1000000,
+      "consumed": 1000000,
+      "fifo_errors": 0,
+      "stop": 1,
+      "producer_max_used": 1023,
+      "consumer_max_used": 1023,
+      "full_waits": 16,
+      "empty_waits": 38386,
+      "final_empty": 1,
+      "verification": "PASS"
+    },
+    {
+      "name": "slow-consumer",
+      "args": "--slots 4 --items 30 --consumer-delay-ms 5",
+      "exit": 0,
+      "elapsed_s": 0.15,
+      "slots": 4,
+      "items": 30,
+      "consumed": 30,
+      "fifo_errors": 0,
+      "stop": 1,
+      "producer_max_used": 3,
+      "consumer_max_used": 3,
+      "full_waits": 27,
+      "empty_waits": 1,
+      "final_empty": 1,
+      "verification": "PASS"
+    },
+    {
+      "name": "slow-producer",
+      "args": "--slots 4 --items 20 --producer-delay-ms 5",
+      "exit": 0,
+      "elapsed_s": 0.11,
+      "slots": 4,
+      "items": 20,
+      "consumed": 20,
+      "fifo_errors": 0,
+      "stop": 1,
+      "producer_max_used": 0,
+      "consumer_max_used": 1,
+      "full_waits": 0,
+      "empty_waits": 21,
+      "final_empty": 1,
+      "verification": "PASS"
+    },
+    {
+      "name": "no-data",
+      "args": "--slots 2 --items 0",
+      "exit": 0,
+      "elapsed_s": 0.0,
+      "slots": 2,
+      "items": 0,
+      "consumed": 0,
+      "fifo_errors": 0,
+      "stop": 1,
+      "producer_max_used": 0,
+      "consumer_max_used": 1,
+      "full_waits": 0,
+      "empty_waits": 1,
+      "final_empty": 1,
+      "verification": "PASS"
+    },
+    {
+      "name": "slots-1",
+      "args": "--slots 1",
+      "exit": 2,
+      "elapsed_s": 0.0
+    },
+    {
+      "name": "bad-flag",
+      "args": "--capacity 4",
+      "exit": 2,
+      "elapsed_s": 0.0
+    },
+    {
+      "name": "help",
+      "args": "--help",
+      "exit": 0,
+      "elapsed_s": 0.0
+    }
+  ],
+  "sanitizers": {
+    "asan-ubsan": "4/4",
+    "tsan": "4/4"
+  },
+  "controls": {
+    "all_slots_without_count": {
+      "exit": 1,
+      "failed_checks": 372,
+      "first": "FAIL test_full_at_slots_minus_one:80: spsc_ring_try_push(&ring, data(3), &used) == SPSC_FULL"
+    },
+    "plain_indices_tsan_O0": {
+      "exit": 66,
+      "data_race_reported": true
+    },
+    "plain_indices-O2": {
+      "exit": "timeout",
+      "elapsed_s": 10.0,
+      "output": ""
+    },
+    "plain_indices-O0": {
+      "exit": 0,
+      "elapsed_s": 0.05,
+      "output": "plain-control: slots=4 items=1000000 errors=0"
+    },
+    "plain_indices-O2_producer_register_only_loops": [
+      "cmp    %rdx,%rax ; je     1320 <producer+0x40>"
+    ],
+    "plain_indices-O2_consumer_register_only_loops": [
+      "cmp    %rax,%rdx ; je     1370 <consumer+0x30>"
+    ]
+  },
+  "failures": []
+}

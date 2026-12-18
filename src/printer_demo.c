@@ -165,14 +165,21 @@ static void capture_wait(void *opaque, enum pc_wait_reason reason, struct item i
     }
 }
 
+static bool all_senders(enum printer_scenario scenario)
+{
+    return scenario == PRINTER_FULL || scenario == PRINTER_FREE;
+}
+
 static void *send_jobs(void *opaque)
 {
     const struct sender_args *args = opaque;
     struct printer_demo *demo = args->demo;
-    size_t count = demo->scenario == PRINTER_FULL ? submission_counts[args->sender] : 1;
+    size_t count = all_senders(demo->scenario) ? submission_counts[args->sender] : 1;
     for (size_t i = 0; i < count; ++i) {
         struct submission entry = submissions[args->sender][i];
-        enum milestone prerequisite = demo->scenario == PRINTER_EMPTY ? MACHINE_WAITING : entry.prerequisite;
+        /* free has no milestones: each sender submits its own list at once. */
+        enum milestone prerequisite = demo->scenario == PRINTER_EMPTY ? MACHINE_WAITING :
+                                      demo->scenario == PRINTER_FREE ? READY : entry.prerequisite;
         if (!wait_for(demo, prerequisite)) break;
         struct item item = {ITEM_DATA, entry.job, jobs[entry.job].pages};
         pc_queue_enqueue(&demo->queue, item, PC_PRODUCER, args->sender);
@@ -232,10 +239,15 @@ static int run_workers(struct printer_demo *demo, size_t sender_count)
     return error == 0 ? PC_OK : PC_RUNTIME_ERROR;
 }
 
+/* Replay the trace: FIFO, one job printed at a time, slot counts and STOP.
+ * order[] holds DATA jobs in enqueue order; scripted scenarios also require
+ * that order to be J01, J02, J03, J04. */
 static bool verify_trace(const struct printer_demo *demo, size_t job_count)
 {
     size_t enqueues = 0, dequeues = 0, started = 0, done = 0, pages = 0;
-    bool required_wait = false;
+    uint64_t order[JOB_COUNT] = {0};
+    bool seen[JOB_COUNT] = {false};
+    bool required_wait = false, scripted = demo->scenario != PRINTER_FREE;
     size_t count = atomic_load_explicit(&demo->event_count, memory_order_relaxed);
     for (size_t i = 0; i < count; ++i) {
         const struct printer_event *event = &demo->events[i];
@@ -252,21 +264,28 @@ static bool verify_trace(const struct printer_demo *demo, size_t job_count)
                 dequeues == 1 && started == 1 && done == 0) required_wait = true;
             continue;
         case PRINT_START:
-            if (item.id != started || started != done || dequeues != started + 1) return false;
+            if (started != done || dequeues != started + 1 || item.id != order[started]) return false;
             ++started;
             continue;
         case PRINT_DONE:
-            if (item.id != done || started != done + 1) return false;
+            if (started != done + 1 || item.id != order[done]) return false;
             ++done;
             pages += (size_t)item.value;
             continue;
         case ENQUEUE:
-            if (item.id != enqueues || record->actor != PC_PRODUCER ||
+            if (enqueues >= job_count || seen[item.id] || record->actor != PC_PRODUCER ||
                 record->actor_index != jobs[item.id].sender) return false;
-            if (item.id == J04 && (!required_wait || dequeues != 2)) return false;
+            if (scripted && item.id != enqueues) return false;
+            /* Sender A submits J01 before J04 in every scenario. */
+            if (item.id == J04 && !seen[J01]) return false;
+            if (demo->scenario == PRINTER_FULL && item.id == J04 &&
+                (!required_wait || dequeues != 2)) return false;
+            seen[item.id] = true;
+            order[enqueues] = item.id;
             break;
         case DEQUEUE:
-            if (item.id != dequeues || dequeues != done) return false;
+            if (dequeues >= job_count || dequeues >= enqueues ||
+                item.id != order[dequeues] || dequeues != done) return false;
             break;
         case STOP_ENQUEUE:
             if (enqueues != job_count || record->actor != PC_MAIN) return false;
@@ -285,7 +304,8 @@ static bool verify_trace(const struct printer_demo *demo, size_t job_count)
     }
     return enqueues == job_count + 1 && dequeues == enqueues && started == job_count &&
            done == job_count && demo->documents == done && demo->pages == pages &&
-           (demo->scenario == PRINTER_ONE || required_wait) && demo->final_count == 0;
+           (demo->scenario == PRINTER_ONE || demo->scenario == PRINTER_FREE || required_wait) &&
+           demo->final_count == 0;
 }
 
 static int print_trace(FILE *output, const struct printer_demo *demo, int status)
@@ -325,7 +345,7 @@ static int print_trace(FILE *output, const struct printer_demo *demo, int status
 
 int printer_demo_run(enum printer_scenario scenario, FILE *output)
 {
-    if (scenario < PRINTER_ONE || scenario > PRINTER_FULL || output == NULL) return PC_CONFIG_ERROR;
+    if (scenario < PRINTER_ONE || scenario > PRINTER_FREE || output == NULL) return PC_CONFIG_ERROR;
     struct printer_demo demo = {.scenario = scenario};
     uint64_t slot_sequence[QUEUE_CAPACITY];
     demo.queue.slot_sequence = slot_sequence;
@@ -354,8 +374,8 @@ int printer_demo_run(enum printer_scenario scenario, FILE *output)
     if (status == PC_OK) status = pc_queue_init_semaphores(&demo.queue);
     bool initialized = status == PC_OK;
     if (initialized) {
-        size_t sender_count = scenario == PRINTER_FULL ? SENDER_COUNT : 1;
-        size_t job_count = scenario == PRINTER_FULL ? JOB_COUNT : 1;
+        size_t sender_count = all_senders(scenario) ? SENDER_COUNT : 1;
+        size_t job_count = all_senders(scenario) ? JOB_COUNT : 1;
         status = run_workers(&demo, sender_count);
         demo.final_count = demo.queue.buffer.count;
         if (status == PC_OK && !verify_trace(&demo, job_count)) {

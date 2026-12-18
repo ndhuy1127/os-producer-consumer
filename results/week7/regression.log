@@ -1,0 +1,399 @@
+$ make test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -DBUFFER_TEST_WRAP_ALLOC -c tests/test_buffer.c -o build/test_buffer.o
+cc  build/buffer.o build/test_buffer.o -Wl,--wrap=malloc,--wrap=free -pthread -o bin/buffer-test
+Pham vi: bo dem FIFO TUAN TU; chua kiem thu Producer-Consumer/semaphore/CLI.
+./bin/buffer-test
+PASS: empty initialization
+PASS: one item and value copy
+PASS: FIFO and full rejection preserves data
+PASS: empty rejection preserves state/output
+PASS: 100 wrap-around rounds with independent FIFO oracle
+PASS: capacity 1, 50 cycles
+PASS: STOP is an ordinary FIFO item
+PASS: invalid arguments and lifecycle
+PASS: allocation size overflow
+PASS: live reinitialization preserves queue
+PASS: destroy/repeat/reuse
+PASS: injected malloc failure and recovery
+Sequential buffer tests: 12/12 PASS
+timeout 60s ./bin/pc-test all
+case=default N=8 P=1 C=1 K=20 Dp_ms=0 Dc_ms=0
+pc_run_status=0 records=42
+oracle: DATA=20/20 STOP=1/1 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,8] final=0 workers=create2/join2
+observed: full_snapshots=4 empty_snapshots=4 WAIT_SLOT=4 WAIT_ITEM=4 data_pending_after_producer_join=0 consumer_DATA=20
+PASS case=default
+case=source-N5 N=5 P=1 C=1 K=20 Dp_ms=0 Dc_ms=0
+pc_run_status=0 records=42
+oracle: DATA=20/20 STOP=1/1 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,5] final=0 workers=create2/join2
+observed: full_snapshots=4 empty_snapshots=5 WAIT_SLOT=3 WAIT_ITEM=5 data_pending_after_producer_join=0 consumer_DATA=20
+PASS case=source-N5
+case=T02 N=8 P=1 C=1 K=100 Dp_ms=0 Dc_ms=0
+pc_run_status=0 records=202
+oracle: DATA=100/100 STOP=1/1 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,8] final=0 workers=create2/join2
+observed: full_snapshots=12 empty_snapshots=14 WAIT_SLOT=12 WAIT_ITEM=14 data_pending_after_producer_join=0 consumer_DATA=100
+PASS case=T02
+case=T03 N=1 P=1 C=1 K=100 Dp_ms=0 Dc_ms=0
+pc_run_status=0 records=202
+oracle: DATA=100/100 STOP=1/1 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,1] final=0 workers=create2/join2
+observed: full_snapshots=101 empty_snapshots=101 WAIT_SLOT=99 WAIT_ITEM=100 data_pending_after_producer_join=0 consumer_DATA=100
+PASS case=T03
+case=T04 N=2 P=1 C=1 K=40 Dp_ms=0 Dc_ms=20
+pc_run_status=0 records=82
+oracle: DATA=40/40 STOP=1/1 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,2] final=0 workers=create2/join2
+observed: full_snapshots=40 empty_snapshots=1 WAIT_SLOT=39 WAIT_ITEM=1 data_pending_after_producer_join=2 consumer_DATA=40
+PASS case=T04
+case=T05 N=2 P=1 C=1 K=40 Dp_ms=20 Dc_ms=0
+pc_run_status=0 records=82
+oracle: DATA=40/40 STOP=1/1 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,1] final=0 workers=create2/join2
+observed: full_snapshots=0 empty_snapshots=41 WAIT_SLOT=0 WAIT_ITEM=41 data_pending_after_producer_join=0 consumer_DATA=40
+PASS case=T05
+case=K0 N=1 P=1 C=1 K=0 Dp_ms=0 Dc_ms=0
+pc_run_status=0 records=2
+oracle: DATA=0/0 STOP=1/1 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,1] final=0 workers=create2/join2
+observed: full_snapshots=1 empty_snapshots=1 WAIT_SLOT=0 WAIT_ITEM=1 data_pending_after_producer_join=0 consumer_DATA=0
+PASS case=K0
+case=queued-stop N=8 P=1 C=1 K=20 Dp_ms=0 Dc_ms=20
+pc_run_status=0 records=42
+oracle: DATA=20/20 STOP=1/1 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,8] final=0 workers=create2/join2
+observed: full_snapshots=14 empty_snapshots=1 WAIT_SLOT=13 WAIT_ITEM=1 data_pending_after_producer_join=8 consumer_DATA=20
+PASS case=queued-stop
+case=T06a N=3 P=3 C=2 K=100 Dp_ms=0 Dc_ms=0
+pc_run_status=0 records=604
+oracle: DATA=300/300 STOP=2/2 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,3] final=0 workers=create5/join5
+observed: full_snapshots=120 empty_snapshots=87 WAIT_SLOT=172 WAIT_ITEM=122 data_pending_after_producer_join=0 consumer_DATA=149,151
+PASS case=T06a
+case=T06b N=2 P=2 C=5 K=100 Dp_ms=0 Dc_ms=0
+pc_run_status=0 records=410
+oracle: DATA=200/200 STOP=5/5 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,2] final=0 workers=create7/join7
+observed: full_snapshots=91 empty_snapshots=114 WAIT_SLOT=28 WAIT_ITEM=134 data_pending_after_producer_join=0 consumer_DATA=33,37,46,40,44
+PASS case=T06b
+case=T07 N=16 P=4 C=3 K=10000 Dp_ms=0 Dc_ms=0
+pc_run_status=0 records=80006
+oracle: DATA=40000/40000 STOP=3/3 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,16] final=0 workers=create7/join7
+observed: full_snapshots=2774 empty_snapshots=2292 WAIT_SLOT=6973 WAIT_ITEM=4202 data_pending_after_producer_join=0 consumer_DATA=13380,13030,13590
+PASS case=T07
+case=T09a N=1 P=1 C=4 K=0 Dp_ms=0 Dc_ms=0
+pc_run_status=0 records=8
+oracle: DATA=0/0 STOP=4/4 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,1] final=0 workers=create5/join5
+observed: full_snapshots=4 empty_snapshots=4 WAIT_SLOT=3 WAIT_ITEM=4 data_pending_after_producer_join=0 consumer_DATA=0,0,0,0
+PASS case=T09a
+case=T09b N=2 P=2 C=3 K=30 Dp_ms=0 Dc_ms=10
+pc_run_status=0 records=126
+oracle: DATA=60/60 STOP=3/3 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,2] final=0 workers=create5/join5
+observed: full_snapshots=40 empty_snapshots=23 WAIT_SLOT=44 WAIT_ITEM=8 data_pending_after_producer_join=1 consumer_DATA=20,20,20
+PASS case=T09b
+case=T04-multi N=2 P=3 C=2 K=40 Dp_ms=0 Dc_ms=20
+pc_run_status=0 records=244
+oracle: DATA=120/120 STOP=2/2 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,2] final=0 workers=create5/join5
+observed: full_snapshots=87 empty_snapshots=35 WAIT_SLOT=87 WAIT_ITEM=2 data_pending_after_producer_join=2 consumer_DATA=60,60
+PASS case=T04-multi
+case=T05-multi N=2 P=2 C=3 K=40 Dp_ms=20 Dc_ms=0
+pc_run_status=0 records=166
+oracle: DATA=80/80 STOP=3/3 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,2] final=0 workers=create5/join5
+observed: full_snapshots=34 empty_snapshots=49 WAIT_SLOT=1 WAIT_ITEM=50 data_pending_after_producer_join=0 consumer_DATA=21,36,23
+PASS case=T05-multi
+case=queued-stop-multi N=8 P=2 C=3 K=40 Dp_ms=0 Dc_ms=20
+pc_run_status=0 records=166
+oracle: DATA=80/80 STOP=3/3 IDs_once=PASS FIFO=PASS per_producer_order=PASS count=[0,8] final=0 workers=create5/join5
+observed: full_snapshots=38 empty_snapshots=1 WAIT_SLOT=39 WAIT_ITEM=3 data_pending_after_producer_join=8 consumer_DATA=27,26,27
+PASS case=queued-stop-multi
+Core preset tests: 16/16 PASS
+python3 scripts/check_pc_errors.py
+$ ./bin/pc-error-test wait-eintr (timeout=5s expected_exit=0)
+PASS fault=wait-eintr pc_run=0 expected=0 creates=2 joins=2 sem_init=3 sem_destroy=3 live_allocations=0 consumer_wait_path=1 guard_EINTR=1 permission_EINTR=1
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test wait-eintr-multi (timeout=5s expected_exit=0)
+PASS fault=wait-eintr-multi pc_run=0 expected=0 creates=6 joins=6 sem_init=3 sem_destroy=3 live_allocations=0 consumer_wait_path=1 guard_EINTR=1 permission_EINTR=1
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test trywait-eintr (timeout=5s expected_exit=0)
+PASS fault=trywait-eintr pc_run=0 expected=0 creates=2 joins=2 sem_init=3 sem_destroy=3 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test producer-create (timeout=5s expected_exit=0)
+PASS fault=producer-create pc_run=1 expected=1 creates=1 joins=1 sem_init=3 sem_destroy=3 live_allocations=0 consumer_wait_path=1 guard_EINTR=0 permission_EINTR=0
+pthread_create producer 0: Resource temporarily unavailable
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test consumer-create (timeout=5s expected_exit=0)
+PASS fault=consumer-create pc_run=1 expected=1 creates=0 joins=0 sem_init=3 sem_destroy=3 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pthread_create consumer 0: Resource temporarily unavailable
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test producer-create-mid (timeout=5s expected_exit=0)
+PASS fault=producer-create-mid pc_run=1 expected=1 creates=3 joins=3 sem_init=3 sem_destroy=3 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pthread_create producer 1: Resource temporarily unavailable
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test consumer-create-mid (timeout=5s expected_exit=0)
+PASS fault=consumer-create-mid pc_run=1 expected=1 creates=1 joins=1 sem_init=3 sem_destroy=3 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pthread_create consumer 1: Resource temporarily unavailable
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test init-empty (timeout=5s expected_exit=0)
+PASS fault=init-empty pc_run=1 expected=1 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+sem_init empty: No space left on device
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test init-full (timeout=5s expected_exit=0)
+PASS fault=init-full pc_run=1 expected=1 creates=0 joins=0 sem_init=1 sem_destroy=1 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+sem_init full: No space left on device
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test init-guard (timeout=5s expected_exit=0)
+PASS fault=init-guard pc_run=1 expected=1 creates=0 joins=0 sem_init=2 sem_destroy=2 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+sem_init guard: No space left on device
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test malloc (timeout=5s expected_exit=0)
+PASS fault=malloc pc_run=1 expected=1 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+buffer_init: BUFFER_NO_MEMORY (5)
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test calloc-record (timeout=5s expected_exit=0)
+PASS fault=calloc-record pc_run=1 expected=1 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc allocation: insufficient memory
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test calloc-slot (timeout=5s expected_exit=0)
+PASS fault=calloc-slot pc_run=1 expected=1 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc allocation: insufficient memory
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test calloc-produced (timeout=5s expected_exit=0)
+PASS fault=calloc-produced pc_run=1 expected=1 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc allocation: insufficient memory
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test calloc-consumed (timeout=5s expected_exit=0)
+PASS fault=calloc-consumed pc_run=1 expected=1 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc allocation: insufficient memory
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test destroy (timeout=5s expected_exit=0)
+PASS fault=destroy pc_run=1 expected=1 creates=2 joins=2 sem_init=3 sem_destroy=3 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+sem_destroy guard: Invalid argument
+sem_destroy full: Invalid argument
+sem_destroy empty: Invalid argument
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test config-N0 (timeout=5s expected_exit=0)
+PASS fault=config-N0 pc_run=2 expected=2 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc configuration: require N=1..65536, P,C=1..64, K=0..1000000 with P*K<=1000000, delays=0..60000ms, zero result
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test config-Nbig (timeout=5s expected_exit=0)
+PASS fault=config-Nbig pc_run=2 expected=2 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc configuration: require N=1..65536, P,C=1..64, K=0..1000000 with P*K<=1000000, delays=0..60000ms, zero result
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test config-P0 (timeout=5s expected_exit=0)
+PASS fault=config-P0 pc_run=2 expected=2 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc configuration: require N=1..65536, P,C=1..64, K=0..1000000 with P*K<=1000000, delays=0..60000ms, zero result
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test config-P65 (timeout=5s expected_exit=0)
+PASS fault=config-P65 pc_run=2 expected=2 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc configuration: require N=1..65536, P,C=1..64, K=0..1000000 with P*K<=1000000, delays=0..60000ms, zero result
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test config-C0 (timeout=5s expected_exit=0)
+PASS fault=config-C0 pc_run=2 expected=2 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc configuration: require N=1..65536, P,C=1..64, K=0..1000000 with P*K<=1000000, delays=0..60000ms, zero result
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test config-C65 (timeout=5s expected_exit=0)
+PASS fault=config-C65 pc_run=2 expected=2 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc configuration: require N=1..65536, P,C=1..64, K=0..1000000 with P*K<=1000000, delays=0..60000ms, zero result
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test config-Kbig (timeout=5s expected_exit=0)
+PASS fault=config-Kbig pc_run=2 expected=2 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc configuration: require N=1..65536, P,C=1..64, K=0..1000000 with P*K<=1000000, delays=0..60000ms, zero result
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test config-total (timeout=5s expected_exit=0)
+PASS fault=config-total pc_run=2 expected=2 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc configuration: require N=1..65536, P,C=1..64, K=0..1000000 with P*K<=1000000, delays=0..60000ms, zero result
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test config-delay (timeout=5s expected_exit=0)
+PASS fault=config-delay pc_run=2 expected=2 creates=0 joins=0 sem_init=0 sem_destroy=0 live_allocations=0 consumer_wait_path=0 guard_EINTR=0 permission_EINTR=0
+pc configuration: require N=1..65536, P,C=1..64, K=0..1000000 with P*K<=1000000, delays=0..60000ms, zero result
+PASS process_exit=0 expected_exit=0
+$ ./bin/pc-error-test fatal-guard (timeout=5s expected_exit=1)
+fatal: sem_wait guard: Invalid argument; terminating process (workers may be live)
+PASS process_exit=1 expected_exit=1
+$ ./bin/pc-error-test fatal-wait (timeout=5s expected_exit=1)
+fatal: sem_wait permission: Invalid argument; terminating process (workers may be live)
+PASS process_exit=1 expected_exit=1
+$ ./bin/pc-error-test fatal-trywait (timeout=5s expected_exit=1)
+fatal: sem_trywait permission: Invalid argument; terminating process (workers may be live)
+PASS process_exit=1 expected_exit=1
+$ ./bin/pc-error-test fatal-post (timeout=5s expected_exit=1)
+fatal: sem_post full after enqueue: Invalid argument; terminating process (workers may be live)
+PASS process_exit=1 expected_exit=1
+$ ./bin/pc-error-test fatal-join (timeout=5s expected_exit=1)
+fatal: pthread_join producer: Invalid argument; terminating process (workers may be live)
+PASS process_exit=1 expected_exit=1
+$ ./bin/pc-error-test fatal-push (timeout=5s expected_exit=1)
+fatal: buffer_push: BUFFER_INVALID_ARGUMENT (1); terminating process
+PASS process_exit=1 expected_exit=1
+$ ./bin/pc-error-test fatal-pop (timeout=5s expected_exit=1)
+fatal: buffer_pop: BUFFER_INVALID_ARGUMENT (1); terminating process
+PASS process_exit=1 expected_exit=1
+Error tests: 32/32 PASS
+python3 scripts/check_cli_log.py
+PASS runtime=default quiet=0 exit=0
+PASS runtime=default quiet=1 exit=0
+PASS runtime=source-N5 quiet=0 exit=0
+PASS runtime=source-N5 quiet=1 exit=0
+PASS runtime=T02 quiet=0 exit=0
+PASS runtime=T02 quiet=1 exit=0
+PASS runtime=T03 quiet=0 exit=0
+PASS runtime=T03 quiet=1 exit=0
+PASS runtime=T04 quiet=0 exit=0
+PASS runtime=T04 quiet=1 exit=0
+PASS runtime=T05 quiet=0 exit=0
+PASS runtime=T05 quiet=1 exit=0
+PASS runtime=K0 quiet=0 exit=0
+PASS runtime=K0 quiet=1 exit=0
+PASS runtime=queued-stop quiet=0 exit=0
+PASS runtime=queued-stop quiet=1 exit=0
+PASS runtime=T06a quiet=0 exit=0
+PASS runtime=T06a quiet=1 exit=0
+PASS runtime=T06b quiet=0 exit=0
+PASS runtime=T06b quiet=1 exit=0
+PASS runtime=T09a quiet=0 exit=0
+PASS runtime=T09a quiet=1 exit=0
+PASS runtime=T09b quiet=0 exit=0
+PASS runtime=T09b quiet=1 exit=0
+PASS runtime=T04-multi quiet=0 exit=0
+PASS runtime=T04-multi quiet=1 exit=0
+PASS runtime=T05-multi quiet=0 exit=0
+PASS runtime=T05-multi quiet=1 exit=0
+PASS runtime=queued-stop-multi quiet=0 exit=0
+PASS runtime=queued-stop-multi quiet=1 exit=0
+PASS invalid=unknown production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=positional production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=equals-not-supported production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=end-options-not-supported production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=quiet-duplicate production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=quiet-value production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=help-quiet production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=quiet-help production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=help-value production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=help-duplicate production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=flag-as-value production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-missing production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-duplicate production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-0 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-1 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-2 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-3 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-4 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-5 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-6 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-7 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-8 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-9 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-10 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-11 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-bad-12 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-missing production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-duplicate production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-0 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-1 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-2 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-3 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-4 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-5 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-6 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-7 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-8 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-9 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-10 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-11 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-bad-12 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-missing production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-duplicate production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-0 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-1 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-2 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-3 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-4 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-5 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-6 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-7 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-8 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-9 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-10 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-11 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-bad-12 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-missing production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-duplicate production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-0 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-1 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-2 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-3 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-4 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-5 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-6 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-7 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-8 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-9 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-10 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-11 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-bad-12 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-missing production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-duplicate production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-0 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-1 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-2 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-3 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-4 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-5 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-6 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-7 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-8 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-9 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-10 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-11 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-bad-12 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-missing production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-duplicate production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-0 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-1 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-2 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-3 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-4 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-5 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-6 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-7 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-8 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-9 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-10 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-11 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-bad-12 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-zero production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-zero production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-zero production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--capacity-above production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-above production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-above production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--items-per-producer-above production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producer-delay-ms-above production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumer-delay-ms-above production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--producers-uintmax production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=--consumers-uintmax production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=total-P2-K600000 production_exit=2 hook_exit=2 no_core_or_workers
+PASS invalid=total-P64-K15626 production_exit=2 hook_exit=2 no_core_or_workers
+PASS parser-only=defaults exit=0 no_runtime_claim
+PASS parser-only=lower exit=0 no_runtime_claim
+PASS parser-only=upper exit=0 no_runtime_claim
+PASS parser-only=upper-workers exit=0 no_runtime_claim
+PASS parser-only=leading-zeros exit=0 no_runtime_claim
+PASS parser-only=help exit=0 no_runtime_claim
+PASS main-error=init-error quiet=0 exit=1 cleanup_checked
+PASS main-error=init-error quiet=1 exit=1 cleanup_checked
+PASS main-error=cleanup-error quiet=0 exit=1 cleanup_checked
+PASS main-error=cleanup-error quiet=1 exit=1 cleanup_checked
+PASS main-error=unverified quiet=0 exit=1 cleanup_checked
+PASS main-error=unverified quiet=1 exit=1 cleanup_checked
+CLI/log PASS: runtime=30 invalid=114 (production+hook), help=2, parser_bounds=6, formatter=8, main_errors=6
+python3 scripts/check_printer_demo.py
+PASS printer=one documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=full documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=free documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS oracle-rejects=fifo_swap
+PASS oracle-rejects=over_capacity
+PASS oracle-rejects=print_order
+PASS oracle-rejects=wrong_sender
+PASS oracle-rejects=short_print
+PASS oracle-rejects=summary_pages
+PASS printer-create-1 joined=0P/0C exit=1
+PASS printer-create-2 joined=0P/1C exit=1
+PASS printer-create-3 joined=1P/1C exit=1
+PASS printer-create-4 joined=2P/1C exit=1
+PASS printer-output-error exit=1
+Printer errors PASS: invalid=7 (production+hook), help=1, create_errors=4, output_errors=1
+exit_code=0 elapsed_s=27.47
+

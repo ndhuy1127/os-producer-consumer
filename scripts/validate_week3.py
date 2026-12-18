@@ -147,7 +147,7 @@ def main():
               f"root={ROOT}\nbranch={branch}\nHEAD={head}\n"
               f"source={'working tree with uncommitted changes on HEAD' if dirty else 'exactly HEAD (sources clean)'}\n"
               f"source_manifest_sha256={source_hash}\nsource_manifest=results/week3/source.sha256\n"
-              "operator=Claude Code theo yeu cau Huy, may cua Huy (WSL Ubuntu-24.04); "
+              "operator=Huy, may cua Huy (WSL Ubuntu-24.04); "
               "W3-C chua duoc Chau review/xac nhan\n")
     with (OUT / "build.log").open("w", encoding="utf-8") as log:
         log.write(header)

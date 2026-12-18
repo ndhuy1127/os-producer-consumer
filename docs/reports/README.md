@@ -8,6 +8,8 @@ Mỗi tuần dùng một báo cáo chung tiếng Việt của Châu và Huy:
 - [Tuần 4](week4.md)
 - [Tuần 5](week5.md)
 - [Tuần 6](week6.md)
+- [Tuần 7](week7.md)
+- [Tuần 8](week8.md)
 
 Giữ sáu phần: mục tiêu; phần Châu đã hoàn thành; phần Huy đã hoàn thành; tích hợp/kiểm thử chung; việc chưa hoàn thành/vướng; việc tiếp theo. Ban đầu ghi **Chưa có dữ liệu tiến độ**; công việc dự kiến chỉ đặt ở mục tiêu, không đặt trong phần đã hoàn thành.
 

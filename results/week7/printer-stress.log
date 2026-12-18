@@ -1,0 +1,66 @@
+$ python3 scripts/check_printer_demo.py --scenario empty --scenario full --scenario free --repeat 20
+PASS printer=empty run=1/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=2/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=3/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=4/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=5/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=6/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=7/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=8/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=9/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=10/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=11/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=12/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=13/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=14/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=15/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=16/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=17/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=18/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=19/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+PASS printer=empty run=20/20 documents=1 pages=8 order=J01 wait_slot=0 exit=0
+SUMMARY printer=empty runs=20 pass=20 orders=1 [J01:20] wait_slot_counts=[0:20]
+PASS printer=full run=1/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=2/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=3/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=4/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=5/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=6/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=7/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=8/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=9/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=10/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=11/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=12/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=13/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=14/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=15/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=16/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=17/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=18/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=19/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=full run=20/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+SUMMARY printer=full runs=20 pass=20 orders=1 [J01,J02,J03,J04:20] wait_slot_counts=[1:20]
+PASS printer=free run=1/20 documents=4 pages=14 order=J02,J01,J03,J04 wait_slot=1 exit=0
+PASS printer=free run=2/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=1 exit=0
+PASS printer=free run=3/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=1 exit=0
+PASS printer=free run=4/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=free run=5/20 documents=4 pages=14 order=J01,J02,J03,J04 wait_slot=1 exit=0
+PASS printer=free run=6/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=2 exit=0
+PASS printer=free run=7/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=2 exit=0
+PASS printer=free run=8/20 documents=4 pages=14 order=J01,J04,J03,J02 wait_slot=1 exit=0
+PASS printer=free run=9/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=2 exit=0
+PASS printer=free run=10/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=1 exit=0
+PASS printer=free run=11/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=2 exit=0
+PASS printer=free run=12/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=1 exit=0
+PASS printer=free run=13/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=1 exit=0
+PASS printer=free run=14/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=1 exit=0
+PASS printer=free run=15/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=2 exit=0
+PASS printer=free run=16/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=2 exit=0
+PASS printer=free run=17/20 documents=4 pages=14 order=J01,J04,J03,J02 wait_slot=1 exit=0
+PASS printer=free run=18/20 documents=4 pages=14 order=J02,J01,J04,J03 wait_slot=1 exit=0
+PASS printer=free run=19/20 documents=4 pages=14 order=J01,J04,J02,J03 wait_slot=1 exit=0
+PASS printer=free run=20/20 documents=4 pages=14 order=J02,J01,J04,J03 wait_slot=1 exit=0
+SUMMARY printer=free runs=20 pass=20 orders=5 [J01,J02,J03,J04:2 J01,J04,J02,J03:13 J01,J04,J03,J02:2 J02,J01,J03,J04:1 J02,J01,J04,J03:2] wait_slot_counts=[1:14 2:6]
+exit_code=0 elapsed_s=144.23
+

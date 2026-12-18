@@ -54,7 +54,7 @@ Timeout mỗi lần chạy: 5+ceil(2·P·K·(Dp_ms+Dc_ms)/1000) giây (Tuần 2 
 
 ## Tuần 3 — cấu hình nhiều luồng và kết quả thực chạy
 
-Chạy ngày 20/10/2026 (Asia/Saigon) trên máy Huy, commit `8afc7e9`, bằng `python3 scripts/validate_week3.py`; Claude Code thực hiện theo yêu cầu của Huy. Mọi cấu hình dưới đây chạy ở cả test runner lõi (`make test-pc`) và chương trình chính (`make test-cli`, thường + quiet), đều đạt. Cột "Bắt buộc" là điều kiện test sẽ FAIL nếu không quan sát được.
+Chạy ngày 20/10/2026 (Asia/Saigon) trên máy Huy, commit `8afc7e9`, bằng `python3 scripts/validate_week3.py`. Mọi cấu hình dưới đây chạy ở cả test runner lõi (`make test-pc`) và chương trình chính (`make test-cli`, thường + quiet), đều đạt. Cột "Bắt buộc" là điều kiện test sẽ FAIL nếu không quan sát được.
 
 | Tên | N/P/C/K/Dp/Dc | Mục đích | Bắt buộc | Quan sát lần chạy thường qua CLI |
 | --- | --- | --- | --- | --- |
@@ -70,6 +70,32 @@ Chạy ngày 20/10/2026 (Asia/Saigon) trên máy Huy, commit `8afc7e9`, bằng `
 Chạy lặp (`make test-stress`, 20 lần mỗi cấu hình, mỗi lần kiểm tra bằng oracle đầy đủ từ log): T06a, T06b, T07, T09a, T09b, 8P8C với N=1 (1/8/8/500/0/0) và 64P64C (64/64/64/100/0/0), tổng 140/140 lần đạt. ASan+UBSan và TSan chạy 9 cấu hình chương trình chính và 16 preset lõi, không có cảnh báo. Tiêm lỗi 32/32: thêm `EINTR` khi 3P/3C, tạo consumer thứ 2/3 lỗi, tạo producer thứ 2/3 lỗi, P/C = 0 hoặc 65, P·K > 1000000. Số liệu đầy đủ: [results-table.md](../results/week3/results-table.md).
 
 Số lần chờ, snapshot và cách chia DATA giữa consumer phụ thuộc bộ lập lịch; các con số trên là của lần chạy được lưu, không phải hằng số. Kiểm thử chỉ quan sát những lịch chạy đã xảy ra.
+
+## Tuần 5–7 — ca mô phỏng máy in
+
+Chạy bằng `make test-printer` (mỗi ca một lần) và `make test-printer-stress` hoặc `check_printer_demo.py --repeat N`. Script dựng lại hàng đợi từ dấu vết, độc lập với bộ kiểm chứng trong C. Kết quả mới nhất: ngày 11/12/2026, commit `1f35e90` ([minh chứng Tuần 7](../results/week7/README.md)).
+
+| ID | Ca | Tiêu chí bắt buộc | Trạng thái |
+| --- | --- | --- | --- |
+| P01 | `--printer-demo one` | J01 đủ người gửi/tệp/số trang; vào, lấy, in đúng một lần; in ≥ 1600 ms; 1 STOP; cuối 0 ô; join 1P/1C | Đã hoàn thành — đạt từ Tuần 5, chạy lại Tuần 7 |
+| P02 | `--printer-demo empty` | `WAIT_ITEM` trước enqueue đầu tiên; sau đó như P01 | Đã hoàn thành — 20/20 lượt Tuần 7 |
+| P03 | `--printer-demo full` | J03 vào với `count_after=2`; `WAIT_SLOT` J04 khi hàng là [J02, J03] và J01 đang in; J04 vào sau khi lấy J02; in J01 → J04; 4 tài liệu/14 trang | Đã hoàn thành — 20/20 lượt Tuần 7 |
+| P04 | `--printer-demo free` | Không mốc; mỗi ID đúng một lần; lấy và in theo thứ tự vào hàng thực tế; J01 trước J04; `count_after` trong [0, 2]; 4 tài liệu/14 trang | Đã hoàn thành — 20/20 lượt, 5 thứ tự khác nhau |
+| P05 | Oracle tự kiểm | 6 bản trace hỏng (đổi thứ tự lấy, vượt sức chứa, sai thứ tự in, sai người gửi, in quá nhanh, sai tổng trang) phải bị từ chối | Đã hoàn thành — 6/6 bị phát hiện |
+| P06 | Tham số sai và lỗi | 7 đầu vào sai exit 2 không tạo luồng; lỗi tạo luồng ở 4 vị trí exit 1 và join đủ luồng đã tạo; ghi `/dev/full` exit 1 | Đã hoàn thành |
+| P07 | Sanitizer | Bốn ca máy in sạch với ASan/UBSan/LSan và TSan | Đã hoàn thành — kèm ca đối chứng lỗi cố ý |
+
+## Bổ sung — bộ đệm N − 1 cho 1 producer / 1 consumer, không semaphore
+
+Theo góp ý giữa kỳ ([design.md §12](design.md#12-phương-án-n--1-cho-1-producer--1-consumer-không-semaphore)). Chạy bằng `make test-spsc` và `scripts/validate_spsc.py`; kết quả ngày 19/12/2026 trên `dev/huy` (`c3f2157` cộng thay đổi chưa commit, SHA-256 trong [minh chứng](../results/week8/n-minus-1/README.md)).
+
+| ID | Tình huống | Tiêu chí bắt buộc | Trạng thái |
+| --- | --- | --- | --- |
+| S01 | Quy tắc N − 1, tuần tự | Vòng N ô trả FULL sau N − 1 lần thêm, khi đó `in != out`; N = 2 chứa đúng 1; N = 0, 1 bị từ chối; lấy theo FIFO; dùng lại ô vừa trống; 600 bước thêm/lấy so với hàng đợi tham chiếu, chỉ số quay vòng nhiều lần | Đã hoàn thành — 8/8 ca |
+| S02 | Hai luồng, nhiều kích thước | N = 2, 3, 4, 16, 1024 với 200 000 DATA: đủ DATA, FIFO theo ID, value đúng, một STOP, vòng rỗng cuối, tạo = join = 2 | Đã hoàn thành — 5/5 cấu hình, chạy lặp 20/20 lượt |
+| S03 | Đầy, rỗng, K = 0 | Consumer chậm: producer gặp đầy và thấy đúng N − 1 phần tử; producer chậm: consumer gặp rỗng; K = 0: consumer chờ rồi nhận STOP | Đã hoàn thành |
+| S04 | Đối chứng | Bản dùng đủ N ô không có `count` phải làm S01 thất bại; bản chỉ số `size_t` thường phải bị TSan báo data race | Đã hoàn thành — 372 kiểm tra sai; TSan báo data race |
+| S05 | Sanitizer và tham số | ASan/UBSan và TSan sạch trên S01–S03 và 3 lệnh demo; `--slots 1`, cờ lạ thoát mã 2 | Đã hoàn thành — 4/4 mỗi công cụ |
 
 ## Cách đánh giá khi đã triển khai
 
