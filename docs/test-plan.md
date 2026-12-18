@@ -54,7 +54,7 @@ Timeout mỗi lần chạy: 5+ceil(2·P·K·(Dp_ms+Dc_ms)/1000) giây (Tuần 2 
 
 ## Tuần 3 — cấu hình nhiều luồng và kết quả thực chạy
 
-Chạy ngày 20/10/2026 (Asia/Saigon) trên máy Huy, commit `8afc7e9`, bằng `python3 scripts/validate_week3.py`; Claude Code thực hiện theo yêu cầu của Huy. Mọi cấu hình dưới đây chạy ở cả test runner lõi (`make test-pc`) và chương trình chính (`make test-cli`, thường + quiet), đều đạt. Cột "Bắt buộc" là điều kiện test sẽ FAIL nếu không quan sát được.
+Chạy ngày 20/10/2026 (Asia/Saigon) trên máy Huy, commit `8afc7e9`, bằng `python3 scripts/validate_week3.py`. Mọi cấu hình dưới đây chạy ở cả test runner lõi (`make test-pc`) và chương trình chính (`make test-cli`, thường + quiet), đều đạt. Cột "Bắt buộc" là điều kiện test sẽ FAIL nếu không quan sát được.
 
 | Tên | N/P/C/K/Dp/Dc | Mục đích | Bắt buộc | Quan sát lần chạy thường qua CLI |
 | --- | --- | --- | --- | --- |

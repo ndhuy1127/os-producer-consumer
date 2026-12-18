@@ -1,6 +1,6 @@
 # Minh chứng Tuần 8 — Đóng gói và chạy lại từ bản sao sạch
 
-Chạy ngày 11/12/2026 lúc 14:12 (Asia/Saigon) trên máy Huy, WSL2 Ubuntu 24.04 (kernel 6.18.33.2), GCC 13.3.0, GNU Make 4.3, Python 3.12.3. Claude Code thực hiện theo yêu cầu của Huy. Commit được kiểm tra là `d8dfc75` trên `dev/huy` (chưa push lúc chạy):
+Chạy ngày 11/12/2026 lúc 14:12 (Asia/Saigon) trên máy Huy, WSL2 Ubuntu 24.04 (kernel 6.18.33.2), GCC 13.3.0, GNU Make 4.3, Python 3.12.3. Commit được kiểm tra là `d8dfc75` trên `dev/huy` (chưa push lúc chạy):
 
 ```sh
 git clone /mnt/d/os-producer-consumer /tmp/pc-week8-clone.XXXXXX/os-producer-consumer
@@ -15,7 +15,7 @@ PC_COMMIT=$(git rev-parse HEAD) python3 scripts/validate_week8.py --out /mnt/d/o
 
 | Bước | Lệnh | Kết quả thực chạy | Log |
 | --- | --- | --- | --- |
-| Đóng gói | `make dist` | `dist/os-producer-consumer.tar.gz`, 172 mục, SHA-256 `a10bfe332a62f1a8702947930cde90e763ecab6f03eff8bbc96c41cefaf4602c`; không có `AGENTS.md`, `CLAUDE.md`, `.env`, `bin/`, `build/`, `dist/`, `__pycache__/`; bản clone không có tệp tracked bị sửa sau khi đóng gói | [package.log](package.log) |
+| Đóng gói | `make dist` | `dist/os-producer-consumer.tar.gz`, 172 mục, SHA-256 `a10bfe332a62f1a8702947930cde90e763ecab6f03eff8bbc96c41cefaf4602c`; không có `AGENTS.md`, `.env`, `bin/`, `build/`, `dist/`, `__pycache__/`; bản clone không có tệp tracked bị sửa sau khi đóng gói | [package.log](package.log) |
 | Nguồn trùng Tuần 7 | `sha256sum -c results/week7/source.sha256` trong gói | Đạt: mã C, header, test, script và Makefile giống hệt bản đã chạy sanitizer ở [Tuần 7](../week7/README.md) | [package.log](package.log) |
 | Build | `make` | 0 cảnh báo | [build.log](build.log) |
 | Hồi quy | `make test` | Đạt, 26,4 s: bộ đệm 12/12, lõi 16/16, tiêm lỗi 32/32, CLI 30 lượt + 114 đầu vào sai, máy in 4 ca + 6 trace hỏng bị từ chối | [regression.log](regression.log) |

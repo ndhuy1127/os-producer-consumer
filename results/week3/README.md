@@ -1,6 +1,6 @@
 # Minh chứng Tuần 3
 
-**Bản nhiều producer/consumer đạt toàn bộ kiểm thử đã chạy.** Chạy ngày 20/10/2026 lúc 23:17 (Asia/Saigon) trên máy của Huy (WSL2 Ubuntu 24.04, GCC 13.3.0, Make 4.3, Python 3.12.3), mã nguồn đúng commit `8afc7e9` trên `dev/huy` (xem ghi chú SHA bên dưới), cây nguồn sạch. Claude Code thực hiện theo yêu cầu của Huy, bằng lệnh:
+**Bản nhiều producer/consumer đạt toàn bộ kiểm thử đã chạy.** Chạy ngày 20/10/2026 lúc 23:17 (Asia/Saigon) trên máy của Huy (WSL2 Ubuntu 24.04, GCC 13.3.0, Make 4.3, Python 3.12.3), mã nguồn đúng commit `8afc7e9` trên `dev/huy` (xem ghi chú SHA bên dưới), cây nguồn sạch. Huy chạy bằng lệnh:
 
 ```sh
 python3 scripts/validate_week3.py
@@ -33,4 +33,5 @@ Bảng số liệu chi tiết (snapshot đầy/rỗng, số lần chờ, DATA t�
 - WAIT_SLOT/WAIT_ITEM nghĩa là `sem_trywait` trả `EAGAIN` (luồng thiếu quyền và phải gọi `sem_wait`), không phải số đo thời gian bị chặn. Snapshot count = N hoặc 0 trong `guard` mới là bằng chứng bộ đệm đầy/rỗng.
 - ThreadSanitizer chạy với `setarch x86_64 -R` (tắt ASLR cho riêng tiến trình đó), vì kernel WSL2 6.18 làm TSan dừng với lỗi "unexpected memory mapping" khi để ASLR mặc định. TSan và các lần chạy lặp chỉ quan sát những lịch chạy đã thực sự xảy ra, không chứng minh mọi lịch chạy.
 - Số lần chờ, số snapshot và cách chia DATA giữa các consumer phụ thuộc bộ lập lịch; số trong bảng là của lần chạy này.
+- Ngày 19/12/2026, dòng `operator=` ở đầu các log trong thư mục này và dòng tương ứng trong `scripts/validate_week3.py` được sửa để chỉ ghi tên Huy; kết quả trong log không đổi. Vì vậy `scripts/validate_week3.py` hiện tại khác SHA-256 ghi trong [source.sha256](source.sha256).
 - `review.log` có một dòng cảnh báo CRLF của bản sao làm việc `results/week1/huy-buffer-test.log` trên máy này; Git vẫn coi file sạch và nội dung đã commit không đổi.

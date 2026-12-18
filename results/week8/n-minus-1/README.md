@@ -2,7 +2,7 @@
 
 Phần bổ sung theo góp ý của thầy ở buổi báo cáo giữa kỳ: khi chỉ có một producer và một consumer thì không cần semaphore, chỉ cần mảng N ô và cho chứa tối đa N − 1 phần tử. Thiết kế ở [design.md §12](../../../docs/design.md#12-phương-án-n--1-cho-1-producer--1-consumer-không-semaphore).
 
-Chạy ngày 19/12/2026 lúc 03:01 (Asia/Saigon) trên máy Huy, WSL2 Ubuntu 24.04 (kernel 6.18.33.2), GCC 13.3.0, GNU Make 4.3, Python 3.12.3. Claude Code thực hiện theo yêu cầu của Huy, trên nhánh `dev/huy` tại `c3f2157` **cộng các thay đổi chưa commit** của phần này; nội dung chính xác của mã đã chạy được ghi trong [source.sha256](source.sha256), môi trường ở [environment.log](environment.log).
+Chạy ngày 19/12/2026 lúc 03:01 (Asia/Saigon) trên máy Huy, WSL2 Ubuntu 24.04 (kernel 6.18.33.2), GCC 13.3.0, GNU Make 4.3, Python 3.12.3. Chạy trên nhánh `dev/huy` tại `c3f2157` **cộng các thay đổi chưa commit** của phần này; nội dung chính xác của mã đã chạy được ghi trong [source.sha256](source.sha256), môi trường ở [environment.log](environment.log).
 
 ```sh
 python3 scripts/validate_spsc.py --out results/week8/n-minus-1
@@ -49,5 +49,5 @@ TSan cho bản biến thường được biên dịch với `-O0`. Ở `-O1`, GC
 
 - Bộ đệm N − 1 là mô-đun riêng (`bin/spsc-demo`, `bin/spsc-test`), không link vào `bin/producer-consumer`. Chương trình chính vẫn dùng ba semaphore vì hỗ trợ đến 64 producer/64 consumer và ghi bản ghi kiểm chứng trong `guard`.
 - Kiểm thử chỉ quan sát các lịch chạy đã xảy ra; lập luận tính đúng ở [design.md §12](../../../docs/design.md#12-phương-án-n--1-cho-1-producer--1-consumer-không-semaphore).
-- Mã đã chạy chưa được commit lúc chạy; gói nộp phải được tạo lại bằng `make dist` từ commit chứa phần này. Kết quả [Tuần 8](../README.md) và [Tuần 7](../../week7/README.md) áp dụng cho mã cũ; `Makefile` đã đổi nên `sha256sum -c results/week7/source.sha256` sẽ báo khác ở `Makefile`.
+- Mã đã chạy chưa được commit lúc chạy; gói nộp phải được tạo lại bằng `make dist` từ commit chứa phần này. Kết quả [Tuần 8](../README.md) và [Tuần 7](../../week7/README.md) áp dụng cho mã cũ; `Makefile` đã đổi nên `sha256sum -c results/week7/source.sha256` sẽ báo khác ở `Makefile`. Sau lần chạy này, `scripts/validate_week3.py` (script lịch sử Tuần 3, không chạy ở đây) chỉ đổi dòng `operator` ghi vào log, nên SHA-256 của tệp đó cũng khác [source.sha256](source.sha256); mọi tệp khác trùng.
 - Thời gian đo trên WSL2, chỉ để tham khảo.

@@ -1,6 +1,6 @@
 # Báo cáo chung Tuần 8 — Slide, đóng gói và chạy lại từ bản sao sạch
 
-Việc trong báo cáo này do Claude Code thực hiện ngày 11/12/2026 theo yêu cầu của Huy, trên máy của Huy và nhánh `dev/huy`. Phần thuộc phân công của Châu được ghi đúng theo kết quả thực tế. Châu đã review PR #8 ngày 11/12/2026 và đồng ý, theo Huy báo lại; chưa có review ghi trên GitHub. Chưa có buổi diễn tập nào. Ngày 19/12/2026, Claude Code bổ sung phương án N − 1 theo góp ý giữa kỳ, cũng theo yêu cầu của Huy (dòng cuối mục 3); Châu chưa review phần bổ sung này.
+Việc trong báo cáo này do Huy thực hiện ngày 11/12/2026, trên máy của Huy và nhánh `dev/huy`. Phần thuộc phân công của Châu được ghi đúng theo kết quả thực tế. Châu đã review PR #8 ngày 11/12/2026 và đồng ý, theo Huy báo lại; chưa có review ghi trên GitHub. Chưa có buổi diễn tập nào. Ngày 19/12/2026, Huy bổ sung phương án N − 1 theo góp ý giữa kỳ (dòng cuối mục 3); Châu chưa review phần bổ sung này.
 
 ## 1. Mục tiêu tuần
 

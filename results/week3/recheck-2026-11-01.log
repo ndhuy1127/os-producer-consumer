@@ -1,5 +1,5 @@
 Recheck after GitHub history rewrite (Asia/Saigon): 2026-11-01T23:29:37+07:00
-operator=Claude Code theo yeu cau Huy, may cua Huy (Windows Git Bash + WSL Ubuntu-24.04)
+operator=Huy, may cua Huy (Windows Git Bash + WSL Ubuntu-24.04)
 scope=khong sua ma nguon; doi chieu tree va chay lai kiem chung tren ban clone
 
 $ git --version

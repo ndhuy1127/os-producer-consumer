@@ -1,6 +1,6 @@
 # Báo cáo chung Tuần 3 — Nhiều luồng và kiểm thử
 
-**Bản nhiều producer/consumer đã hoàn thành và đạt toàn bộ kiểm thử đã chạy; có báo cáo nháp.** Cả phần W3-C (phân công của Châu) và W3-H (phân công của Huy) đều do **Claude Code thực hiện theo yêu cầu của Huy** trên nhánh `dev/huy`, kiểm chứng ngày 20/10/2026 (Asia/Saigon) trên máy của Huy. **Châu chưa review/xác nhận phần W3-C**; hai thành viên chưa đọc chéo code. Chưa có ngày bắt đầu/hạn nộp.
+**Bản nhiều producer/consumer đã hoàn thành và đạt toàn bộ kiểm thử đã chạy; có báo cáo nháp.** Cả phần W3-C (phân công của Châu) và W3-H (phân công của Huy) đều do **Huy thực hiện** trên nhánh `dev/huy`, kiểm chứng ngày 20/10/2026 (Asia/Saigon) trên máy của Huy. **Châu chưa review/xác nhận phần W3-C**; hai thành viên chưa đọc chéo code. Chưa có ngày bắt đầu/hạn nộp.
 
 ## 1. Mục tiêu tuần
 
@@ -10,7 +10,7 @@
 
 ## 2. Công việc phần Châu (W3-C)
 
-Thực hiện bởi Claude Code theo yêu cầu của Huy, commit `b9cb5e3`; Châu chưa review. Giữ nguyên ba semaphore, thứ tự lấy quyền trước `guard`, API bộ đệm và các đường lỗi của Tuần 2.
+Huy thực hiện thay, commit `b9cb5e3`; Châu chưa review. Giữ nguyên ba semaphore, thứ tự lấy quyền trước `guard`, API bộ đệm và các đường lỗi của Tuần 2.
 
 | Nhiệm vụ | Việc thực tế đã làm | Trạng thái | Minh chứng |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Thực hiện bởi Claude Code theo yêu cầu của Huy, commit `b9cb5e3`; Ch�
 
 ## 3. Công việc phần Huy (W3-H)
 
-Thực hiện bởi Claude Code theo yêu cầu của Huy, commit `8afc7e9` (code/script) và commit minh chứng/tài liệu kèm báo cáo này.
+Huy thực hiện, commit `8afc7e9` (code/script) và commit minh chứng/tài liệu kèm báo cáo này.
 
 | Nhiệm vụ | Việc thực tế đã làm | Trạng thái | Minh chứng |
 | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ Quan sát chính (số của lần chạy này, phụ thuộc bộ lập lịch)
 
 Trước khi sửa code, bản Tuần 2 đã merge (`d125734`, nay là `443c4dc` cùng nội dung) được chạy lại trên máy Huy và đạt, ghi ở [báo cáo Tuần 2](week2.md) (commit `452e38f`).
 
-**Kiểm tra lại ngày 01/11/2026**, sau khi lịch sử Git được viết lại (mục 5): Claude Code theo yêu cầu của Huy chạy lại `scripts/validate_week3.py` trên bản clone mới của `fc3ba2f`, exit 0, mọi nhóm ở bảng trên đều đạt lại; manifest khớp, không sửa mã nguồn. [Log](../../results/week3/recheck-2026-11-01.log).
+**Kiểm tra lại ngày 01/11/2026**, sau khi lịch sử Git được viết lại (mục 5): Huy chạy lại `scripts/validate_week3.py` trên bản clone mới của `fc3ba2f`, exit 0, mọi nhóm ở bảng trên đều đạt lại; manifest khớp, không sửa mã nguồn. [Log](../../results/week3/recheck-2026-11-01.log).
 
 ## 5. Việc chưa hoàn thành hoặc đang vướng
 

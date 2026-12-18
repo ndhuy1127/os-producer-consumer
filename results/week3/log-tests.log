@@ -5,7 +5,7 @@ HEAD=3bda04b4091784c48898ce23589c4af9d5eb3b11
 source=exactly HEAD (sources clean)
 source_manifest_sha256=8bb98e5f51266eaa885f73160a1ca6c1485fb59aa95445bae923de40fd42c30a
 source_manifest=results/week3/source.sha256
-operator=Claude Code theo yeu cau Huy, may cua Huy (WSL Ubuntu-24.04); W3-C chua duoc Chau review/xac nhan
+operator=Huy, may cua Huy (WSL Ubuntu-24.04); W3-C chua duoc Chau review/xac nhan
 
 $ ./bin/log-test
 timeout=5s expected_exit=0

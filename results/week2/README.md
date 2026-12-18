@@ -38,6 +38,6 @@ Log Châu ghi HEAD nền 9cf345c và hash nguồn W2-C trước commit; sau đó
 | [huy-source.sha256](huy-source.sha256) | 22 file build/nguồn/header/test/script thực dùng |
 | [huy-test-summary.json](huy-test-summary.json) | Kết quả máy đọc được, cấu hình và số snapshot/chờ thực |
 | [huy-validation.md](huy-validation.md) | Nghiệm thu W2-H, phạm vi, lệnh và giới hạn |
-| [huy-machine-recheck.log](huy-machine-recheck.log) | 20/10/2026: chạy lại bản đã merge `d125734` trên máy Huy, không sửa nguồn; hash 22/22 khớp manifest W2-H, build/thread-demo/make test exit 0 |
+| [huy-machine-recheck.log](huy-machine-recheck.log) | 20/10/2026: chạy lại bản đã merge `d125734` trên máy Huy, không sửa nguồn; hash 22/22 khớp manifest W2-H, build/thread-demo/make test exit 0. Dòng `operator=` sửa ngày 19/12/2026 để chỉ ghi tên Huy, kết quả không đổi |
 
 Các huy-* ghi HEAD nền bd00780 cộng nguồn working tree mới/hash, không gán code mới cho commit nền. Từ Tuần 3, mã nguồn đã đổi nên **không chạy lại** `scripts/validate_week2_huy.py` (sẽ ghi đè huy-* bằng kết quả của mã mới). Muốn đối chiếu đúng nguồn Tuần 2, dùng bản `443c4dc` (cùng tree với `d125734` ghi trong log; [lịch sử Git viết lại](../../docs/progress.md#lịch-sử-git-viết-lại)) rồi chạy `sha256sum -c results/week2/huy-source.sha256`, như [huy-machine-recheck.log](huy-machine-recheck.log). Không chạy writer Châu. Binary/object/cache chỉ build/bin hoặc /tmp; Tuần 1 và chau-* được giữ nguyên.

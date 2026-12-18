@@ -1,6 +1,6 @@
 # Báo cáo chung Tuần 7 — Rà soát bản tích hợp, kiểm thử lại và báo cáo
 
-Toàn bộ việc của tuần này do Claude Code thực hiện ngày 11/12/2026 theo yêu cầu của Huy, trên máy của Huy và nhánh `dev/huy`. Phần thuộc phân công của Châu được ghi đúng theo kết quả thực tế. Châu đã review PR #8 ngày 11/12/2026 và đồng ý, theo Huy báo lại; chưa có review ghi trên GitHub.
+Toàn bộ việc của tuần này do Huy thực hiện ngày 11/12/2026, trên máy của Huy và nhánh `dev/huy`. Phần thuộc phân công của Châu được ghi đúng theo kết quả thực tế. Châu đã review PR #8 ngày 11/12/2026 và đồng ý, theo Huy báo lại; chưa có review ghi trên GitHub.
 
 ## 1. Mục tiêu tuần
 

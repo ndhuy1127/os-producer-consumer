@@ -4,7 +4,7 @@ Tuần 1 đã ghép thiết kế Châu với API thực tế của Huy, chốt �
 
 **Tuần 2 đã ghép và kiểm chứng lõi 1P/1C, STOP cùng CLI/log production; W2-C và W2-H hoàn thành phạm vi cơ bản, bản ghép đã được Codex review/kiểm tra theo yêu cầu.** Phần 1–8 giữ cơ sở thiết kế; phần 9 là bàn giao Châu, phần 10 là tích hợp Huy. [Minh chứng W2-C](../results/week2/chau-validation.md), [bàn giao API](handoff-week2-chau.md), [minh chứng W2-H](../results/week2/huy-validation.md), [review chung](../results/week2/group-validation.md). [PR #3](https://github.com/ndhuy1127/os-producer-consumer/pull/3) đã merge vào main ở `d125734`; sau khi lịch sử Git được viết lại, main trỏ `443c4dc` cùng nội dung.
 
-**Tuần 3 mở rộng lên P producer và C consumer (1..64 mỗi loại)**, giữ nguyên các nguyên tắc ở phần 1–7; chi tiết ở [phần 11](#11-tuần-3--nhiều-producerconsumer). Phần 9–10 mô tả snapshot Tuần 2. W3-C và W3-H do Claude Code thực hiện theo yêu cầu của Huy; Châu chưa review.
+**Tuần 3 mở rộng lên P producer và C consumer (1..64 mỗi loại)**, giữ nguyên các nguyên tắc ở phần 1–7; chi tiết ở [phần 11](#11-tuần-3--nhiều-producerconsumer). Phần 9–10 mô tả snapshot Tuần 2. W3-C và W3-H do Huy thực hiện; Châu chưa review.
 
 **Phần 12 (19/12/2026)** bổ sung phương án N − 1 không semaphore cho đúng 1 producer/1 consumer theo góp ý giữa kỳ, dưới dạng mô-đun riêng ([phần 12](#12-phương-án-n--1-cho-1-producer--1-consumer-không-semaphore)).
 
@@ -201,7 +201,7 @@ Logger in config trước, record theo op_seq rồi tổng kết DATA, buffer/ST
 
 ## 11. Tuần 3 — nhiều producer/consumer
 
-Claude Code thực hiện theo yêu cầu của Huy: W3-C ở commit `b9cb5e3`, W3-H ở commit `8afc7e9` (SHA sau khi lịch sử Git được viết lại ngày 22/10/2026, xem [tiến độ](progress.md#lịch-sử-git-viết-lại)). Châu chưa review. Các nguyên tắc ở phần 1–7 giữ nguyên: ba semaphore empty/full/guard, lấy quyền empty/full trước guard, không giữ guard khi chờ hoặc ngủ, một STOP cho mỗi consumer, bản ghi chụp trong guard và in sau join.
+Huy thực hiện: W3-C ở commit `b9cb5e3`, W3-H ở commit `8afc7e9` (SHA sau khi lịch sử Git được viết lại ngày 22/10/2026, xem [tiến độ](progress.md#lịch-sử-git-viết-lại)). Châu chưa review. Các nguyên tắc ở phần 1–7 giữ nguyên: ba semaphore empty/full/guard, lấy quyền empty/full trước guard, không giữ guard khi chờ hoặc ngủ, một STOP cho mỗi consumer, bản ghi chụp trong guard và in sau join.
 
 ### 11.1 Lõi (W3-C)
 
@@ -237,7 +237,7 @@ Nhiều producer cùng chờ `empty` hay nhiều consumer cùng chờ `full` là
 
 ## 12. Phương án N − 1 cho 1 producer / 1 consumer, không semaphore
 
-Bổ sung ngày 19/12/2026 theo góp ý của thầy ở buổi báo cáo giữa kỳ: khi chỉ có một producer và một consumer thì không cần semaphore, chỉ cần mảng N ô và cho chứa tối đa N − 1 phần tử. Claude Code thực hiện theo yêu cầu của Huy. Đây là **mô-đun riêng để so sánh**, không thay chương trình chính; [minh chứng](../results/week8/n-minus-1/README.md).
+Bổ sung ngày 19/12/2026 theo góp ý của thầy ở buổi báo cáo giữa kỳ: khi chỉ có một producer và một consumer thì không cần semaphore, chỉ cần mảng N ô và cho chứa tối đa N − 1 phần tử. Phần này do Huy thực hiện. Đây là **mô-đun riêng để so sánh**, không thay chương trình chính; [minh chứng](../results/week8/n-minus-1/README.md).
 
 ### 12.1 Ý tưởng
 

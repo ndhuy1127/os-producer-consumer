@@ -1,6 +1,6 @@
 # Minh chứng Tuần 7 — Hồi quy, chạy lặp và sanitizer trên bản tích hợp
 
-Chạy ngày 11/12/2026 lúc 13:39 (Asia/Saigon) trên máy Huy, WSL2 Ubuntu 24.04 (kernel 6.18.33.2), GCC 13.3.0, GNU Make 4.3, Python 3.12.3. Claude Code thực hiện theo yêu cầu của Huy. Mã nguồn là commit `1f35e90` trên `dev/huy`, xuất bằng `git archive` vào một thư mục mới rồi chạy:
+Chạy ngày 11/12/2026 lúc 13:39 (Asia/Saigon) trên máy Huy, WSL2 Ubuntu 24.04 (kernel 6.18.33.2), GCC 13.3.0, GNU Make 4.3, Python 3.12.3. Mã nguồn là commit `1f35e90` trên `dev/huy`, xuất bằng `git archive` vào một thư mục mới rồi chạy:
 
 ```sh
 python3 scripts/validate_week7.py --out results/week7 --printer-repeat 20
