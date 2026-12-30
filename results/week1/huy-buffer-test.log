@@ -144,7 +144,7 @@ CHECK PASS: Chau report section and W1-C row unchanged; six report sections; no 
 CHECK PASS: all 5 tested source/Makefile hashes still match.
 
 $ python3 scripts/check_scaffold.py
-Scaffold verified: 23 required files; 105 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 105 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 exit_code=0
 
@@ -216,9 +216,9 @@ tests/README.md
 tests/test_buffer.c
 exit_code=0
 
-$ git check-ignore AGENTS.md src/AGENTS.md bin/buffer-test build/buffer.o scripts/huy_validate.tmp
-AGENTS.md
-src/AGENTS.md
+$ git check-ignore <local-only-file> src/<local-only-file> bin/buffer-test build/buffer.o scripts/huy_validate.tmp
+<local-only-file>
+src/<local-only-file>
 bin/buffer-test
 build/buffer.o
 scripts/huy_validate.tmp

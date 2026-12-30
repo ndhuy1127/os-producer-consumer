@@ -14,6 +14,6 @@
 | [huy-validation.md](huy-validation.md) | Snapshot đánh giá độc lập của Huy trước tích hợp |
 | [scaffold-check.log](scaffold-check.log) | Log lịch sử khởi tạo, không dùng để suy ra trạng thái build/test hiện tại |
 
-Giữ nguyên byte các log cũ. Makefile đã đổi sau tích hợp: make test hiện chạy bộ đệm tuần tự, make mặc định vẫn trả 2 do thiếu src/main.c. Hash ví dụ/bộ đệm dùng lại được đối chiếu; hash Makefile cũ không đại diện Makefile chung mới. Log nhóm ghi hai SHA nền và hash file đang kiểm tra trước commit; SHA tích hợp/merge thật chỉ xác nhận sau khi tồn tại.
+Kết quả và mã thoát trong các log cũ giữ nguyên. Ngày 31/12/2026 chỉ sửa chữ ở hai chỗ: người thực hiện ở dòng đầu [group-integration.log](group-integration.log), và tên một tệp chỉ dùng local được ghi là `<local-only-file>`. Makefile đã đổi sau tích hợp: make test hiện chạy bộ đệm tuần tự, make mặc định vẫn trả 2 do thiếu src/main.c. Hash ví dụ/bộ đệm dùng lại được đối chiếu; hash Makefile cũ không đại diện Makefile chung mới. Log nhóm ghi hai SHA nền và hash file đang kiểm tra trước commit; SHA tích hợp/merge thật chỉ xác nhận sau khi tồn tại.
 
-Không lưu binary/object/cache/secret/AGENTS.md/file tạm. T01 tuần tự và ví dụ luồng được đánh giá riêng; T02–T09 chưa chạy. Xem [báo cáo](../../docs/reports/week1.md).
+Không lưu binary/object/cache/secret/file tạm. T01 tuần tự và ví dụ luồng được đánh giá riêng; T02–T09 chưa chạy. Xem [báo cáo](../../docs/reports/week1.md).

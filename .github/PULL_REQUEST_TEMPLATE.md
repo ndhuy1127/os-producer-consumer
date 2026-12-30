@@ -24,6 +24,6 @@ Liên kết file progress, báo cáo tuần và results thực tế. Giữ phầ
 
 - [ ] Đã đồng bộ origin/main vào nhánh thành viên và kiểm tra diff.
 - [ ] Đã cập nhật tài liệu tiến độ bằng bằng chứng thật.
-- [ ] Đã kiểm tra tracked/staged: không có AGENTS.md hoặc secret.
+- [ ] Đã kiểm tra tracked/staged: không có tệp chỉ dùng local hoặc secret.
 - [ ] Đã review chéo, thay đổi ổn định để merge.
 - [ ] Giữ dev/chau và dev/huy sau merge; cập nhật từ main trước việc mới.

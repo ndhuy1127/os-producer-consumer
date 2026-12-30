@@ -20,7 +20,7 @@ ERROR_TARGET := bin/pc-error-test
 ERROR_OBJECTS := $(PC_CORE_OBJECTS) build/test_pc_faults.o
 ERROR_WRAPS := sem_init sem_wait sem_trywait sem_post sem_destroy pthread_create pthread_join malloc calloc free buffer_push buffer_pop
 CLI_PARSE_TARGET := bin/cli-parse-test
-CLI_PARSE_OBJECTS := $(PC_CORE_OBJECTS) build/cli.o build/test_cli.o
+CLI_PARSE_OBJECTS := $(PC_CORE_OBJECTS) build/printer_pool.o build/cli.o build/test_cli.o
 LOG_TARGET := bin/log-test
 LOG_OBJECTS := build/runtime_log.o build/test_runtime_log.o
 MAIN_HOOK_TARGET := bin/main-hook-test
@@ -38,7 +38,7 @@ PRINTER_RUNS ?= 10
 DIST_NAME := os-producer-consumer
 
 .DEFAULT_GOAL := all
-.PHONY: all clean test help thread-demo buffer-test test-buffer pc-test pc-error-test test-pc test-errors cli-tests test-cli test-printer test-printer-stress test-stress dist spsc-demo spsc-test test-spsc
+.PHONY: all clean test help thread-demo buffer-test test-buffer pc-test pc-error-test test-pc test-errors cli-tests test-cli test-printer test-printer-stress test-pool test-pool-stress demo-ui test-ui test-stress dist spsc-demo spsc-test test-spsc
 
 all: $(TARGET)
 
@@ -135,6 +135,19 @@ test-printer: $(TARGET) $(MAIN_HOOK_TARGET)
 test-printer-stress: $(TARGET)
 	python3 scripts/check_printer_demo.py --scenario empty --scenario full --scenario free --repeat $(PRINTER_RUNS)
 
+test-pool: $(TARGET) $(MAIN_HOOK_TARGET)
+	python3 scripts/check_printer_pool.py
+
+test-pool-stress: $(TARGET)
+	python3 scripts/check_printer_pool.py --app ./$(TARGET) --repeat $(PRINTER_RUNS)
+
+# Browser page for the printer queue. It runs $(TARGET) and replays its log.
+demo-ui: $(TARGET)
+	python3 scripts/demo_server.py
+
+test-ui: $(TARGET)
+	python3 scripts/check_demo_server.py
+
 build/spsc_demo.o: examples/spsc_demo.c
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
@@ -173,15 +186,15 @@ test-spsc: spsc-test spsc-demo
 	fi
 	timeout 60s ./$(SPSC_DEMO_TARGET) --slots 4 --items 100000
 
-test: test-buffer test-pc test-errors test-cli test-printer test-spsc
+test: test-buffer test-pc test-errors test-cli test-printer test-pool test-ui test-spsc
 
 test-stress: $(TARGET)
 	python3 scripts/check_stress.py
 
 -include $(sort $(OBJECTS:.o=.d) $(BUFFER_OBJECTS:.o=.d) $(THREAD_OBJECT:.o=.d) $(PC_OBJECTS:.o=.d) $(ERROR_OBJECTS:.o=.d) $(CLI_PARSE_OBJECTS:.o=.d) $(LOG_OBJECTS:.o=.d) $(MAIN_HOOK_OBJECTS:.o=.d) $(SPSC_DEMO_OBJECTS:.o=.d) $(SPSC_TEST_OBJECTS:.o=.d) $(SPSC_FAULT_OBJECTS:.o=.d))
 
-# Package the committed tree (HEAD) only; untracked local files such as
-# AGENTS.md are never included. Commit before packaging.
+# Package the committed tree (HEAD) only; untracked local files are never
+# included. Commit before packaging.
 dist:
 	@mkdir -p dist
 	git archive --format=tar.gz --prefix=$(DIST_NAME)/ -o dist/$(DIST_NAME).tar.gz HEAD
@@ -192,4 +205,4 @@ clean:
 	rm -rf -- build bin
 
 help:
-	@printf '%s\n' 'make: build bin/producer-consumer (P,C=1..64; mac dinh N=8 P=C=1 K=20), --help/--quiet.' 'make thread-demo: build bin/thread-demo.' 'make test-buffer: 12 ca bo dem tuan tu.' 'make test-pc: 16 preset loi 1P/1C va nhieu luong, timeout 60s.' 'make test-errors: 32 ca loi API/semaphore/tao luong, timeout tung ca.' 'make test-cli: CLI/log production, quiet, parser bounds va main error hooks.' 'make test-printer: demo one/empty/full/free, tham so sai va loi tao luong.' 'make test-printer-stress: chay lap empty/full/free PRINTER_RUNS lan (mac dinh 10, ~75 s).' 'make spsc-demo: build bin/spsc-demo (1P/1C, bo dem N-1, khong semaphore).' 'make test-spsc: 8 ca tuan tu + 8 ca hai luong cua bo dem N-1, doi chung dung du N o, chay demo.' 'make test: tat ca nhom tren.' 'make test-stress: chay lap cau hinh nhieu luong (T07...), in bang ket qua.' 'python3 scripts/validate_week3.py: ghi minh chung results/week3 (gom ASan/UBSan/TSan).' 'make dist: dong goi ban da commit (HEAD) vao dist/os-producer-consumer.tar.gz.' 'make clean: don build/ va bin/.'
+	@printf '%s\n' 'make: build bin/producer-consumer (P,C=1..64; mac dinh N=8 P=C=1 K=20), --help/--quiet.' 'make thread-demo: build bin/thread-demo.' 'make test-buffer: 12 ca bo dem tuan tu.' 'make test-pc: 16 preset loi 1P/1C va nhieu luong, timeout 60s.' 'make test-errors: 32 ca loi API/semaphore/tao luong, timeout tung ca.' 'make test-cli: CLI/log production, quiet, parser bounds va main error hooks.' 'make test-printer: demo one/empty/full/free, tham so sai va loi tao luong.' 'make test-printer-stress: chay lap empty/full/free PRINTER_RUNS lan (mac dinh 10, ~75 s).' 'make test-pool: nhieu may in (--printer-demo custom): 7 cau hinh, trace hong, tham so sai, loi tao luong.' 'make test-pool-stress: chay lap 7 cau hinh nhieu may in PRINTER_RUNS lan.' 'make demo-ui: mo trang chon thong so tai http://127.0.0.1:8000 (Ctrl+C de dung).' 'make test-ui: may chu cua trang tra dung log cua chuong trinh C, tu choi tham so sai.' 'make spsc-demo: build bin/spsc-demo (1P/1C, bo dem N-1, khong semaphore).' 'make test-spsc: 8 ca tuan tu + 8 ca hai luong cua bo dem N-1, doi chung dung du N o, chay demo.' 'make test: tat ca nhom tren.' 'make test-stress: chay lap cau hinh nhieu luong (T07...), in bang ket qua.' 'python3 scripts/validate_week3.py: ghi minh chung results/week3 (gom ASan/UBSan/TSan).' 'make dist: dong goi ban da commit (HEAD) vao dist/os-producer-consumer.tar.gz.' 'make clean: don build/ va bin/.'

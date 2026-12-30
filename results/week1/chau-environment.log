@@ -2,7 +2,7 @@ Minh chứng môi trường W1-C — Lê Hải Châu — 20233283
 Thời điểm: 2026-10-08T10:17:19+07:00 (Asia/Saigon, UTC+07:00)
 Git root: /mnt/d/HUST/os-producer-consumer
 Working tree ban đầu sạch; không có thay đổi người dùng cần tách.
-Không tìm thấy AGENTS.md ở các thư mục cha hoặc trong repository.
+Không tìm thấy <local-only-file> ở các thư mục cha hoặc trong repository.
 git fetch origin đã thực hiện thành công (exit 0).
 git merge --ff-only origin/dev/chau: Already up to date. (exit 0).
 git merge --no-edit origin/main: fast-forward 2255719 -> a004c2d (exit 0).

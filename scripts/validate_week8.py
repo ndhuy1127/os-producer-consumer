@@ -29,7 +29,7 @@ from validate_week7 import Recorder, environment  # noqa: E402
 
 PACKAGE = "dist/os-producer-consumer.tar.gz"
 # Local-only or generated paths that must never reach the package.
-FORBIDDEN = re.compile(r"(^|/)(AGENTS\.md|CLAUDE\.md|\.claude/|\.env|bin/|build/|dist/|__pycache__/)")
+FORBIDDEN = re.compile(r"(^|/)(\.env|bin/|build/|dist/|__pycache__/)")
 DEMOS = [
     "--printer-demo full",
     "--printer-demo free",

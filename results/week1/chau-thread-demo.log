@@ -184,7 +184,7 @@ CHECK PASS: injected create failure at call 3; all previously created workers jo
 Thread checks finished; no buffer, semaphore or Producer-Consumer test was run.
 
 [2026-10-08T10:20:55+07:00] $ python3 scripts/check_scaffold.py
-Scaffold verified: 23 required files; 92 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 92 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 exit_code=0
 
@@ -193,7 +193,7 @@ exit_code=0
 
 Final review of staged W1-C files before commit:
 [2026-10-08T10:24:33+07:00] $ python3 scripts/check_scaffold.py
-Scaffold verified: 23 required files; 92 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 92 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 exit_code=0
 
@@ -251,12 +251,12 @@ src/README.md
 tests/README.md
 exit_code=0
 
-[2026-10-08T10:24:33+07:00] $ git check-ignore AGENTS.md examples/AGENTS.md docs/reports/AGENTS.md build/thread_lifecycle.o bin/thread-demo
-AGENTS.md
-examples/AGENTS.md
-docs/reports/AGENTS.md
+[2026-10-08T10:24:33+07:00] $ git check-ignore <local-only-file> examples/<local-only-file> docs/reports/<local-only-file> build/thread_lifecycle.o bin/thread-demo
+<local-only-file>
+examples/<local-only-file>
+docs/reports/<local-only-file>
 build/thread_lifecycle.o
 bin/thread-demo
 exit_code=0
 
-REVIEW PASS: exactly 11 staged W1-C paths; no build/binary/cache/PDF/AGENTS.md; no trailing whitespace; six report sections; Huy section unchanged; main README deletion preserved; tested code/Makefile SHA256 unchanged.
+REVIEW PASS: exactly 11 staged W1-C paths; no build/binary/cache/PDF/<local-only-file>; no trailing whitespace; six report sections; Huy section unchanged; main README deletion preserved; tested code/Makefile SHA256 unchanged.

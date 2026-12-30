@@ -2,7 +2,7 @@
 
 Ngày thực chạy **08/10/2026**, theo Asia/Saigon; không gán ngày bắt đầu/hạn nộp. Ubuntu 24.04.5 LTS/WSL2, GCC 13.3.0, GNU Make 4.3, Git 2.43.0, Python 3.12.3 trên máy Huy. [huy-environment.log](huy-environment.log) và [huy-buffer-test.log](huy-buffer-test.log) lưu lệnh, cấu hình, đầu ra, exit code và SHA nguồn thật.
 
-Working tree ban đầu sạch. Git root Windows `D:/os-producer-consumer`, trong WSL `/mnt/d/os-producer-consumer`. Fetch origin rồi chuyển nhánh đã tồn tại `dev/huy`, đồng bộ origin/dev/huy, fast-forward origin/main đến `a004c2ddf90999486f87126260c70087026b8972`. Không tạo nhánh mới, không sửa dev/chau/main hoặc reset/force-push. PR #1 được kiểm tra bằng GitHub connector: open, merged=false, head `2c8d7f61415c1dc730c8e4dbde4c991a37bfdfa6`.
+Working tree ban đầu sạch. Git root Windows `D:/os-producer-consumer`, trong WSL `/mnt/d/os-producer-consumer`. Fetch origin rồi chuyển nhánh đã tồn tại `dev/huy`, đồng bộ origin/dev/huy, fast-forward origin/main đến `a004c2ddf90999486f87126260c70087026b8972`. Không tạo nhánh mới, không sửa dev/chau/main hoặc reset/force-push. PR #1 được kiểm tra trên GitHub: open, merged=false, head `2c8d7f61415c1dc730c8e4dbde4c991a37bfdfa6`.
 
 Đã đọc từ origin/dev/chau: docs/design.md, docs/theory-week1-chau.md, examples/thread_lifecycle.c, Makefile; đây là đối chiếu nội dung repo, không tuyên bố đã đọc lại các nguồn lý thuyết bên ngoài. Dùng chữ ký API, enum item và K DATA mỗi producer như Châu đề xuất. Không merge PR #1, không copy lý thuyết/giả mã/ví dụ của Châu vào repo nhánh Huy.
 
@@ -29,11 +29,11 @@ WSL/Windows có chênh mtime: trước đọc lại dependency, đã chuẩn hó
 
 ## Kiểm tra tài liệu và Git
 
-Lệnh `python3 scripts/check_scaffold.py` kiểm tra cấu trúc, toàn bộ liên kết Markdown tương đối, ignore và AGENTS.md tracked/staged; `git diff --check`, `git diff --cached --check`, `git ls-files`, danh sách staged và staged diff được rà soát trước commit. Đầu ra thực tế tại cuối [huy-buffer-test.log](huy-buffer-test.log). Các lệnh khung không kiểm chứng thuật toán.
+Lệnh `python3 scripts/check_scaffold.py` kiểm tra cấu trúc, toàn bộ liên kết Markdown tương đối và quy tắc ignore; `git diff --check`, `git diff --cached --check`, `git ls-files`, danh sách staged và staged diff được rà soát trước commit. Đầu ra thực tế tại cuối [huy-buffer-test.log](huy-buffer-test.log). Các lệnh khung không kiểm chứng thuật toán.
 
-Kết quả: scaffold exit 0, 23 file bắt buộc và 105 liên kết tương đối; cả hai diff-check exit 0. Kiểm tra tự động xác nhận phần Châu/dòng W1-C nguyên vẹn, đủ sáu phần báo cáo, không có ví dụ trùng và cả năm hash nguồn/Makefile vẫn khớp. Danh sách staged chỉ có 19 file W1-H, không AGENTS.md hoặc sản phẩm build.
+Kết quả: scaffold exit 0, 23 file bắt buộc và 105 liên kết tương đối; cả hai diff-check exit 0. Kiểm tra tự động xác nhận phần Châu/dòng W1-C nguyên vẹn, đủ sáu phần báo cáo, không có ví dụ trùng và cả năm hash nguồn/Makefile vẫn khớp. Danh sách staged chỉ có 19 file W1-H, không có sản phẩm build.
 
-Giữ sáu phần báo cáo; phần Châu và dòng W1-C ở nhánh nền nguyên vẹn. Tài liệu ghi rõ PR #1 còn mở và cần giữ target thread-demo khi tích hợp Makefile, thay vì thêm bản sao ví dụ. Không có meeting, secret, PDF, AGENTS.md, binary, object, cache hoặc script tạm trong phần bàn giao. Chỉ stage phần W1-H, reviewer quyết định merge; giữ cả hai nhánh thành viên.
+Giữ sáu phần báo cáo; phần Châu và dòng W1-C ở nhánh nền nguyên vẹn. Tài liệu ghi rõ PR #1 còn mở và cần giữ target thread-demo khi tích hợp Makefile, thay vì thêm bản sao ví dụ. Không có meeting, secret, PDF, binary, object, cache hoặc script tạm trong phần bàn giao. Chỉ stage phần W1-H, reviewer quyết định merge; giữ cả hai nhánh thành viên.
 
 ## Giới hạn kết luận và việc cần xác nhận
 

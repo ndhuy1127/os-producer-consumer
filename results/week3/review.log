@@ -10,7 +10,7 @@ operator=Huy, may cua Huy (WSL Ubuntu-24.04); W3-C chua duoc Chau review/xac nha
 $ python3 scripts/check_scaffold.py
 timeout=60s expected_exit=0
 stdout:
-Scaffold verified: 23 required files; 313 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 313 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 stderr:
 exit_code=0

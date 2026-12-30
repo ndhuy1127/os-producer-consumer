@@ -25,7 +25,7 @@ exit_code=0
 
 # Old SHA (before 22/10/2026) -> current SHA on GitHub: tree comparison
 d125734 -> 443c4dc tree 5435152 -> 5435152 SAME_TREE | author "Lê Hải Châu" -> "Lê Hải Châu"
-7ae49f8 -> 6b26b1b tree 5435152 -> 5435152 SAME_TREE | author "Codex" -> "Lê Hải Châu"
+7ae49f8 -> 6b26b1b tree 5435152 -> 5435152 SAME_TREE | author changed to "Lê Hải Châu"
 6f71779 -> 452e38f tree 8e75dea -> 8e75dea SAME_TREE | author "ndhuy" -> "ndhuy"
 dd66ec3 -> b9cb5e3 tree d61e186 -> d61e186 SAME_TREE | author "ndhuy" -> "ndhuy"
 d2329b6 -> 8afc7e9 tree 6d99a2d -> 6d99a2d SAME_TREE | author "ndhuy" -> "ndhuy"

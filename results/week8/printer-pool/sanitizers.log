@@ -1,0 +1,28 @@
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -O1 -g -pthread -Iinclude -fsanitize=address,undefined -fno-sanitize-recover=undefined src/buffer.c src/cli.c src/main.c src/pc.c src/pc_queue.c src/printer_demo.c src/printer_pool.c src/runtime_log.c -o build/san/asan-ubsan-pool
+exit_code=0 elapsed_s=1.81
+
+env: ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1
+$ python3 scripts/check_printer_pool.py --app ./build/san/asan-ubsan-pool --repeat 3
+PASS pool=20-users-5-printers runs=3 documents=40 pages=108 max_count=4 max_printing=5 wait_slot=36 wait_item=5 overtakes=18..21 finish_orders=3
+PASS pool=one-printer runs=3 documents=40 pages=108 max_count=2 max_printing=1 wait_slot=38 wait_item=0 overtakes=0..0 finish_orders=3
+PASS pool=few-users runs=3 documents=8 pages=16 max_count=3 max_printing=4 wait_slot=0 wait_item=11 overtakes=3..3 finish_orders=1
+PASS pool=one-slot runs=3 documents=40 pages=108 max_count=1 max_printing=3 wait_slot=42 wait_item=8 overtakes=13..21 finish_orders=3
+PASS pool=more-printers-than-jobs runs=3 documents=2 pages=2 max_count=4 max_printing=2 wait_slot=0 wait_item=7 overtakes=0..1 finish_orders=2
+PASS pool=single-job runs=3 documents=1 pages=1 max_count=1 max_printing=1 wait_slot=0 wait_item=1 overtakes=0..0 finish_orders=1
+PASS pool=limits runs=3 documents=3200 pages=9681 max_count=16 max_printing=3 wait_slot=1054 wait_item=1599 overtakes=1294..1560 finish_orders=3
+exit_code=0 elapsed_s=4.77
+
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -O1 -g -pthread -Iinclude -fsanitize=thread src/buffer.c src/cli.c src/main.c src/pc.c src/pc_queue.c src/printer_demo.c src/printer_pool.c src/runtime_log.c -o build/san/tsan-pool
+exit_code=0 elapsed_s=0.83
+
+env: TSAN_OPTIONS=halt_on_error=1
+$ python3 scripts/check_printer_pool.py --app 'setarch x86_64 -R ./build/san/tsan-pool' --repeat 3
+PASS pool=20-users-5-printers runs=3 documents=40 pages=108 max_count=4 max_printing=5 wait_slot=33 wait_item=5 overtakes=15..22 finish_orders=3
+PASS pool=one-printer runs=3 documents=40 pages=108 max_count=2 max_printing=1 wait_slot=38 wait_item=1 overtakes=0..0 finish_orders=1
+PASS pool=few-users runs=3 documents=8 pages=16 max_count=5 max_printing=4 wait_slot=0 wait_item=11 overtakes=3..3 finish_orders=1
+PASS pool=one-slot runs=3 documents=40 pages=108 max_count=1 max_printing=3 wait_slot=42 wait_item=8 overtakes=15..16 finish_orders=3
+PASS pool=more-printers-than-jobs runs=3 documents=2 pages=2 max_count=4 max_printing=2 wait_slot=1 wait_item=8 overtakes=0..0 finish_orders=1
+PASS pool=single-job runs=3 documents=1 pages=1 max_count=1 max_printing=1 wait_slot=1 wait_item=2 overtakes=0..0 finish_orders=1
+PASS pool=limits runs=3 documents=3200 pages=9681 max_count=15 max_printing=3 wait_slot=1414 wait_item=1775 overtakes=892..1497 finish_orders=3
+exit_code=0 elapsed_s=4.56
+

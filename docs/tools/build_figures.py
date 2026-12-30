@@ -1,5 +1,6 @@
 """Render the report figures: draw each diagram on its own slide, export the
-slides through PowerPoint and crop the white margins.
+slides through PowerPoint and crop the white margins. The web page screenshot
+is taken by capture_web.py.
 
     python docs/tools/build_figures.py      (Windows with Microsoft PowerPoint)
 """
@@ -23,8 +24,10 @@ FIGURES = os.path.join(BUILD, "figures")
 def figure_specs():
     traces = evidence.traces()
     runs, _, orders, _ = evidence.free_distribution()
+    pool = evidence.pool_trace("20-users-5-printers")
+    overtaking, waiting = evidence.overtaking_jobs(pool["events"]), evidence.waiting_users(pool["events"])
     return [
-        ("fig-pc-model", 9.0, 2.6, d.draw_pc_model),
+        ("fig-pc-model", 9.0, 2.15, d.draw_pc_model),
         ("fig-printer-model", 9.0, 3.2, d.draw_printer_model),
         ("fig-architecture", 8.0, 4.6, d.draw_architecture),
         ("fig-ring-buffer", 9.0, 2.2, d.draw_ring_buffer),
@@ -35,6 +38,9 @@ def figure_specs():
         ("fig-timeline-full", 9.0, 3.4, lambda s, x, y, w, h: d.draw_timeline(s, x, y, w, h, traces["full"][1])),
         ("fig-timeline-free", 9.0, 3.4, lambda s, x, y, w, h: d.draw_timeline(s, x, y, w, h, traces["free"][1])),
         ("fig-free-orders", 8.0, 2.9, lambda s, x, y, w, h: d.draw_free_distribution(s, x, y, w, h, orders, runs)),
+        ("fig-pool-model", 9.0, 3.3, d.draw_pool_model),
+        ("fig-timeline-pool", 9.0, 4.6,
+         lambda s, x, y, w, h: d.draw_pool_timeline(s, x, y, w, h, pool, overtaking, waiting)),
         ("fig-verification", 9.0, 2.9, d.draw_verification),
     ]
 

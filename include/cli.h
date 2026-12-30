@@ -4,12 +4,14 @@
 #include <stdio.h>
 #include "pc.h"
 #include "printer_demo.h"
+#include "printer_pool.h"
 
 struct cli_options {
     struct pc_config config;
     int quiet;
     int help;
     enum printer_scenario printer;
+    struct pool_config pool; /* Used only with PRINTER_CUSTOM. */
 };
 
 /* No allocation/workers. Accept only --option value, and standalone --help.

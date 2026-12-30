@@ -2,7 +2,7 @@
 
 Bài tập lớn môn Hệ điều hành: **Xây dựng chương trình giải quyết bài toán Người sản xuất – Người tiêu thụ với bộ đệm giới hạn bằng luồng và semaphore trên Linux**.
 
-Giảng viên: **Nguyễn Quang Minh**.
+Giảng viên: **TS. Nguyễn Quang Minh**.
 
 | Thành viên | Mã sinh viên | Nhánh làm việc |
 | --- | --- | --- |
@@ -27,9 +27,10 @@ Kế hoạch 8 tuần mở rộng lõi hiện tại thành mô phỏng ba ngư�
 | 4 | Rà soát lõi, đặc tả máy in và chạy lại bộ kiểm thử hồi quy | Đã chốt [đặc tả](docs/printer-demo-design.md) và [mốc kiểm thử lõi](results/week4/README.md) |
 | 5 | Lõi máy in và ca một lệnh trên terminal | Đã chạy ca [một lệnh](results/week5/README.md) |
 | 6 | Nhật ký chờ, giải phóng ô, kết thúc và ca đầy/rỗng | Đã chạy [các ca mô phỏng và hồi quy](results/week6/README.md) |
-| 7 | Rà soát bản tích hợp, ca chạy tự do `free`, oracle tự kiểm, chạy lại toàn bộ kiểm thử và sanitizer | Đã chạy [minh chứng Tuần 7](results/week7/README.md) trên `1f35e90` (`dev/huy`) |
-| 8 | Báo cáo cuối kỳ, slide bảo vệ, đóng gói và chạy lại từ bản clone sạch | [Báo cáo](docs/final-report/README.md), [slide](docs/slides/README.md); gói từ `d8dfc75` chạy lại đạt ([minh chứng Tuần 8](results/week8/README.md)); chưa diễn tập |
-| 8 (bổ sung) | Bộ đệm N − 1 cho 1P/1C không semaphore theo góp ý giữa kỳ; thêm vào báo cáo và slide | Kiểm thử đạt ngày 19/12/2026 ([minh chứng](results/week8/n-minus-1/README.md)); chưa commit lúc chạy, phải `make dist` lại trước khi nộp |
+| 7 | Rà soát bản tích hợp, ca chạy tự do `free`, oracle tự kiểm, chạy lại toàn bộ kiểm thử và sanitizer | Đã chạy [minh chứng Tuần 7](results/week7/README.md) trên `1f35e90`; đã tích hợp vào `main` ở PR #8 (`a707a2d`) |
+| 8 | Báo cáo cuối kỳ, slide bảo vệ, đóng gói và chạy lại từ bản clone sạch | [Báo cáo](docs/final-report/README.md), [slide](docs/slides/README.md); gói từ `d8dfc75` chạy lại đạt ([minh chứng Tuần 8](results/week8/README.md)); đã tích hợp ở PR #8; chưa diễn tập |
+| 8 (bổ sung) | Bộ đệm N − 1 cho 1P/1C không semaphore theo góp ý giữa kỳ; thêm vào báo cáo và slide | Kiểm thử đạt ngày 19/12/2026 ([minh chứng](results/week8/n-minus-1/README.md)); đã tích hợp ở PR #8; phải `make dist` lại trước khi nộp |
+| 8 (bổ sung) | Nhiều người dùng/nhiều máy in và trang web chọn thông số theo câu hỏi giữa kỳ; thêm vào báo cáo và slide ngày 31/12/2026 | Kiểm thử đạt ngày 29/12/2026 ([minh chứng](results/week8/printer-pool/README.md)); chưa commit lúc chạy, phải `make dist` lại trước khi nộp |
 
 Kết quả Tuần 7 (11/12/2026, commit `1f35e90`): 0 cảnh báo biên dịch; bộ đệm 12/12, lõi 16/16, tiêm lỗi 32/32, chương trình chính 30/30 lượt + 114 tham số sai; máy in 4/4 ca và oracle phát hiện 6/6 trace hỏng; chạy lặp lõi 140/140, máy in 60/60; ASan/UBSan/LSan và TSan 10/10 lệnh không cảnh báo. Xem [minh chứng](results/week7/README.md) và [bảng kết quả](results/week7/results-table.md).
 
@@ -42,7 +43,9 @@ sudo apt install build-essential python3
 make
 ./bin/producer-consumer --capacity 3 --producers 3 --consumers 2 --items-per-producer 100
 ./bin/producer-consumer --printer-demo full
-make test          # bộ đệm, lõi, tiêm lỗi, CLI/log, demo máy in và bộ đệm N − 1
+./bin/producer-consumer --printer-demo custom --users 20 --printers 5 --slots 4
+make demo-ui       # trang web chọn thông số tại http://127.0.0.1:8000
+make test          # bộ đệm, lõi, tiêm lỗi, CLI/log, máy in, trang web và bộ đệm N − 1
 make test-stress   # chạy lặp các cấu hình nhiều luồng (~18 s)
 make spsc-demo && ./bin/spsc-demo --slots 4 --items 30 --consumer-delay-ms 5   # 1P/1C, không semaphore
 make dist          # gói mã nguồn của commit HEAD vào dist/
@@ -56,7 +59,7 @@ make dist          # gói mã nguồn của commit HEAD vào dist/
 | `--producer-delay-ms` / `--consumer-delay-ms` | 0 / 0 | 0..60000 ms |
 | `--quiet` | tắt | Không in từng thao tác, vẫn kiểm chứng và in tổng kết |
 
-Các ca máy in dùng `--printer-demo one|empty|full|free` riêng. Ca `full` chạy ba người gửi, một máy in, hai ô chờ và tổng 4 tài liệu/14 trang; ca `free` chạy cùng dữ liệu nhưng không có mốc kịch bản.
+Các ca máy in dùng `--printer-demo one|empty|full|free` riêng. Ca `full` chạy ba người gửi, một máy in, hai ô chờ và tổng 4 tài liệu/14 trang; ca `free` chạy cùng dữ liệu nhưng không có mốc kịch bản. Ca `custom` nhận số người dùng, số máy in, số ô chờ và khối lượng in; [trang web](web/index.html) phát lại log của ca này ([hướng dẫn](docs/run-guide.md#nhiều-máy-in-và-trang-web)).
 
 Mã thoát: 0 thành công, 1 lỗi runtime/kiểm chứng, 2 tham số sai. Cách đọc log, toàn bộ lệnh kiểm thử và sự cố thường gặp: **[hướng dẫn chạy và kiểm thử](docs/run-guide.md)**. Ví dụ tạo/join luồng Tuần 1: `make thread-demo && ./bin/thread-demo`.
 
@@ -67,6 +70,7 @@ Mã thoát: 0 thành công, 1 lỗi runtime/kiểm chứng, 2 tham số sai. Cá
 | [src/](src/README.md), [include/](include/README.md) | Bộ đệm, hàng đợi đồng bộ, lõi P/C, mô phỏng máy in, CLI, log, main |
 | [tests/](tests/README.md) | Test bộ đệm, lõi, tiêm lỗi, formatter, main, bộ đệm N − 1 |
 | [scripts/](scripts/README.md) | Script kiểm thử, chạy lặp, ghi minh chứng, kiểm tra khung |
+| [web/index.html](web/index.html) | Trang chọn thông số và phát lại log của chế độ nhiều máy in; chạy bằng `make demo-ui` |
 | [examples/thread_lifecycle.c](examples/thread_lifecycle.c) | Ví dụ tạo/join 3 luồng (Tuần 1) |
 | [examples/spsc_demo.c](examples/spsc_demo.c) | `bin/spsc-demo`: 1 producer/1 consumer trên bộ đệm N − 1, không semaphore ([src/spsc_ring.c](src/spsc_ring.c), [src/spsc_run.c](src/spsc_run.c)) |
 | [Makefile](Makefile) | Build chương trình, ví dụ, test; `make help` |
@@ -80,6 +84,4 @@ Mã thoát: 0 thành công, 1 lỗi runtime/kiểm chứng, 2 tham số sai. Cá
 | [docs/final-report/](docs/final-report/README.md), [docs/slides/](docs/slides/README.md) | Báo cáo cuối kỳ (PDF/DOCX), slide bảo vệ và kịch bản trình bày |
 | [docs/tools/](docs/tools/README.md) | Script sinh hình, slide và báo cáo từ log |
 | [results/week1/](results/week1/README.md) – [week8/](results/week8/README.md) | Log và kết quả thực chạy làm minh chứng |
-| [.gitignore](.gitignore), [.gitattributes](.gitattributes), [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) | Bỏ qua build/secret/`AGENTS.md`, ép dòng LF, mẫu PR |
-
-`AGENTS.md` là hướng dẫn cho trợ lý AI, chỉ để local; không commit và không đưa vào gói nộp.
+| [.gitignore](.gitignore), [.gitattributes](.gitattributes), [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) | Bỏ qua build/secret, ép dòng LF, mẫu PR |

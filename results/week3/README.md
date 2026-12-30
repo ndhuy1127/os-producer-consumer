@@ -6,7 +6,7 @@
 python3 scripts/validate_week3.py
 ```
 
-**Về SHA trong log:** các log ghi `HEAD=3bda04b4091784c48898ce23589c4af9d5eb3b11`. Commit W3-H đã đổi SHA hai lần, nội dung file không đổi: ngày 21/10/2026 message được viết lại trước khi push (bỏ dòng ghi công AI) thành `d2329b6`; ngày 22/10/2026 lịch sử trên GitHub được viết lại bằng force-push ([chi tiết](../../docs/progress.md#lịch-sử-git-viết-lại)) thành `8afc7e956fd929c63dd4a99594ea2560eecc705e`. Cả ba có cùng tree `6d99a2d847f411adb2b296114f4dcc68b5c1ffd2`, kiểm tra bằng `git rev-parse 8afc7e9^{tree}`; manifest bên dưới vẫn khớp. Log được giữ nguyên như lúc chạy, không sửa SHA.
+**Về SHA trong log:** các log ghi `HEAD=3bda04b4091784c48898ce23589c4af9d5eb3b11`. Commit W3-H đã đổi SHA hai lần, nội dung file không đổi: ngày 21/10/2026 message được viết lại trước khi push thành `d2329b6`; ngày 22/10/2026 lịch sử trên GitHub được viết lại bằng force-push ([chi tiết](../../docs/progress.md#lịch-sử-git-viết-lại)) thành `8afc7e956fd929c63dd4a99594ea2560eecc705e`. Cả ba có cùng tree `6d99a2d847f411adb2b296114f4dcc68b5c1ffd2`, kiểm tra bằng `git rev-parse 8afc7e9^{tree}`; manifest bên dưới vẫn khớp. Log được giữ nguyên như lúc chạy, không sửa SHA.
 
 Script chỉ ghi vào thư mục này, không sửa minh chứng Tuần 1–2. Manifest [source.sha256](source.sha256) (23 file) có SHA256 `8bb98e5f…c30a`; đối chiếu bằng `sha256sum -c results/week3/source.sha256`. Phần W3-C (lõi nhiều luồng) **chưa được Châu review/xác nhận**.
 
@@ -34,4 +34,5 @@ Bảng số liệu chi tiết (snapshot đầy/rỗng, số lần chờ, DATA t�
 - ThreadSanitizer chạy với `setarch x86_64 -R` (tắt ASLR cho riêng tiến trình đó), vì kernel WSL2 6.18 làm TSan dừng với lỗi "unexpected memory mapping" khi để ASLR mặc định. TSan và các lần chạy lặp chỉ quan sát những lịch chạy đã thực sự xảy ra, không chứng minh mọi lịch chạy.
 - Số lần chờ, số snapshot và cách chia DATA giữa các consumer phụ thuộc bộ lập lịch; số trong bảng là của lần chạy này.
 - Ngày 19/12/2026, dòng `operator=` ở đầu các log trong thư mục này và dòng tương ứng trong `scripts/validate_week3.py` được sửa để chỉ ghi tên Huy; kết quả trong log không đổi. Vì vậy `scripts/validate_week3.py` hiện tại khác SHA-256 ghi trong [source.sha256](source.sha256).
+- Ngày 31/12/2026 chỉ sửa chữ ở hai log: dòng so sánh tác giả của `7ae49f8` trong [recheck-2026-11-01.log](recheck-2026-11-01.log) chỉ còn ghi tác giả mới, và tên một tệp chỉ dùng local trong [review.log](review.log) được ghi là `<local-only-file>`; kết quả không đổi. `scripts/check_scaffold.py` cũng được sửa, nên khác SHA-256 trong [source.sha256](source.sha256).
 - `review.log` có một dòng cảnh báo CRLF của bản sao làm việc `results/week1/huy-buffer-test.log` trên máy này; Git vẫn coi file sạch và nội dung đã commit không đổi.

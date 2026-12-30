@@ -1,7 +1,8 @@
-"""Read the Week 7 evidence logs so slides and report quote the same numbers.
+"""Read the evidence logs so slides and report quote the same numbers.
 
 Every number shown on a slide or in the report that describes a run comes from
-results/week7 through these helpers; nothing here invents data.
+results/week7 or, for several printers, results/week8/printer-pool through these
+helpers; nothing here invents data.
 """
 
 import json
@@ -10,6 +11,8 @@ import re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 WEEK7 = os.path.join(ROOT, "results", "week7")
+POOL = os.path.join(ROOT, "results", "week8", "printer-pool")
+POOL_TRACES = ("20-users-5-printers", "20-users-1-printer", "2-users-5-printers")
 
 JOBS = {
     "J01": ("A", "BaoCao.pdf", 8),
@@ -122,6 +125,75 @@ def environment():
     return dict(line.split("=", 1) for line in read("environment.log").splitlines() if "=" in line)
 
 
+def pool_summary():
+    """The run recorded by scripts/validate_pool.py; stop if it did not pass."""
+    with open(os.path.join(POOL, "summary.json"), encoding="utf-8") as handle:
+        run = json.load(handle)
+    if run["failures"] or run["build_warnings"]:
+        raise SystemExit("results/week8/printer-pool did not pass")
+    return run
+
+
+def pool_trace(name):
+    """Return {config, events, summary} of one saved --printer-demo custom log."""
+    with open(os.path.join(POOL, f"trace-{name}.log"), encoding="utf-8") as handle:
+        lines = handle.read().splitlines()
+    def numbers(prefix):
+        words = next(line for line in lines if line.startswith(prefix)).split()[1:]
+        fields = dict(word.split("=", 1) for word in words)
+        return {key: int(value) if value.isdigit() else value for key, value in fields.items()}
+    trace = {"config": numbers("config: "), "summary": numbers("pool: "),
+             "events": [parse_event(line) for line in lines if line.startswith("t_ms=")]}
+    # The figures mark these jobs, so they must be the ones the C program counted.
+    if len(overtaking_jobs(trace["events"])) != trace["summary"]["overtakes"]:
+        raise SystemExit(f"overtakes in trace-{name}.log do not match its summary line")
+    return trace
+
+
+def overtaking_jobs(events):
+    """Jobs finished while a job that entered the queue earlier was not."""
+    pending, found = {}, set()
+    for event in events:
+        if event["event"] == "ENQUEUE":
+            pending[event["id"]] = event["enqueue_seq"]
+        elif event["event"] == "PRINT_DONE":
+            rank = pending.pop(event["id"])
+            if any(earlier < rank for earlier in pending.values()):
+                found.add(event["id"])
+    return found
+
+
+def queue_shares(trace):
+    """Percent of the run (1 ms resolution) with the queue full and empty."""
+    slots, end = trace["config"]["slots"], trace["events"][-1]["t_ms"]
+    steps = [(0, 0)] + [(e["t_ms"], e["count_after"]) for e in trace["events"] if "count_after" in e] + [(end, 0)]
+    spent = {0: 0, slots: 0}
+    for (begin, count), (after, _) in zip(steps, steps[1:]):
+        if count in spent:
+            spent[count] += after - begin
+    return round(100 * spent[slots] / end), round(100 * spent[0] / end)
+
+
+def slot_waits(events):
+    """(waits by users, waits by main while sending STOP)."""
+    ids = [event["id"] for event in events if event["event"] == "WAIT_SLOT"]
+    return len(ids) - ids.count("-"), ids.count("-")
+
+
+def waiting_users(events):
+    """[(t_ms, users blocked on `empty`)] after each event that changes it."""
+    waiting, series = set(), [(0, 0)]
+    for event in events:
+        if event["event"] == "WAIT_SLOT":
+            waiting.add(event["id"])
+        elif event["event"] == "ENQUEUE" and event["id"] in waiting:
+            waiting.discard(event["id"])
+        else:
+            continue
+        series.append((event["t_ms"], len(waiting - {"-"})))  # "-" is main sending STOP
+    return series
+
+
 if __name__ == "__main__":
     import sys
     sys.stdout.reconfigure(encoding="utf-8")
@@ -131,3 +203,7 @@ if __name__ == "__main__":
     print(free_distribution())
     print(stress_rows()[:2])
     print(summary()["sanitizers"], environment()["commit"])
+    for item in POOL_TRACES:
+        trace = pool_trace(item)
+        print(item, trace["summary"], queue_shares(trace), slot_waits(trace["events"]),
+              max(count for _, count in waiting_users(trace["events"])))

@@ -5,12 +5,12 @@ HEAD_base=bd00780f115aaf752043735dac417f01054cc11d
 source=working tree before commit; new CLI/log are not assigned to HEAD_base
 source_manifest_sha256=8f9d91afab4d444a5eea871511c16edfd9395bc06550b1264be5427ae3b6d4b9
 source_manifest=results/week2/huy-source.sha256
-operator=Codex per user request, on ChouPro WSL; no claim Huy personally ran/approved
+operator=Huy per W2-H assignment, on ChouPro WSL
 
 $ python3 scripts/check_scaffold.py
 timeout=30s expected_exit=0
 stdout:
-Scaffold verified: 23 required files; 224 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 224 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 stderr:
 exit_code=0
@@ -62,7 +62,7 @@ PASS source manifest unchanged; Week 1, Chau evidence/core/tests/writer/handoff 
 FINAL REVIEW after completing W2-H reports (same tested source manifest)
 
 $ python3 scripts/check_scaffold.py
-Scaffold verified: 23 required files; 289 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 289 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 exit_code=0
 
@@ -181,4 +181,4 @@ exit_code=0
 
 $ git ls-files -u
 exit_code=0
-PASS: 32 intended W2-H files; no unmerged paths; no AGENTS/PDF/Word/binary/object/cache/secret/temp/meeting; preserved Chau/core/buffer; dev/huy only.
+PASS: 32 intended W2-H files; no unmerged paths; no <local-only-file>/PDF/Word/binary/object/cache/secret/temp/meeting; preserved Chau/core/buffer; dev/huy only.

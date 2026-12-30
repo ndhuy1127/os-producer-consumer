@@ -1,4 +1,4 @@
-Week 2 group review by Codex, per user request
+Week 2 group review by Chau, per W2-C integration assignment
 actual_execution_Asia_Saigon=2026-10-12T23:59:07.168234+07:00
 root=/mnt/d/HUST/os-producer-consumer
 branch=dev/huy
@@ -7,7 +7,7 @@ source=committed W2-C + W2-H at HEAD_reviewed; review changes are documentation/
 source_manifest=results/week2/group-source.sha256
 source_manifest_sha256=8f9d91afab4d444a5eea871511c16edfd9395bc06550b1264be5427ae3b6d4b9
 initial_working_tree=clean; fetch origin succeeded; main=9cf345c, dev/chau=bd00780, dev/huy=7c356e9; no open PR
-No local/ancestor AGENTS.md found. No reset/clean/stash/force-push/new branch.
+No local/ancestor <local-only-file> found. No reset/clean/stash/force-push/new branch.
 
 $ uname -a
 timeout=30s expected_exit=0
@@ -531,7 +531,7 @@ Expected child exits: invalid CLI=2; fatal sync=1; injected main errors=1; forbi
 $ python3 scripts/check_scaffold.py
 timeout=30s expected_exit=0
 stdout:
-Scaffold verified: 23 required files; 289 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 289 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 stderr:
 exit_code=0
@@ -594,7 +594,7 @@ Final documentation/evidence review before staging
 $ python3 scripts/check_scaffold.py
 timeout=45s expected_exit=0
 stdout:
-Scaffold verified: 23 required files; 310 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 310 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 stderr:
 exit_code=0

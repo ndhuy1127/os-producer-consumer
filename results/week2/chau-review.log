@@ -8,7 +8,7 @@ source_manifest=results/week2/chau-source.sha256
 
 $ python3 scripts/check_scaffold.py
 subprocess_timeout=30s expected_exit=0
-Scaffold verified: 23 required files; 222 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 222 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 exit_code=0
 
@@ -61,7 +61,7 @@ source_manifest_after_tests=identical
 FINAL REVIEW after completing Week 2 documents (same tested C/header/build sources)
 
 $ python3 scripts/check_scaffold.py
-Scaffold verified: 23 required files; 224 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 224 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 exit_code=0
 
@@ -159,4 +159,4 @@ exit_code=0
 
 $ git ls-files -u
 exit_code=0
-PASS: 29 intended W2-C files; no unmerged paths; no AGENTS/textbook/Word/build/object/cache/secret/temp; dev/chau only.
+PASS: 29 intended W2-C files; no unmerged paths; no <local-only-file>/textbook/Word/build/object/cache/secret/temp; dev/chau only.
