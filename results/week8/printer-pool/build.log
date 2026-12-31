@@ -1,0 +1,396 @@
+$ make -B all cli-tests
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/buffer.c -o build/buffer.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/cli.c -o build/cli.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/main.c -o build/main.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/pc.c -o build/pc.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/pc_queue.c -o build/pc_queue.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/printer_demo.c -o build/printer_demo.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/printer_pool.c -o build/printer_pool.o
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c src/runtime_log.c -o build/runtime_log.o
+cc  build/buffer.o build/cli.o build/main.o build/pc.o build/pc_queue.o build/printer_demo.o build/printer_pool.o build/runtime_log.o -pthread -o bin/producer-consumer
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_cli.c -o build/test_cli.o
+cc  build/buffer.o build/pc_queue.o build/pc.o build/printer_pool.o build/cli.o build/test_cli.o -pthread -o bin/cli-parse-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_runtime_log.c -o build/test_runtime_log.o
+cc  build/runtime_log.o build/test_runtime_log.o -pthread -o bin/log-test
+cc -Iinclude -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -MMD -MP -c tests/test_main_hooks.c -o build/test_main_hooks.o
+cc  build/buffer.o build/cli.o build/main.o build/pc.o build/pc_queue.o build/printer_demo.o build/printer_pool.o build/runtime_log.o build/test_main_hooks.o -Wl,--wrap=pc_run -Wl,--wrap=pc_result_destroy -Wl,--wrap=pthread_create -Wl,--wrap=sem_init -Wl,--wrap=sem_destroy -pthread -o bin/main-hook-test
+exit_code=0 elapsed_s=2.53
+
+$ ./bin/producer-consumer --printer-demo custom --users 20 --printers 1 --slots 4 --jobs 1 --page-ms 100
+config: users=20 printers=1 slots=4 jobs=1 max_pages=5 page_ms=100 gap_ms=0 seed=1
+t_ms=0 event_seq=1 event=WAIT_ITEM id=- user=- pages=- printer=M1 | MÁY CHỜ LỆNH
+t_ms=0 event_seq=2 event=ENQUEUE id=J001 user=U01 pages=1 printer=- op_seq=1 enqueue_seq=1 count_after=1 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=3 event=DEQUEUE id=J001 user=U01 pages=1 printer=M1 op_seq=2 enqueue_seq=1 count_after=0 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=0 event_seq=4 event=PRINT_START id=J001 user=U01 pages=1 printer=M1 | BẮT ĐẦU IN
+t_ms=0 event_seq=5 event=ENQUEUE id=J002 user=U02 pages=1 printer=- op_seq=3 enqueue_seq=2 count_after=1 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=6 event=ENQUEUE id=J003 user=U03 pages=2 printer=- op_seq=4 enqueue_seq=3 count_after=2 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=7 event=ENQUEUE id=J004 user=U04 pages=1 printer=- op_seq=5 enqueue_seq=4 count_after=3 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=8 event=ENQUEUE id=J005 user=U05 pages=1 printer=- op_seq=6 enqueue_seq=5 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=9 event=WAIT_SLOT id=J006 user=U06 pages=3 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=10 event=WAIT_SLOT id=J007 user=U07 pages=5 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=11 event=WAIT_SLOT id=J008 user=U08 pages=2 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=12 event=WAIT_SLOT id=J009 user=U09 pages=1 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=13 event=WAIT_SLOT id=J010 user=U10 pages=5 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=14 event=WAIT_SLOT id=J011 user=U11 pages=2 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=15 event=WAIT_SLOT id=J012 user=U12 pages=1 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=16 event=WAIT_SLOT id=J013 user=U13 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=17 event=WAIT_SLOT id=J014 user=U14 pages=5 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=18 event=WAIT_SLOT id=J015 user=U15 pages=2 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=19 event=WAIT_SLOT id=J016 user=U16 pages=2 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=20 event=WAIT_SLOT id=J017 user=U17 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=21 event=WAIT_SLOT id=J019 user=U19 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=22 event=WAIT_SLOT id=J020 user=U20 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=23 event=WAIT_SLOT id=J018 user=U18 pages=1 printer=- | CHỜ CHỖ TRỐNG
+t_ms=100 event_seq=24 event=PRINT_DONE id=J001 user=U01 pages=1 printer=M1 | IN XONG
+t_ms=100 event_seq=25 event=DEQUEUE id=J002 user=U02 pages=1 printer=M1 op_seq=7 enqueue_seq=2 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=100 event_seq=26 event=PRINT_START id=J002 user=U02 pages=1 printer=M1 | BẮT ĐẦU IN
+t_ms=100 event_seq=27 event=ENQUEUE id=J006 user=U06 pages=3 printer=- op_seq=8 enqueue_seq=6 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=200 event_seq=28 event=PRINT_DONE id=J002 user=U02 pages=1 printer=M1 | IN XONG
+t_ms=200 event_seq=29 event=DEQUEUE id=J003 user=U03 pages=2 printer=M1 op_seq=9 enqueue_seq=3 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=201 event_seq=30 event=PRINT_START id=J003 user=U03 pages=2 printer=M1 | BẮT ĐẦU IN
+t_ms=201 event_seq=31 event=ENQUEUE id=J007 user=U07 pages=5 printer=- op_seq=10 enqueue_seq=7 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=401 event_seq=32 event=PRINT_DONE id=J003 user=U03 pages=2 printer=M1 | IN XONG
+t_ms=401 event_seq=33 event=DEQUEUE id=J004 user=U04 pages=1 printer=M1 op_seq=11 enqueue_seq=4 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=401 event_seq=34 event=PRINT_START id=J004 user=U04 pages=1 printer=M1 | BẮT ĐẦU IN
+t_ms=401 event_seq=35 event=ENQUEUE id=J008 user=U08 pages=2 printer=- op_seq=12 enqueue_seq=8 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=502 event_seq=36 event=PRINT_DONE id=J004 user=U04 pages=1 printer=M1 | IN XONG
+t_ms=502 event_seq=37 event=DEQUEUE id=J005 user=U05 pages=1 printer=M1 op_seq=13 enqueue_seq=5 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=502 event_seq=38 event=PRINT_START id=J005 user=U05 pages=1 printer=M1 | BẮT ĐẦU IN
+t_ms=502 event_seq=39 event=ENQUEUE id=J009 user=U09 pages=1 printer=- op_seq=14 enqueue_seq=9 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=602 event_seq=40 event=PRINT_DONE id=J005 user=U05 pages=1 printer=M1 | IN XONG
+t_ms=602 event_seq=41 event=DEQUEUE id=J006 user=U06 pages=3 printer=M1 op_seq=15 enqueue_seq=6 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=602 event_seq=42 event=PRINT_START id=J006 user=U06 pages=3 printer=M1 | BẮT ĐẦU IN
+t_ms=602 event_seq=43 event=ENQUEUE id=J010 user=U10 pages=5 printer=- op_seq=16 enqueue_seq=10 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=902 event_seq=44 event=PRINT_DONE id=J006 user=U06 pages=3 printer=M1 | IN XONG
+t_ms=902 event_seq=45 event=DEQUEUE id=J007 user=U07 pages=5 printer=M1 op_seq=17 enqueue_seq=7 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=902 event_seq=46 event=PRINT_START id=J007 user=U07 pages=5 printer=M1 | BẮT ĐẦU IN
+t_ms=902 event_seq=47 event=ENQUEUE id=J011 user=U11 pages=2 printer=- op_seq=18 enqueue_seq=11 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1403 event_seq=48 event=PRINT_DONE id=J007 user=U07 pages=5 printer=M1 | IN XONG
+t_ms=1403 event_seq=49 event=DEQUEUE id=J008 user=U08 pages=2 printer=M1 op_seq=19 enqueue_seq=8 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1403 event_seq=50 event=PRINT_START id=J008 user=U08 pages=2 printer=M1 | BẮT ĐẦU IN
+t_ms=1403 event_seq=51 event=ENQUEUE id=J012 user=U12 pages=1 printer=- op_seq=20 enqueue_seq=12 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1603 event_seq=52 event=PRINT_DONE id=J008 user=U08 pages=2 printer=M1 | IN XONG
+t_ms=1603 event_seq=53 event=DEQUEUE id=J009 user=U09 pages=1 printer=M1 op_seq=21 enqueue_seq=9 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1603 event_seq=54 event=PRINT_START id=J009 user=U09 pages=1 printer=M1 | BẮT ĐẦU IN
+t_ms=1603 event_seq=55 event=ENQUEUE id=J013 user=U13 pages=4 printer=- op_seq=22 enqueue_seq=13 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1703 event_seq=56 event=PRINT_DONE id=J009 user=U09 pages=1 printer=M1 | IN XONG
+t_ms=1703 event_seq=57 event=DEQUEUE id=J010 user=U10 pages=5 printer=M1 op_seq=23 enqueue_seq=10 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1703 event_seq=58 event=PRINT_START id=J010 user=U10 pages=5 printer=M1 | BẮT ĐẦU IN
+t_ms=1703 event_seq=59 event=ENQUEUE id=J014 user=U14 pages=5 printer=- op_seq=24 enqueue_seq=14 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=2204 event_seq=60 event=PRINT_DONE id=J010 user=U10 pages=5 printer=M1 | IN XONG
+t_ms=2204 event_seq=61 event=DEQUEUE id=J011 user=U11 pages=2 printer=M1 op_seq=25 enqueue_seq=11 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=2204 event_seq=62 event=PRINT_START id=J011 user=U11 pages=2 printer=M1 | BẮT ĐẦU IN
+t_ms=2204 event_seq=63 event=ENQUEUE id=J015 user=U15 pages=2 printer=- op_seq=26 enqueue_seq=15 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=2404 event_seq=64 event=PRINT_DONE id=J011 user=U11 pages=2 printer=M1 | IN XONG
+t_ms=2404 event_seq=65 event=DEQUEUE id=J012 user=U12 pages=1 printer=M1 op_seq=27 enqueue_seq=12 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=2404 event_seq=66 event=PRINT_START id=J012 user=U12 pages=1 printer=M1 | BẮT ĐẦU IN
+t_ms=2404 event_seq=67 event=ENQUEUE id=J016 user=U16 pages=2 printer=- op_seq=28 enqueue_seq=16 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=2505 event_seq=68 event=PRINT_DONE id=J012 user=U12 pages=1 printer=M1 | IN XONG
+t_ms=2505 event_seq=69 event=DEQUEUE id=J013 user=U13 pages=4 printer=M1 op_seq=29 enqueue_seq=13 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=2505 event_seq=70 event=PRINT_START id=J013 user=U13 pages=4 printer=M1 | BẮT ĐẦU IN
+t_ms=2505 event_seq=71 event=ENQUEUE id=J017 user=U17 pages=4 printer=- op_seq=30 enqueue_seq=17 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=2905 event_seq=72 event=PRINT_DONE id=J013 user=U13 pages=4 printer=M1 | IN XONG
+t_ms=2905 event_seq=73 event=DEQUEUE id=J014 user=U14 pages=5 printer=M1 op_seq=31 enqueue_seq=14 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=2905 event_seq=74 event=PRINT_START id=J014 user=U14 pages=5 printer=M1 | BẮT ĐẦU IN
+t_ms=2905 event_seq=75 event=ENQUEUE id=J019 user=U19 pages=4 printer=- op_seq=32 enqueue_seq=18 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=3405 event_seq=76 event=PRINT_DONE id=J014 user=U14 pages=5 printer=M1 | IN XONG
+t_ms=3405 event_seq=77 event=DEQUEUE id=J015 user=U15 pages=2 printer=M1 op_seq=33 enqueue_seq=15 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=3405 event_seq=78 event=PRINT_START id=J015 user=U15 pages=2 printer=M1 | BẮT ĐẦU IN
+t_ms=3406 event_seq=79 event=ENQUEUE id=J020 user=U20 pages=4 printer=- op_seq=34 enqueue_seq=19 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=3606 event_seq=80 event=PRINT_DONE id=J015 user=U15 pages=2 printer=M1 | IN XONG
+t_ms=3606 event_seq=81 event=DEQUEUE id=J016 user=U16 pages=2 printer=M1 op_seq=35 enqueue_seq=16 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=3606 event_seq=82 event=PRINT_START id=J016 user=U16 pages=2 printer=M1 | BẮT ĐẦU IN
+t_ms=3606 event_seq=83 event=ENQUEUE id=J018 user=U18 pages=1 printer=- op_seq=36 enqueue_seq=20 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=3606 event_seq=84 event=WAIT_SLOT id=- user=- pages=- printer=- | CHỜ CHỖ TRỐNG
+t_ms=3806 event_seq=85 event=PRINT_DONE id=J016 user=U16 pages=2 printer=M1 | IN XONG
+t_ms=3806 event_seq=86 event=DEQUEUE id=J017 user=U17 pages=4 printer=M1 op_seq=37 enqueue_seq=17 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=3806 event_seq=87 event=PRINT_START id=J017 user=U17 pages=4 printer=M1 | BẮT ĐẦU IN
+t_ms=3806 event_seq=88 event=STOP_ENQUEUE id=- user=- pages=- printer=- op_seq=38 enqueue_seq=21 count_after=4 capacity=4 | GỬI STOP
+t_ms=4207 event_seq=89 event=PRINT_DONE id=J017 user=U17 pages=4 printer=M1 | IN XONG
+t_ms=4207 event_seq=90 event=DEQUEUE id=J019 user=U19 pages=4 printer=M1 op_seq=39 enqueue_seq=18 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=4207 event_seq=91 event=PRINT_START id=J019 user=U19 pages=4 printer=M1 | BẮT ĐẦU IN
+t_ms=4607 event_seq=92 event=PRINT_DONE id=J019 user=U19 pages=4 printer=M1 | IN XONG
+t_ms=4607 event_seq=93 event=DEQUEUE id=J020 user=U20 pages=4 printer=M1 op_seq=40 enqueue_seq=19 count_after=2 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=4607 event_seq=94 event=PRINT_START id=J020 user=U20 pages=4 printer=M1 | BẮT ĐẦU IN
+t_ms=5007 event_seq=95 event=PRINT_DONE id=J020 user=U20 pages=4 printer=M1 | IN XONG
+t_ms=5007 event_seq=96 event=DEQUEUE id=J018 user=U18 pages=1 printer=M1 op_seq=41 enqueue_seq=20 count_after=1 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=5007 event_seq=97 event=PRINT_START id=J018 user=U18 pages=1 printer=M1 | BẮT ĐẦU IN
+t_ms=5107 event_seq=98 event=PRINT_DONE id=J018 user=U18 pages=1 printer=M1 | IN XONG
+t_ms=5107 event_seq=99 event=STOP_DEQUEUE id=- user=- pages=- printer=M1 op_seq=42 enqueue_seq=21 count_after=0 capacity=4 | NHẬN STOP
+printers(documents/pages/STOP): M1=20/51/1
+pool: documents=20 pages=51 final_count=0 stop_dequeued=1 created=20P/1C joined=20P/1C max_count=4 max_printing=1 wait_slot=16 wait_item=1 overtakes=0 verification=PASS run_status=0
+exit_code=0 elapsed_s=5.12
+
+$ ./bin/producer-consumer --printer-demo custom --users 20 --printers 5 --slots 4 --jobs 2 --page-ms 100
+config: users=20 printers=5 slots=4 jobs=2 max_pages=5 page_ms=100 gap_ms=0 seed=1
+t_ms=0 event_seq=1 event=WAIT_ITEM id=- user=- pages=- printer=M1 | MÁY CHỜ LỆNH
+t_ms=0 event_seq=2 event=WAIT_ITEM id=- user=- pages=- printer=M2 | MÁY CHỜ LỆNH
+t_ms=0 event_seq=3 event=WAIT_ITEM id=- user=- pages=- printer=M3 | MÁY CHỜ LỆNH
+t_ms=0 event_seq=4 event=WAIT_ITEM id=- user=- pages=- printer=M4 | MÁY CHỜ LỆNH
+t_ms=0 event_seq=5 event=WAIT_ITEM id=- user=- pages=- printer=M5 | MÁY CHỜ LỆNH
+t_ms=0 event_seq=6 event=ENQUEUE id=J001 user=U01 pages=1 printer=- op_seq=1 enqueue_seq=1 count_after=1 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=7 event=ENQUEUE id=J002 user=U01 pages=1 printer=- op_seq=2 enqueue_seq=2 count_after=2 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=8 event=DEQUEUE id=J001 user=U01 pages=1 printer=M2 op_seq=3 enqueue_seq=1 count_after=1 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=0 event_seq=9 event=PRINT_START id=J001 user=U01 pages=1 printer=M2 | BẮT ĐẦU IN
+t_ms=0 event_seq=10 event=DEQUEUE id=J002 user=U01 pages=1 printer=M1 op_seq=4 enqueue_seq=2 count_after=0 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=0 event_seq=11 event=PRINT_START id=J002 user=U01 pages=1 printer=M1 | BẮT ĐẦU IN
+t_ms=0 event_seq=12 event=ENQUEUE id=J003 user=U02 pages=2 printer=- op_seq=5 enqueue_seq=3 count_after=1 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=13 event=ENQUEUE id=J004 user=U02 pages=1 printer=- op_seq=6 enqueue_seq=4 count_after=2 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=14 event=ENQUEUE id=J005 user=U03 pages=1 printer=- op_seq=7 enqueue_seq=5 count_after=3 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=15 event=ENQUEUE id=J007 user=U04 pages=5 printer=- op_seq=8 enqueue_seq=6 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=16 event=WAIT_SLOT id=J008 user=U04 pages=2 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=17 event=DEQUEUE id=J003 user=U02 pages=2 printer=M3 op_seq=9 enqueue_seq=3 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=0 event_seq=18 event=ENQUEUE id=J006 user=U03 pages=3 printer=- op_seq=10 enqueue_seq=7 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=19 event=PRINT_START id=J003 user=U02 pages=2 printer=M3 | BẮT ĐẦU IN
+t_ms=0 event_seq=20 event=WAIT_SLOT id=J009 user=U05 pages=1 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=21 event=DEQUEUE id=J004 user=U02 pages=1 printer=M5 op_seq=11 enqueue_seq=4 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=0 event_seq=22 event=DEQUEUE id=J005 user=U03 pages=1 printer=M4 op_seq=12 enqueue_seq=5 count_after=2 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=0 event_seq=23 event=ENQUEUE id=J011 user=U06 pages=2 printer=- op_seq=13 enqueue_seq=8 count_after=3 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=24 event=ENQUEUE id=J012 user=U06 pages=1 printer=- op_seq=14 enqueue_seq=9 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=0 event_seq=25 event=PRINT_START id=J004 user=U02 pages=1 printer=M5 | BẮT ĐẦU IN
+t_ms=0 event_seq=26 event=PRINT_START id=J005 user=U03 pages=1 printer=M4 | BẮT ĐẦU IN
+t_ms=0 event_seq=27 event=WAIT_SLOT id=J013 user=U07 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=28 event=WAIT_SLOT id=J015 user=U08 pages=2 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=29 event=WAIT_SLOT id=J017 user=U09 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=30 event=WAIT_SLOT id=J019 user=U10 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=31 event=WAIT_SLOT id=J021 user=U11 pages=3 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=32 event=WAIT_SLOT id=J023 user=U12 pages=2 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=33 event=WAIT_SLOT id=J025 user=U13 pages=5 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=34 event=WAIT_SLOT id=J027 user=U14 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=35 event=WAIT_SLOT id=J029 user=U15 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=36 event=WAIT_SLOT id=J031 user=U16 pages=1 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=37 event=WAIT_SLOT id=J033 user=U17 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=38 event=WAIT_SLOT id=J035 user=U18 pages=1 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=39 event=WAIT_SLOT id=J037 user=U19 pages=1 printer=- | CHỜ CHỖ TRỐNG
+t_ms=0 event_seq=40 event=WAIT_SLOT id=J039 user=U20 pages=3 printer=- | CHỜ CHỖ TRỐNG
+t_ms=100 event_seq=41 event=PRINT_DONE id=J002 user=U01 pages=1 printer=M1 | IN XONG
+t_ms=100 event_seq=42 event=DEQUEUE id=J007 user=U04 pages=5 printer=M1 op_seq=15 enqueue_seq=6 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=100 event_seq=43 event=PRINT_START id=J007 user=U04 pages=5 printer=M1 | BẮT ĐẦU IN
+t_ms=100 event_seq=44 event=PRINT_DONE id=J001 user=U01 pages=1 printer=M2 | IN XONG
+t_ms=100 event_seq=45 event=DEQUEUE id=J006 user=U03 pages=3 printer=M2 op_seq=16 enqueue_seq=7 count_after=2 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=100 event_seq=46 event=ENQUEUE id=J009 user=U05 pages=1 printer=- op_seq=17 enqueue_seq=10 count_after=3 capacity=4 | ĐÃ GỬI
+t_ms=100 event_seq=47 event=ENQUEUE id=J010 user=U05 pages=5 printer=- op_seq=18 enqueue_seq=11 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=100 event_seq=48 event=PRINT_START id=J006 user=U03 pages=3 printer=M2 | BẮT ĐẦU IN
+t_ms=100 event_seq=49 event=PRINT_DONE id=J005 user=U03 pages=1 printer=M4 | IN XONG
+t_ms=100 event_seq=50 event=DEQUEUE id=J011 user=U06 pages=2 printer=M4 op_seq=19 enqueue_seq=8 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=100 event_seq=51 event=PRINT_DONE id=J004 user=U02 pages=1 printer=M5 | IN XONG
+t_ms=100 event_seq=52 event=DEQUEUE id=J012 user=U06 pages=1 printer=M5 op_seq=20 enqueue_seq=9 count_after=2 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=100 event_seq=53 event=PRINT_START id=J011 user=U06 pages=2 printer=M4 | BẮT ĐẦU IN
+t_ms=100 event_seq=54 event=PRINT_START id=J012 user=U06 pages=1 printer=M5 | BẮT ĐẦU IN
+t_ms=100 event_seq=55 event=ENQUEUE id=J013 user=U07 pages=4 printer=- op_seq=21 enqueue_seq=12 count_after=3 capacity=4 | ĐÃ GỬI
+t_ms=100 event_seq=56 event=ENQUEUE id=J014 user=U07 pages=5 printer=- op_seq=22 enqueue_seq=13 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=200 event_seq=57 event=PRINT_DONE id=J003 user=U02 pages=2 printer=M3 | IN XONG
+t_ms=200 event_seq=58 event=DEQUEUE id=J009 user=U05 pages=1 printer=M3 op_seq=23 enqueue_seq=10 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=200 event_seq=59 event=PRINT_START id=J009 user=U05 pages=1 printer=M3 | BẮT ĐẦU IN
+t_ms=200 event_seq=60 event=ENQUEUE id=J017 user=U09 pages=4 printer=- op_seq=24 enqueue_seq=14 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=200 event_seq=61 event=WAIT_SLOT id=J018 user=U09 pages=1 printer=- | CHỜ CHỖ TRỐNG
+t_ms=200 event_seq=62 event=PRINT_DONE id=J012 user=U06 pages=1 printer=M5 | IN XONG
+t_ms=200 event_seq=63 event=DEQUEUE id=J010 user=U05 pages=5 printer=M5 op_seq=25 enqueue_seq=11 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=200 event_seq=64 event=PRINT_START id=J010 user=U05 pages=5 printer=M5 | BẮT ĐẦU IN
+t_ms=200 event_seq=65 event=ENQUEUE id=J019 user=U10 pages=4 printer=- op_seq=26 enqueue_seq=15 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=200 event_seq=66 event=WAIT_SLOT id=J020 user=U10 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=300 event_seq=67 event=PRINT_DONE id=J011 user=U06 pages=2 printer=M4 | IN XONG
+t_ms=300 event_seq=68 event=DEQUEUE id=J013 user=U07 pages=4 printer=M4 op_seq=27 enqueue_seq=12 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=300 event_seq=69 event=PRINT_START id=J013 user=U07 pages=4 printer=M4 | BẮT ĐẦU IN
+t_ms=300 event_seq=70 event=ENQUEUE id=J021 user=U11 pages=3 printer=- op_seq=28 enqueue_seq=16 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=300 event_seq=71 event=WAIT_SLOT id=J022 user=U11 pages=1 printer=- | CHỜ CHỖ TRỐNG
+t_ms=300 event_seq=72 event=PRINT_DONE id=J009 user=U05 pages=1 printer=M3 | IN XONG
+t_ms=300 event_seq=73 event=DEQUEUE id=J014 user=U07 pages=5 printer=M3 op_seq=29 enqueue_seq=13 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=300 event_seq=74 event=PRINT_START id=J014 user=U07 pages=5 printer=M3 | BẮT ĐẦU IN
+t_ms=300 event_seq=75 event=ENQUEUE id=J023 user=U12 pages=2 printer=- op_seq=30 enqueue_seq=17 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=300 event_seq=76 event=WAIT_SLOT id=J024 user=U12 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=400 event_seq=77 event=PRINT_DONE id=J006 user=U03 pages=3 printer=M2 | IN XONG
+t_ms=400 event_seq=78 event=DEQUEUE id=J017 user=U09 pages=4 printer=M2 op_seq=31 enqueue_seq=14 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=400 event_seq=79 event=PRINT_START id=J017 user=U09 pages=4 printer=M2 | BẮT ĐẦU IN
+t_ms=400 event_seq=80 event=ENQUEUE id=J025 user=U13 pages=5 printer=- op_seq=32 enqueue_seq=18 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=400 event_seq=81 event=WAIT_SLOT id=J026 user=U13 pages=3 printer=- | CHỜ CHỖ TRỐNG
+t_ms=600 event_seq=82 event=PRINT_DONE id=J007 user=U04 pages=5 printer=M1 | IN XONG
+t_ms=600 event_seq=83 event=DEQUEUE id=J019 user=U10 pages=4 printer=M1 op_seq=33 enqueue_seq=15 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=600 event_seq=84 event=PRINT_START id=J019 user=U10 pages=4 printer=M1 | BẮT ĐẦU IN
+t_ms=600 event_seq=85 event=ENQUEUE id=J027 user=U14 pages=4 printer=- op_seq=34 enqueue_seq=19 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=600 event_seq=86 event=WAIT_SLOT id=J028 user=U14 pages=2 printer=- | CHỜ CHỖ TRỐNG
+t_ms=700 event_seq=87 event=PRINT_DONE id=J013 user=U07 pages=4 printer=M4 | IN XONG
+t_ms=700 event_seq=88 event=DEQUEUE id=J021 user=U11 pages=3 printer=M4 op_seq=35 enqueue_seq=16 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=700 event_seq=89 event=PRINT_START id=J021 user=U11 pages=3 printer=M4 | BẮT ĐẦU IN
+t_ms=700 event_seq=90 event=ENQUEUE id=J029 user=U15 pages=4 printer=- op_seq=36 enqueue_seq=20 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=700 event_seq=91 event=WAIT_SLOT id=J030 user=U15 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=700 event_seq=92 event=PRINT_DONE id=J010 user=U05 pages=5 printer=M5 | IN XONG
+t_ms=700 event_seq=93 event=DEQUEUE id=J023 user=U12 pages=2 printer=M5 op_seq=37 enqueue_seq=17 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=700 event_seq=94 event=ENQUEUE id=J030 user=U15 pages=4 printer=- op_seq=38 enqueue_seq=21 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=701 event_seq=95 event=PRINT_START id=J023 user=U12 pages=2 printer=M5 | BẮT ĐẦU IN
+t_ms=800 event_seq=96 event=PRINT_DONE id=J017 user=U09 pages=4 printer=M2 | IN XONG
+t_ms=800 event_seq=97 event=DEQUEUE id=J025 user=U13 pages=5 printer=M2 op_seq=39 enqueue_seq=18 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=800 event_seq=98 event=PRINT_START id=J025 user=U13 pages=5 printer=M2 | BẮT ĐẦU IN
+t_ms=800 event_seq=99 event=ENQUEUE id=J033 user=U17 pages=4 printer=- op_seq=40 enqueue_seq=22 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=800 event_seq=100 event=WAIT_SLOT id=J034 user=U17 pages=2 printer=- | CHỜ CHỖ TRỐNG
+t_ms=800 event_seq=101 event=PRINT_DONE id=J014 user=U07 pages=5 printer=M3 | IN XONG
+t_ms=800 event_seq=102 event=DEQUEUE id=J027 user=U14 pages=4 printer=M3 op_seq=41 enqueue_seq=19 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=800 event_seq=103 event=PRINT_START id=J027 user=U14 pages=4 printer=M3 | BẮT ĐẦU IN
+t_ms=800 event_seq=104 event=ENQUEUE id=J035 user=U18 pages=1 printer=- op_seq=42 enqueue_seq=23 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=800 event_seq=105 event=WAIT_SLOT id=J036 user=U18 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=901 event_seq=106 event=PRINT_DONE id=J023 user=U12 pages=2 printer=M5 | IN XONG
+t_ms=901 event_seq=107 event=DEQUEUE id=J029 user=U15 pages=4 printer=M5 op_seq=43 enqueue_seq=20 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=901 event_seq=108 event=PRINT_START id=J029 user=U15 pages=4 printer=M5 | BẮT ĐẦU IN
+t_ms=901 event_seq=109 event=ENQUEUE id=J037 user=U19 pages=1 printer=- op_seq=44 enqueue_seq=24 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=901 event_seq=110 event=WAIT_SLOT id=J038 user=U19 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=1000 event_seq=111 event=PRINT_DONE id=J019 user=U10 pages=4 printer=M1 | IN XONG
+t_ms=1000 event_seq=112 event=DEQUEUE id=J030 user=U15 pages=4 printer=M1 op_seq=45 enqueue_seq=21 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1000 event_seq=113 event=PRINT_START id=J030 user=U15 pages=4 printer=M1 | BẮT ĐẦU IN
+t_ms=1000 event_seq=114 event=ENQUEUE id=J039 user=U20 pages=3 printer=- op_seq=46 enqueue_seq=25 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1000 event_seq=115 event=WAIT_SLOT id=J040 user=U20 pages=4 printer=- | CHỜ CHỖ TRỐNG
+t_ms=1000 event_seq=116 event=PRINT_DONE id=J021 user=U11 pages=3 printer=M4 | IN XONG
+t_ms=1000 event_seq=117 event=DEQUEUE id=J033 user=U17 pages=4 printer=M4 op_seq=47 enqueue_seq=22 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1001 event_seq=118 event=PRINT_START id=J033 user=U17 pages=4 printer=M4 | BẮT ĐẦU IN
+t_ms=1001 event_seq=119 event=ENQUEUE id=J008 user=U04 pages=2 printer=- op_seq=48 enqueue_seq=26 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1201 event_seq=120 event=PRINT_DONE id=J027 user=U14 pages=4 printer=M3 | IN XONG
+t_ms=1201 event_seq=121 event=DEQUEUE id=J035 user=U18 pages=1 printer=M3 op_seq=49 enqueue_seq=23 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1201 event_seq=122 event=PRINT_START id=J035 user=U18 pages=1 printer=M3 | BẮT ĐẦU IN
+t_ms=1201 event_seq=123 event=ENQUEUE id=J015 user=U08 pages=2 printer=- op_seq=50 enqueue_seq=27 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1201 event_seq=124 event=WAIT_SLOT id=J016 user=U08 pages=2 printer=- | CHỜ CHỖ TRỐNG
+t_ms=1300 event_seq=125 event=PRINT_DONE id=J025 user=U13 pages=5 printer=M2 | IN XONG
+t_ms=1300 event_seq=126 event=DEQUEUE id=J037 user=U19 pages=1 printer=M2 op_seq=51 enqueue_seq=24 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1301 event_seq=127 event=PRINT_START id=J037 user=U19 pages=1 printer=M2 | BẮT ĐẦU IN
+t_ms=1301 event_seq=128 event=ENQUEUE id=J018 user=U09 pages=1 printer=- op_seq=52 enqueue_seq=28 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1301 event_seq=129 event=PRINT_DONE id=J035 user=U18 pages=1 printer=M3 | IN XONG
+t_ms=1301 event_seq=130 event=DEQUEUE id=J039 user=U20 pages=3 printer=M3 op_seq=53 enqueue_seq=25 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1301 event_seq=131 event=PRINT_START id=J039 user=U20 pages=3 printer=M3 | BẮT ĐẦU IN
+t_ms=1301 event_seq=132 event=ENQUEUE id=J020 user=U10 pages=4 printer=- op_seq=54 enqueue_seq=29 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1301 event_seq=133 event=PRINT_DONE id=J029 user=U15 pages=4 printer=M5 | IN XONG
+t_ms=1301 event_seq=134 event=DEQUEUE id=J008 user=U04 pages=2 printer=M5 op_seq=55 enqueue_seq=26 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1301 event_seq=135 event=PRINT_START id=J008 user=U04 pages=2 printer=M5 | BẮT ĐẦU IN
+t_ms=1301 event_seq=136 event=ENQUEUE id=J022 user=U11 pages=1 printer=- op_seq=56 enqueue_seq=30 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1401 event_seq=137 event=PRINT_DONE id=J030 user=U15 pages=4 printer=M1 | IN XONG
+t_ms=1401 event_seq=138 event=DEQUEUE id=J015 user=U08 pages=2 printer=M1 op_seq=57 enqueue_seq=27 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1401 event_seq=139 event=PRINT_START id=J015 user=U08 pages=2 printer=M1 | BẮT ĐẦU IN
+t_ms=1401 event_seq=140 event=PRINT_DONE id=J033 user=U17 pages=4 printer=M4 | IN XONG
+t_ms=1401 event_seq=141 event=DEQUEUE id=J018 user=U09 pages=1 printer=M4 op_seq=58 enqueue_seq=28 count_after=2 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1401 event_seq=142 event=ENQUEUE id=J024 user=U12 pages=4 printer=- op_seq=59 enqueue_seq=31 count_after=3 capacity=4 | ĐÃ GỬI
+t_ms=1401 event_seq=143 event=PRINT_START id=J018 user=U09 pages=1 printer=M4 | BẮT ĐẦU IN
+t_ms=1401 event_seq=144 event=ENQUEUE id=J026 user=U13 pages=3 printer=- op_seq=60 enqueue_seq=32 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1401 event_seq=145 event=PRINT_DONE id=J037 user=U19 pages=1 printer=M2 | IN XONG
+t_ms=1401 event_seq=146 event=DEQUEUE id=J020 user=U10 pages=4 printer=M2 op_seq=61 enqueue_seq=29 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1401 event_seq=147 event=PRINT_START id=J020 user=U10 pages=4 printer=M2 | BẮT ĐẦU IN
+t_ms=1401 event_seq=148 event=ENQUEUE id=J028 user=U14 pages=2 printer=- op_seq=62 enqueue_seq=33 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1501 event_seq=149 event=PRINT_DONE id=J018 user=U09 pages=1 printer=M4 | IN XONG
+t_ms=1501 event_seq=150 event=DEQUEUE id=J022 user=U11 pages=1 printer=M4 op_seq=63 enqueue_seq=30 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1501 event_seq=151 event=PRINT_START id=J022 user=U11 pages=1 printer=M4 | BẮT ĐẦU IN
+t_ms=1501 event_seq=152 event=PRINT_DONE id=J008 user=U04 pages=2 printer=M5 | IN XONG
+t_ms=1501 event_seq=153 event=DEQUEUE id=J024 user=U12 pages=4 printer=M5 op_seq=64 enqueue_seq=31 count_after=2 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1501 event_seq=154 event=PRINT_START id=J024 user=U12 pages=4 printer=M5 | BẮT ĐẦU IN
+t_ms=1501 event_seq=155 event=ENQUEUE id=J034 user=U17 pages=2 printer=- op_seq=65 enqueue_seq=34 count_after=3 capacity=4 | ĐÃ GỬI
+t_ms=1501 event_seq=156 event=ENQUEUE id=J031 user=U16 pages=1 printer=- op_seq=66 enqueue_seq=35 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1501 event_seq=157 event=WAIT_SLOT id=J032 user=U16 pages=1 printer=- | CHỜ CHỖ TRỐNG
+t_ms=1601 event_seq=158 event=PRINT_DONE id=J015 user=U08 pages=2 printer=M1 | IN XONG
+t_ms=1601 event_seq=159 event=DEQUEUE id=J026 user=U13 pages=3 printer=M1 op_seq=67 enqueue_seq=32 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1601 event_seq=160 event=PRINT_START id=J026 user=U13 pages=3 printer=M1 | BẮT ĐẦU IN
+t_ms=1601 event_seq=161 event=PRINT_DONE id=J039 user=U20 pages=3 printer=M3 | IN XONG
+t_ms=1601 event_seq=162 event=DEQUEUE id=J028 user=U14 pages=2 printer=M3 op_seq=68 enqueue_seq=33 count_after=2 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1601 event_seq=163 event=ENQUEUE id=J036 user=U18 pages=4 printer=- op_seq=69 enqueue_seq=36 count_after=3 capacity=4 | ĐÃ GỬI
+t_ms=1601 event_seq=164 event=PRINT_START id=J028 user=U14 pages=2 printer=M3 | BẮT ĐẦU IN
+t_ms=1601 event_seq=165 event=ENQUEUE id=J038 user=U19 pages=4 printer=- op_seq=70 enqueue_seq=37 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1601 event_seq=166 event=PRINT_DONE id=J022 user=U11 pages=1 printer=M4 | IN XONG
+t_ms=1601 event_seq=167 event=DEQUEUE id=J034 user=U17 pages=2 printer=M4 op_seq=71 enqueue_seq=34 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1601 event_seq=168 event=PRINT_START id=J034 user=U17 pages=2 printer=M4 | BẮT ĐẦU IN
+t_ms=1601 event_seq=169 event=ENQUEUE id=J040 user=U20 pages=4 printer=- op_seq=72 enqueue_seq=38 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1801 event_seq=170 event=PRINT_DONE id=J028 user=U14 pages=2 printer=M3 | IN XONG
+t_ms=1801 event_seq=171 event=DEQUEUE id=J031 user=U16 pages=1 printer=M3 op_seq=73 enqueue_seq=35 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1801 event_seq=172 event=PRINT_START id=J031 user=U16 pages=1 printer=M3 | BẮT ĐẦU IN
+t_ms=1801 event_seq=173 event=ENQUEUE id=J016 user=U08 pages=2 printer=- op_seq=74 enqueue_seq=39 count_after=4 capacity=4 | ĐÃ GỬI
+t_ms=1801 event_seq=174 event=PRINT_DONE id=J020 user=U10 pages=4 printer=M2 | IN XONG
+t_ms=1801 event_seq=175 event=DEQUEUE id=J036 user=U18 pages=4 printer=M2 op_seq=75 enqueue_seq=36 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1801 event_seq=176 event=PRINT_START id=J036 user=U18 pages=4 printer=M2 | BẮT ĐẦU IN
+t_ms=1801 event_seq=177 event=PRINT_DONE id=J034 user=U17 pages=2 printer=M4 | IN XONG
+t_ms=1801 event_seq=178 event=DEQUEUE id=J038 user=U19 pages=4 printer=M4 op_seq=76 enqueue_seq=37 count_after=2 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1801 event_seq=179 event=PRINT_START id=J038 user=U19 pages=4 printer=M4 | BẮT ĐẦU IN
+t_ms=1801 event_seq=180 event=ENQUEUE id=J032 user=U16 pages=1 printer=- op_seq=77 enqueue_seq=40 count_after=3 capacity=4 | ĐÃ GỬI
+t_ms=1802 event_seq=181 event=STOP_ENQUEUE id=- user=- pages=- printer=- op_seq=78 enqueue_seq=41 count_after=4 capacity=4 | GỬI STOP
+t_ms=1802 event_seq=182 event=WAIT_SLOT id=- user=- pages=- printer=- | CHỜ CHỖ TRỐNG
+t_ms=1901 event_seq=183 event=PRINT_DONE id=J026 user=U13 pages=3 printer=M1 | IN XONG
+t_ms=1901 event_seq=184 event=DEQUEUE id=J040 user=U20 pages=4 printer=M1 op_seq=79 enqueue_seq=38 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1901 event_seq=185 event=PRINT_START id=J040 user=U20 pages=4 printer=M1 | BẮT ĐẦU IN
+t_ms=1901 event_seq=186 event=STOP_ENQUEUE id=- user=- pages=- printer=- op_seq=80 enqueue_seq=42 count_after=4 capacity=4 | GỬI STOP
+t_ms=1901 event_seq=187 event=WAIT_SLOT id=- user=- pages=- printer=- | CHỜ CHỖ TRỐNG
+t_ms=1901 event_seq=188 event=PRINT_DONE id=J024 user=U12 pages=4 printer=M5 | IN XONG
+t_ms=1901 event_seq=189 event=DEQUEUE id=J016 user=U08 pages=2 printer=M5 op_seq=81 enqueue_seq=39 count_after=3 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1901 event_seq=190 event=PRINT_DONE id=J031 user=U16 pages=1 printer=M3 | IN XONG
+t_ms=1901 event_seq=191 event=DEQUEUE id=J032 user=U16 pages=1 printer=M3 op_seq=82 enqueue_seq=40 count_after=2 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1901 event_seq=192 event=PRINT_START id=J032 user=U16 pages=1 printer=M3 | BẮT ĐẦU IN
+t_ms=1901 event_seq=193 event=PRINT_START id=J016 user=U08 pages=2 printer=M5 | BẮT ĐẦU IN
+t_ms=1902 event_seq=194 event=STOP_ENQUEUE id=- user=- pages=- printer=- op_seq=83 enqueue_seq=43 count_after=3 capacity=4 | GỬI STOP
+t_ms=1902 event_seq=195 event=STOP_ENQUEUE id=- user=- pages=- printer=- op_seq=84 enqueue_seq=44 count_after=4 capacity=4 | GỬI STOP
+t_ms=1902 event_seq=196 event=WAIT_SLOT id=- user=- pages=- printer=- | CHỜ CHỖ TRỐNG
+t_ms=2002 event_seq=197 event=PRINT_DONE id=J032 user=U16 pages=1 printer=M3 | IN XONG
+t_ms=2002 event_seq=198 event=STOP_DEQUEUE id=- user=- pages=- printer=M3 op_seq=85 enqueue_seq=41 count_after=3 capacity=4 | NHẬN STOP
+t_ms=2002 event_seq=199 event=STOP_ENQUEUE id=- user=- pages=- printer=- op_seq=86 enqueue_seq=45 count_after=4 capacity=4 | GỬI STOP
+t_ms=2102 event_seq=200 event=PRINT_DONE id=J016 user=U08 pages=2 printer=M5 | IN XONG
+t_ms=2102 event_seq=201 event=STOP_DEQUEUE id=- user=- pages=- printer=M5 op_seq=87 enqueue_seq=42 count_after=3 capacity=4 | NHẬN STOP
+t_ms=2201 event_seq=202 event=PRINT_DONE id=J036 user=U18 pages=4 printer=M2 | IN XONG
+t_ms=2201 event_seq=203 event=STOP_DEQUEUE id=- user=- pages=- printer=M2 op_seq=88 enqueue_seq=43 count_after=2 capacity=4 | NHẬN STOP
+t_ms=2202 event_seq=204 event=PRINT_DONE id=J038 user=U19 pages=4 printer=M4 | IN XONG
+t_ms=2202 event_seq=205 event=STOP_DEQUEUE id=- user=- pages=- printer=M4 op_seq=89 enqueue_seq=44 count_after=1 capacity=4 | NHẬN STOP
+t_ms=2302 event_seq=206 event=PRINT_DONE id=J040 user=U20 pages=4 printer=M1 | IN XONG
+t_ms=2302 event_seq=207 event=STOP_DEQUEUE id=- user=- pages=- printer=M1 op_seq=90 enqueue_seq=45 count_after=0 capacity=4 | NHẬN STOP
+printers(documents/pages/STOP): M1=7/23/1 M2=7/22/1 M3=9/20/1 M4=9/22/1 M5=8/21/1
+pool: documents=40 pages=108 final_count=0 stop_dequeued=5 created=20P/5C joined=20P/5C max_count=4 max_printing=5 wait_slot=32 wait_item=5 overtakes=21 verification=PASS run_status=0
+exit_code=0 elapsed_s=2.33
+
+$ ./bin/producer-consumer --printer-demo custom --users 2 --printers 5 --slots 4 --jobs 4 --page-ms 100 --gap-ms 600
+config: users=2 printers=5 slots=4 jobs=4 max_pages=5 page_ms=100 gap_ms=600 seed=1
+t_ms=0 event_seq=1 event=WAIT_ITEM id=- user=- pages=- printer=M1 | MÁY CHỜ LỆNH
+t_ms=0 event_seq=2 event=WAIT_ITEM id=- user=- pages=- printer=M2 | MÁY CHỜ LỆNH
+t_ms=0 event_seq=3 event=WAIT_ITEM id=- user=- pages=- printer=M3 | MÁY CHỜ LỆNH
+t_ms=0 event_seq=4 event=WAIT_ITEM id=- user=- pages=- printer=M4 | MÁY CHỜ LỆNH
+t_ms=0 event_seq=5 event=WAIT_ITEM id=- user=- pages=- printer=M5 | MÁY CHỜ LỆNH
+t_ms=119 event_seq=6 event=ENQUEUE id=J001 user=U01 pages=1 printer=- op_seq=1 enqueue_seq=1 count_after=1 capacity=4 | ĐÃ GỬI
+t_ms=119 event_seq=7 event=DEQUEUE id=J001 user=U01 pages=1 printer=M1 op_seq=2 enqueue_seq=1 count_after=0 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=119 event_seq=8 event=PRINT_START id=J001 user=U01 pages=1 printer=M1 | BẮT ĐẦU IN
+t_ms=220 event_seq=9 event=PRINT_DONE id=J001 user=U01 pages=1 printer=M1 | IN XONG
+t_ms=220 event_seq=10 event=WAIT_ITEM id=- user=- pages=- printer=M1 | MÁY CHỜ LỆNH
+t_ms=325 event_seq=11 event=ENQUEUE id=J002 user=U01 pages=1 printer=- op_seq=3 enqueue_seq=2 count_after=1 capacity=4 | ĐÃ GỬI
+t_ms=325 event_seq=12 event=DEQUEUE id=J002 user=U01 pages=1 printer=M2 op_seq=4 enqueue_seq=2 count_after=0 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=325 event_seq=13 event=PRINT_START id=J002 user=U01 pages=1 printer=M2 | BẮT ĐẦU IN
+t_ms=425 event_seq=14 event=PRINT_DONE id=J002 user=U01 pages=1 printer=M2 | IN XONG
+t_ms=425 event_seq=15 event=WAIT_ITEM id=- user=- pages=- printer=M2 | MÁY CHỜ LỆNH
+t_ms=470 event_seq=16 event=ENQUEUE id=J005 user=U02 pages=1 printer=- op_seq=5 enqueue_seq=3 count_after=1 capacity=4 | ĐÃ GỬI
+t_ms=470 event_seq=17 event=DEQUEUE id=J005 user=U02 pages=1 printer=M3 op_seq=6 enqueue_seq=3 count_after=0 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=470 event_seq=18 event=PRINT_START id=J005 user=U02 pages=1 printer=M3 | BẮT ĐẦU IN
+t_ms=571 event_seq=19 event=PRINT_DONE id=J005 user=U02 pages=1 printer=M3 | IN XONG
+t_ms=571 event_seq=20 event=WAIT_ITEM id=- user=- pages=- printer=M3 | MÁY CHỜ LỆNH
+t_ms=765 event_seq=21 event=ENQUEUE id=J003 user=U01 pages=2 printer=- op_seq=7 enqueue_seq=4 count_after=1 capacity=4 | ĐÃ GỬI
+t_ms=765 event_seq=22 event=DEQUEUE id=J003 user=U01 pages=2 printer=M4 op_seq=8 enqueue_seq=4 count_after=0 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=765 event_seq=23 event=PRINT_START id=J003 user=U01 pages=2 printer=M4 | BẮT ĐẦU IN
+t_ms=776 event_seq=24 event=ENQUEUE id=J004 user=U01 pages=1 printer=- op_seq=9 enqueue_seq=5 count_after=1 capacity=4 | ĐÃ GỬI
+t_ms=776 event_seq=25 event=DEQUEUE id=J004 user=U01 pages=1 printer=M5 op_seq=10 enqueue_seq=5 count_after=0 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=776 event_seq=26 event=PRINT_START id=J004 user=U01 pages=1 printer=M5 | BẮT ĐẦU IN
+t_ms=838 event_seq=27 event=ENQUEUE id=J006 user=U02 pages=3 printer=- op_seq=11 enqueue_seq=6 count_after=1 capacity=4 | ĐÃ GỬI
+t_ms=839 event_seq=28 event=DEQUEUE id=J006 user=U02 pages=3 printer=M1 op_seq=12 enqueue_seq=6 count_after=0 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=839 event_seq=29 event=PRINT_START id=J006 user=U02 pages=3 printer=M1 | BẮT ĐẦU IN
+t_ms=877 event_seq=30 event=PRINT_DONE id=J004 user=U01 pages=1 printer=M5 | IN XONG
+t_ms=877 event_seq=31 event=WAIT_ITEM id=- user=- pages=- printer=M5 | MÁY CHỜ LỆNH
+t_ms=965 event_seq=32 event=PRINT_DONE id=J003 user=U01 pages=2 printer=M4 | IN XONG
+t_ms=965 event_seq=33 event=WAIT_ITEM id=- user=- pages=- printer=M4 | MÁY CHỜ LỆNH
+t_ms=990 event_seq=34 event=ENQUEUE id=J007 user=U02 pages=5 printer=- op_seq=13 enqueue_seq=7 count_after=1 capacity=4 | ĐÃ GỬI
+t_ms=990 event_seq=35 event=DEQUEUE id=J007 user=U02 pages=5 printer=M2 op_seq=14 enqueue_seq=7 count_after=0 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=990 event_seq=36 event=PRINT_START id=J007 user=U02 pages=5 printer=M2 | BẮT ĐẦU IN
+t_ms=1139 event_seq=37 event=PRINT_DONE id=J006 user=U02 pages=3 printer=M1 | IN XONG
+t_ms=1139 event_seq=38 event=WAIT_ITEM id=- user=- pages=- printer=M1 | MÁY CHỜ LỆNH
+t_ms=1153 event_seq=39 event=ENQUEUE id=J008 user=U02 pages=2 printer=- op_seq=15 enqueue_seq=8 count_after=1 capacity=4 | ĐÃ GỬI
+t_ms=1153 event_seq=40 event=DEQUEUE id=J008 user=U02 pages=2 printer=M3 op_seq=16 enqueue_seq=8 count_after=0 capacity=4 | ĐÃ LẤY LỆNH
+t_ms=1153 event_seq=41 event=PRINT_START id=J008 user=U02 pages=2 printer=M3 | BẮT ĐẦU IN
+t_ms=1153 event_seq=42 event=STOP_ENQUEUE id=- user=- pages=- printer=- op_seq=17 enqueue_seq=9 count_after=1 capacity=4 | GỬI STOP
+t_ms=1153 event_seq=43 event=STOP_ENQUEUE id=- user=- pages=- printer=- op_seq=18 enqueue_seq=10 count_after=2 capacity=4 | GỬI STOP
+t_ms=1153 event_seq=44 event=STOP_ENQUEUE id=- user=- pages=- printer=- op_seq=19 enqueue_seq=11 count_after=3 capacity=4 | GỬI STOP
+t_ms=1153 event_seq=45 event=STOP_ENQUEUE id=- user=- pages=- printer=- op_seq=20 enqueue_seq=12 count_after=4 capacity=4 | GỬI STOP
+t_ms=1153 event_seq=46 event=WAIT_SLOT id=- user=- pages=- printer=- | CHỜ CHỖ TRỐNG
+t_ms=1153 event_seq=47 event=STOP_DEQUEUE id=- user=- pages=- printer=M5 op_seq=21 enqueue_seq=9 count_after=3 capacity=4 | NHẬN STOP
+t_ms=1153 event_seq=48 event=STOP_ENQUEUE id=- user=- pages=- printer=- op_seq=22 enqueue_seq=13 count_after=4 capacity=4 | GỬI STOP
+t_ms=1154 event_seq=49 event=STOP_DEQUEUE id=- user=- pages=- printer=M4 op_seq=23 enqueue_seq=10 count_after=3 capacity=4 | NHẬN STOP
+t_ms=1154 event_seq=50 event=STOP_DEQUEUE id=- user=- pages=- printer=M1 op_seq=24 enqueue_seq=11 count_after=2 capacity=4 | NHẬN STOP
+t_ms=1354 event_seq=51 event=PRINT_DONE id=J008 user=U02 pages=2 printer=M3 | IN XONG
+t_ms=1354 event_seq=52 event=STOP_DEQUEUE id=- user=- pages=- printer=M3 op_seq=25 enqueue_seq=12 count_after=1 capacity=4 | NHẬN STOP
+t_ms=1490 event_seq=53 event=PRINT_DONE id=J007 user=U02 pages=5 printer=M2 | IN XONG
+t_ms=1490 event_seq=54 event=STOP_DEQUEUE id=- user=- pages=- printer=M2 op_seq=26 enqueue_seq=13 count_after=0 capacity=4 | NHẬN STOP
+printers(documents/pages/STOP): M1=2/4/1 M2=2/6/1 M3=2/3/1 M4=1/2/1 M5=1/1/1
+pool: documents=8 pages=16 final_count=0 stop_dequeued=5 created=2P/5C joined=2P/5C max_count=4 max_printing=3 wait_slot=1 wait_item=11 overtakes=2 verification=PASS run_status=0
+exit_code=0 elapsed_s=1.50
+

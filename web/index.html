@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô phỏng hàng đợi máy in</title>
+<style>
+/* No external fonts, scripts or images: the page must work offline at the defense. */
+:root{--ink:#14161a;--soft:#565d66;--rule:#d5d9dd;--teal:#0b5d63;--tealbg:#e3f0f0;--wait:#a63c06;--waitbg:#ffe9dc;--bad:#b3121d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+header{background:var(--teal);color:#fff;padding:18px max(3vw,16px) 20px}
+h1{margin:0 0 14px;font-size:30px;line-height:1.1;font-weight:600}
+h2{margin:0 0 2px;font-size:20px;font-weight:600}
+main{padding:18px max(3vw,16px) 40px}
+button,select,input{font:inherit;color:inherit;min-height:40px;border-radius:6px;border:1px solid #9aa3ab;background:#fff;padding:0 12px}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #f2a33a;outline-offset:2px}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{font-size:14px;display:grid;gap:3px}
+form input{width:112px;color:var(--ink)}
+.run{background:#fff;color:var(--teal);font-weight:700;border-color:#fff;padding:0 22px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.presets button{background:transparent;color:#fff;border-color:#ffffff90}
+.presets button[aria-pressed=true]{background:#fff;color:var(--teal);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar input[type=range]{flex:1 1 220px;padding:0;border:0;accent-color:var(--teal)}
+#play{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600;min-width:104px}
+#message{margin:0 0 14px;padding:10px 14px;border-radius:6px;background:var(--waitbg);color:var(--wait);white-space:pre-wrap}
+#message:empty{display:none}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.05fr);gap:28px;align-items:start}
+.note{margin:0 0 10px;color:var(--soft);font-size:14px}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.box{border:1px solid var(--rule);border-radius:6px;padding:6px 9px;min-height:58px}
+.box b{display:flex;justify-content:space-between;font-weight:600}
+.box b span{font-weight:400;color:var(--soft);font-size:14px}
+.box small{font-size:14px;color:var(--soft)}
+.box.wait{background:var(--waitbg);border-color:var(--wait)}
+.box.wait small{color:var(--wait);font-weight:600}
+.box.off{opacity:.7;background:#f3f5f6}
+.box.on{border-color:var(--teal);background:var(--tealbg)}
+#printers{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+#printers .box{min-height:88px}
+.job{display:inline-block;border-radius:4px;padding:0 6px;font-size:14px;font-weight:600;color:var(--ink)}
+.track{height:10px;background:#fff;border:1px solid var(--teal);border-radius:5px;overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;width:0;background:var(--teal)}
+#slots{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.slot{border:2px solid var(--ink);border-radius:4px;min-height:72px;padding:4px 7px;font-size:14px}
+.slot.free{border:2px dashed #9aa3ab;color:var(--soft)}
+.slot em{font-style:normal;color:var(--teal);font-weight:700;float:right}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:16px 0 0}
+.nums div{border-top:1px solid var(--rule);padding-top:4px;font-size:14px;color:var(--soft)}
+.nums strong{display:block;font-size:26px;line-height:1.15;color:var(--ink);font-weight:600}
+.lower{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;margin-top:28px;border-top:1px solid var(--rule);padding-top:20px}
+.order{display:flex;gap:5px;overflow-x:auto;padding:4px 0 10px;min-height:44px}
+.order .job{flex:none;padding:3px 7px}
+.order .over{outline:2px solid var(--wait);outline-offset:-2px}
+#events{list-style:none;margin:0;padding:0}
+#events li{padding:4px 0;border-bottom:1px solid var(--rule);display:flex;gap:12px;color:var(--soft)}
+#events li:first-child{color:var(--ink);font-weight:600}
+#events span{flex:none;width:72px;text-align:right;font-variant-numeric:tabular-nums}
+#verdict{margin:0 0 6px;font-size:20px;font-weight:700}
+.pass{color:var(--teal)}.fail{color:var(--bad)}
+pre{overflow:auto;max-height:320px;background:#f3f5f6;padding:12px;border-radius:6px;font-size:13px;line-height:1.5}
+summary{cursor:pointer;padding:8px 0}
+.file{border:1px solid #9aa3ab;border-radius:6px;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;cursor:pointer;font-size:16px}
+.file:focus-within{outline:3px solid #f2a33a}
+.file input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+@media(max-width:900px){.stage,.lower{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mô phỏng hàng đợi máy in</h1>
+  <div class="presets" id="presets"></div>
+  <form id="form">
+    <label>Người dùng<input id="users" type="number" min="1" max="64" required></label>
+    <label>Máy in<input id="printers_n" type="number" min="1" max="64" required></label>
+    <label>Ô chờ (N)<input id="slots_n" type="number" min="1" max="64" required></label>
+    <label>Lệnh/người<input id="jobs" type="number" min="1" max="50" required></label>
+    <label>Trang tối đa<input id="max_pages" type="number" min="1" max="50" required></label>
+    <label>ms/trang<input id="page_ms" type="number" min="0" max="1000" required></label>
+    <label>Nghỉ tối đa (ms)<input id="gap_ms" type="number" min="0" max="5000" required></label>
+    <label>Mã dữ liệu<input id="seed" type="number" min="0" max="1000000" required
+      title="Cùng mã thì số trang và thời gian nghỉ giống nhau; thứ tự luồng vẫn do hệ điều hành quyết định"></label>
+    <button class="run" id="run">Chạy chương trình C</button>
+  </form>
+</header>
+<main>
+  <p id="message" role="status"></p>
+  <div class="bar">
+    <button id="play" disabled>Phát</button>
+    <button id="back" disabled aria-label="Lùi một sự kiện">Lùi 1 bước</button>
+    <button id="next" disabled aria-label="Tiến một sự kiện">Tiến 1 bước</button>
+    <input id="seek" type="range" min="0" max="0" value="0" aria-label="Vị trí trong log">
+    <span id="clock">Chưa có dữ liệu</span>
+    <select id="speed" aria-label="Tốc độ phát">
+      <option value="0.5">Chậm ½</option><option value="1" selected>Tốc độ 1</option>
+      <option value="2">Nhanh 2</option><option value="5">Nhanh 5</option>
+    </select>
+    <label class="file">Mở file log<input id="file" type="file" accept=".log,.txt"></label>
+  </div>
+
+  <div class="stage">
+    <section><h2>Người dùng</h2><p class="note">Mỗi người là một luồng producer</p><div class="grid" id="users_view"></div></section>
+    <section><h2>Hàng đợi</h2><p class="note">Bộ đệm vòng: lấy ở out, thêm ở in</p><div class="grid" id="slots"></div>
+      <div class="nums">
+        <div><strong id="n_empty">–</strong>ô trống (N − count)</div>
+        <div><strong id="n_full">–</strong>lệnh đang chờ (count)</div>
+        <div><strong id="n_wait">–</strong>người đang chờ chỗ</div>
+        <div><strong id="n_print">–</strong>máy đang in</div>
+      </div></section>
+    <section><h2>Máy in</h2><p class="note">Mỗi máy là một luồng consumer</p><div class="grid" id="printers"></div></section>
+  </div>
+
+  <div class="lower">
+    <section>
+      <h2>Thứ tự lấy khỏi hàng</h2><p class="note">Luôn trùng thứ tự vào hàng (FIFO)</p><div class="order" id="taken"></div>
+      <h2>Thứ tự in xong</h2><p class="note">Viền cam: in xong trước một lệnh vào hàng sớm hơn</p><div class="order" id="finished"></div>
+    </section>
+    <section><h2>Diễn biến</h2><ol id="events"></ol></section>
+  </div>
+  <div class="lower" style="grid-template-columns:minmax(0,1fr)">
+    <section><p id="verdict"></p><p class="note" id="facts"></p>
+      <details><summary>Lệnh đã chạy và log gốc của chương trình C</summary><pre id="raw"></pre></details></section>
+  </div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const FIELDS = {users: 'users', printers: 'printers_n', slots: 'slots_n', jobs: 'jobs',
+                max_pages: 'max_pages', page_ms: 'page_ms', gap_ms: 'gap_ms', seed: 'seed'};
+const PRESETS = [
+  ['20 người, 5 máy', {users: 20, printers: 5, slots: 4, jobs: 2, max_pages: 5, page_ms: 100, gap_ms: 0, seed: 1}],
+  ['20 người, 1 máy: hàng đầy', {users: 20, printers: 1, slots: 4, jobs: 1, max_pages: 5, page_ms: 100, gap_ms: 0, seed: 1}],
+  ['2 người, 5 máy: hàng rỗng', {users: 2, printers: 5, slots: 4, jobs: 4, max_pages: 5, page_ms: 100, gap_ms: 600, seed: 1}],
+  ['3 người, 1 máy, 2 ô', {users: 3, printers: 1, slots: 2, jobs: 2, max_pages: 4, page_ms: 200, gap_ms: 0, seed: 1}],
+];
+const escape = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const pairs = text => Object.fromEntries(text.trim().split(/\s+/).map(w => w.split(/=(.*)/s).slice(0, 2)));
+
+/* log: everything read from the program. view: the state after the first k events. */
+let log = null, view = null, pos = 0, playing = false, lastFrame = 0;
+
+function parse(text) {
+  const lines = text.split(/\r?\n/);
+  const events = [], config = {};
+  let summary = null;
+  for (const line of lines) {
+    if (line.startsWith('config: ')) Object.assign(config, pairs(line.slice(8)));
+    else if (line.startsWith('t_ms=')) events.push(pairs(line.split(' | ')[0]));
+    else if (/^(pool|printer): /.test(line)) { summary = pairs(line.replace(/^\w+: /, '')); break; }
+  }
+  if (!events.length) throw new Error('Không thấy sự kiện máy in nào trong log.');
+  /* The four scripted scenarios print no config line and have one printer. */
+  const queueOp = events.find(e => e.capacity);
+  const slots = Number(config.slots || (queueOp ? queueOp.capacity : 1));
+  const users = config.users
+    ? Array.from({length: Number(config.users)}, (_, i) => 'U' + String(i + 1).padStart(2, '0'))
+    : [...new Set(events.map(e => e.user).filter(u => u !== '-'))].sort();
+  const printers = Array.from({length: Number(config.printers || 1)}, (_, i) => 'M' + (i + 1));
+  const pageMs = Number(config.page_ms || 200);
+  const jobsOf = {};
+  let time = 0, at = 0;
+  /* Many events share one millisecond. Give each its own moment on screen and
+     stretch the real gaps, so the order in the log stays visible. */
+  const gap = Math.min(140, 90000 / events.length), stretch = Math.max(1, 300 / Math.max(pageMs, 1));
+  events.forEach((e, i) => {
+    const t = Math.max(time, Number(e.t_ms));
+    at += i ? Math.max(gap, (t - time) * Math.min(stretch, 6)) : gap;
+    time = t;
+    Object.assign(e, {t, at});
+    if (/^(DEQUEUE|PRINT_|WAIT_ITEM|STOP_DEQUEUE)/.test(e.event) && !e.printer) e.printer = 'M1';
+    if (e.event === 'ENQUEUE') jobsOf[e.user] = (jobsOf[e.user] || 0) + 1;
+  });
+  return {events, slots, users, printers, pageMs, jobsOf, summary, end: at};
+}
+
+function fresh() {
+  return {k: 0, cells: Array(log.slots).fill(null), enq: 0, deq: 0, taken: [], finished: [], pending: new Map(),
+          users: Object.fromEntries(log.users.map(u => [u, {sent: 0, waiting: null}])),
+          printers: Object.fromEntries(log.printers.map(m => [m, {state: 'ready', job: null, start: 0, docs: 0}]))};
+}
+
+function apply(e) {
+  const job = e.id === '-' ? null : {id: e.id, user: e.user, pages: Number(e.pages)};
+  const user = view.users[e.user], printer = view.printers[e.printer];
+  switch (e.event) {
+  case 'WAIT_SLOT': if (user) user.waiting = e.id; break;
+  case 'WAIT_ITEM': printer.state = 'wait'; break;
+  case 'ENQUEUE': user.sent++; user.waiting = null; view.pending.set(e.id, Number(e.enqueue_seq)); // falls through
+  case 'STOP_ENQUEUE': view.cells[view.enq++ % log.slots] = job || {id: 'STOP'}; break;
+  case 'DEQUEUE': view.taken.push(job); Object.assign(printer, {state: 'taken', job}); // falls through
+  case 'STOP_DEQUEUE': view.cells[view.deq++ % log.slots] = null; if (!job) printer.state = 'stop'; break;
+  case 'PRINT_START': Object.assign(printer, {state: 'print', start: e.t}); break;
+  case 'PRINT_DONE': {
+    const rank = view.pending.get(e.id);
+    view.pending.delete(e.id);
+    job.over = Math.min(...view.pending.values()) < rank;
+    view.finished.push(job);
+    Object.assign(printer, {state: 'ready', job: null});
+    printer.docs++;
+  }}
+}
+
+const colour = user => `hsl(${(log.users.indexOf(user) * 137.5) % 360} 75% 84%)`;
+const chip = job => `<span class="job${job.over ? ' over' : ''}" style="background:${colour(job.user)}">${escape(job.id)}</span>`;
+
+function sentence(e) {
+  const where = e.count_after ? ` (${e.count_after}/${e.capacity} ô)` : '';
+  switch (e.event) {
+  case 'WAIT_SLOT': return e.id === '-' ? 'main chờ chỗ trống để gửi STOP' : `${e.user} chờ chỗ trống cho ${e.id}`;
+  case 'WAIT_ITEM': return `${e.printer} chờ lệnh vì chưa có gì để lấy`;
+  case 'ENQUEUE': return `${e.user} gửi ${e.id}, ${e.pages} trang${where}`;
+  case 'DEQUEUE': return `${e.printer} lấy ${e.id} của ${e.user}${where}`;
+  case 'PRINT_START': return `${e.printer} bắt đầu in ${e.id}`;
+  case 'PRINT_DONE': return `${e.printer} in xong ${e.id}`;
+  case 'STOP_ENQUEUE': return `main gửi STOP${where}`;
+  case 'STOP_DEQUEUE': return `${e.printer} nhận STOP và kết thúc`;
+  }
+  return e.event;
+}
+
+function draw() {
+  const count = view.enq - view.deq, users = Object.entries(view.users), printers = Object.entries(view.printers);
+  $('users_view').innerHTML = users.map(([name, u]) => {
+    const total = log.jobsOf[name] || 0, done = u.sent === total;
+    return `<div class="box ${u.waiting ? 'wait' : done ? 'off' : ''}"><b>${escape(name)}<span>${u.sent}/${total}</span></b>
+      <small>${u.waiting ? 'chờ chỗ: ' + escape(u.waiting) : done ? 'đã gửi hết' : 'chuẩn bị gửi'}</small></div>`;
+  }).join('');
+  $('slots').innerHTML = view.cells.map((job, i) => {
+    const marks = [i === view.deq % log.slots && 'out', i === view.enq % log.slots && 'in'].filter(Boolean).join(' ');
+    return `<div class="slot ${job ? '' : 'free'}"><em>${marks}</em>${i}<br>${
+      !job ? 'trống' : job.user ? `${chip(job)}<br>${job.pages} trang` : '<b>STOP</b>'}</div>`;
+  }).join('');
+  $('printers').innerHTML = printers.map(([name, p]) => {
+    const text = {ready: 'sẵn sàng', wait: 'chờ lệnh', stop: 'đã nhận STOP', taken: 'vừa lấy lệnh', print: 'đang in'}[p.state];
+    return `<div class="box ${{wait: 'wait', stop: 'off', print: 'on', taken: 'on'}[p.state] || ''}"><b>${escape(name)}<span>${p.docs} xong</span></b>
+      ${p.job ? `${chip(p.job)} ${escape(p.job.user)}, ${p.job.pages} trang` : `<small>${text}</small>`}
+      ${p.job ? `<div class="track"><i data-m="${escape(name)}"></i></div>` : ''}</div>`;
+  }).join('');
+  $('n_empty').textContent = log.slots - count;
+  $('n_full').textContent = count;
+  $('n_wait').textContent = users.filter(([, u]) => u.waiting).length;
+  $('n_print').textContent = printers.filter(([, p]) => p.state === 'print').length;
+  for (const key of ['taken', 'finished']) {
+    $(key).innerHTML = view[key].map(chip).join('') || '<span class="note">Chưa có</span>';
+    $(key).scrollLeft = $(key).scrollWidth;
+  }
+  $('events').innerHTML = log.events.slice(Math.max(0, view.k - 8), view.k).reverse()
+    .map(e => `<li><span>${e.t} ms</span>${escape(sentence(e))}</li>`).join('') || '<li>Bấm Phát để xem log theo thứ tự.</li>';
+  $('seek').value = view.k;
+  $('clock').textContent = `Sự kiện ${view.k}/${log.events.length}`;
+  $('back').disabled = view.k === 0;
+  $('next').disabled = view.k === log.events.length;
+}
+
+/* Move to a point on the screen timeline: replay forward, or restart to go back. */
+function show(force) {
+  const events = log.events;
+  let changed = force;
+  if (view.k && events[view.k - 1].at > pos) { view = fresh(); changed = true; }
+  while (view.k < events.length && events[view.k].at <= pos) { apply(events[view.k++]); changed = true; }
+  if (changed) draw();
+  const before = view.k ? events[view.k - 1] : {t: 0, at: 0}, after = events[view.k];
+  const now = after ? before.t + (after.t - before.t) * Math.min(1, (pos - before.at) / (after.at - before.at)) : before.t;
+  for (const bar of document.querySelectorAll('.track i')) {
+    const p = view.printers[bar.dataset.m], length = p.job.pages * log.pageMs;
+    bar.style.width = p.state === 'print' ? `${length ? Math.min(100, 100 * (now - p.start) / length) : 100}%` : '0';
+  }
+}
+
+function setPlaying(on) {
+  playing = on;
+  $('play').textContent = on ? 'Tạm dừng' : 'Phát';
+  if (on) { lastFrame = performance.now(); requestAnimationFrame(frame); }
+}
+function frame(now) {
+  if (!playing) return;
+  pos += Math.min(200, Math.max(0, now - lastFrame)) * Number($('speed').value);
+  lastFrame = now;
+  if (pos >= log.end) { pos = log.end; setPlaying(false); }
+  show(false);
+  if (playing) requestAnimationFrame(frame);
+}
+function goTo(k) {
+  setPlaying(false);
+  pos = k > 0 ? log.events[k - 1].at : 0;
+  show(true);
+}
+
+function load(text, command) {
+  const parsed = parse(text);          // Throws before the current log is replaced.
+  setPlaying(false);
+  log = parsed;
+  view = fresh();
+  pos = 0;
+  $('seek').max = log.events.length;
+  $('play').disabled = false;
+  $('raw').textContent = (command ? `$ ${command}\n` : '') + text;
+  const s = log.summary, pass = s && s.verification === 'PASS';
+  $('verdict').textContent = pass ? 'PASS: chương trình C tự kiểm chứng đạt' : 'Chương trình C không xác nhận PASS';
+  $('verdict').className = pass ? 'pass' : 'fail';
+  $('facts').textContent = !s ? 'Log không có dòng tổng kết.' :
+    `${s.documents} tài liệu, ${s.pages} trang; luồng tạo ${s.created}, đã join ${s.joined}; cuối cùng còn ${s.final_count} lệnh trong hàng.` +
+    (s.max_printing ? ` Nhiều nhất ${s.max_printing} máy in cùng lúc, ${s.max_count} lệnh trong hàng;` +
+      ` ${s.wait_slot} lần chờ chỗ, ${s.wait_item} lần máy chờ lệnh; ${s.overtakes} lệnh in xong vượt trước lệnh vào sớm hơn.` : '');
+  show(true);
+}
+
+async function run(play) {
+  const button = $('run');
+  button.disabled = true;
+  button.textContent = 'Đang chạy…';
+  $('message').textContent = '';
+  try {
+    const query = new URLSearchParams(Object.entries(FIELDS).map(([key, id]) => [key, $(id).value]));
+    const response = await fetch('/api/run?' + query);
+    const result = await response.json();
+    if (result.output) load(result.output, result.command);
+    if (result.error) $('message').textContent = result.error;
+    else if (play) setPlaying(true);
+  } catch (error) {
+    $('message').textContent = 'Không chạy được chương trình C. Kiểm tra "make demo-ui" còn đang chạy trong WSL, hoặc dùng "Mở file log" để xem lại một lần chạy đã lưu.';
+  }
+  button.disabled = false;
+  button.textContent = 'Chạy chương trình C';
+}
+
+function fill(index) {
+  for (const [key, id] of Object.entries(FIELDS)) $(id).value = PRESETS[index][1][key];
+  mark(index);
+}
+function mark(index) {
+  [...$('presets').children].forEach((b, i) => b.setAttribute('aria-pressed', i === index));
+}
+
+$('presets').innerHTML = PRESETS.map(([name]) => `<button type="button">${name}</button>`).join('');
+[...$('presets').children].forEach((b, i) => b.onclick = () => { fill(i); run(true); });
+$('form').oninput = () => mark(-1);
+$('form').onsubmit = event => { event.preventDefault(); run(true); };
+$('play').onclick = () => {
+  if (!playing && pos >= log.end) { pos = 0; show(true); }
+  setPlaying(!playing);
+};
+$('back').onclick = () => goTo(view.k - 1);
+$('next').onclick = () => goTo(view.k + 1);
+$('seek').oninput = () => log && goTo(Number($('seek').value));
+$('file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    load(await file.text(), '');
+    $('message').textContent = `Đang xem lại log đã lưu: ${file.name}`;
+    mark(-1);
+  } catch (error) { $('message').textContent = error.message; }
+};
+fill(0);
+if (location.protocol === 'file:') {
+  $('run').disabled = true;
+  [...$('presets').children].forEach(b => b.disabled = true);
+  $('message').textContent = 'Trang đang mở trực tiếp từ file nên chỉ xem lại được log đã lưu. Muốn chạy chương trình C, dùng "make demo-ui" trong WSL.';
+} else run(false);
+}
+</script>
+</body>
+</html>

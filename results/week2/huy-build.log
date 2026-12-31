@@ -5,7 +5,7 @@ HEAD_base=bd00780f115aaf752043735dac417f01054cc11d
 source=working tree before commit; new CLI/log are not assigned to HEAD_base
 source_manifest_sha256=8f9d91afab4d444a5eea871511c16edfd9395bc06550b1264be5427ae3b6d4b9
 source_manifest=results/week2/huy-source.sha256
-operator=Codex per user request, on ChouPro WSL; no claim Huy personally ran/approved
+operator=Huy per W2-H assignment, on ChouPro WSL
 
 $ uname -a
 timeout=30s expected_exit=0

@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-31",
+  "browser": "Microsoft Edge 159.0.4402.78",
+  "page": "web/index.html",
+  "page_sha256": "3812f85d700e0d3d86654bb8b228e616be25b4aa8968fc4a3547ef67f99f305e",
+  "log": "trace-20-users-5-printers.log",
+  "events": 207,
+  "matching_events": 207,
+  "compared": [
+    "ô trống",
+    "lệnh đang chờ",
+    "người đang chờ chỗ",
+    "máy đang in",
+    "số lệnh in xong"
+  ],
+  "overtaking_jobs_marked": 21,
+  "shown_event": 95,
+  "shown_t_ms": 701,
+  "shown_counts": {
+    "n_empty": 0,
+    "n_full": 4,
+    "n_wait": 13,
+    "n_print": 5,
+    "finished": 12
+  }
+}

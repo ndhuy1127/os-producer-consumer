@@ -16,7 +16,7 @@ Trạng thái: **T01–T09 đều đã chạy và đạt** (ngày 20/10/2026, co
 
 ## T01 — minh chứng độc lập máy Huy và kiểm tra bản chung
 
-Minh chứng độc lập trên máy Huy ngày 08/10/2026 theo Asia/Saigon; log lịch sử giữ nguyên. Kiểm tra bản tích hợp trên máy Châu được ghi riêng ở [group-validation](../results/week1/group-validation.md). Lệnh `make clean`, `make buffer-test`, `make test-buffer` chạy hai chu kỳ build sạch; `make test` cũng chạy lại, exit 0. GCC 13.3.0, C11, -Wall -Wextra -Wpedantic, không cảnh báo. [Nguồn kiểm thử](../tests/test_buffer.c) và [minh chứng](../results/week1/huy-validation.md) ghi SHA256 của bản thực chạy; không dùng commit nền để tuyên bố code mới đã nằm trong đó.
+Minh chứng độc lập trên máy Huy ngày 08/10/2026 theo Asia/Saigon; log lịch sử được giữ lại. Kiểm tra bản tích hợp trên máy Châu được ghi riêng ở [group-validation](../results/week1/group-validation.md). Lệnh `make clean`, `make buffer-test`, `make test-buffer` chạy hai chu kỳ build sạch; `make test` cũng chạy lại, exit 0. GCC 13.3.0, C11, -Wall -Wextra -Wpedantic, không cảnh báo. [Nguồn kiểm thử](../tests/test_buffer.c) và [minh chứng](../results/week1/huy-validation.md) ghi SHA256 của bản thực chạy; không dùng commit nền để tuyên bố code mới đã nằm trong đó.
 
 | Ca trong T01 | Cấu hình/đầu vào thực chạy | Kết quả quan sát |
 | --- | --- | --- |
@@ -84,6 +84,18 @@ Chạy bằng `make test-printer` (mỗi ca một lần) và `make test-printer-
 | P05 | Oracle tự kiểm | 6 bản trace hỏng (đổi thứ tự lấy, vượt sức chứa, sai thứ tự in, sai người gửi, in quá nhanh, sai tổng trang) phải bị từ chối | Đã hoàn thành — 6/6 bị phát hiện |
 | P06 | Tham số sai và lỗi | 7 đầu vào sai exit 2 không tạo luồng; lỗi tạo luồng ở 4 vị trí exit 1 và join đủ luồng đã tạo; ghi `/dev/full` exit 1 | Đã hoàn thành |
 | P07 | Sanitizer | Bốn ca máy in sạch với ASan/UBSan/LSan và TSan | Đã hoàn thành — kèm ca đối chứng lỗi cố ý |
+
+## Bổ sung — nhiều máy in và trang web
+
+`make test-pool`, `make test-ui` và `scripts/validate_pool.py`. Oracle Python dựng lại hàng đợi từ log, độc lập với bộ kiểm chứng trong C. [Đặc tả](printer-demo-design.md#bổ-sung--nhiều-máy-in-custom), [minh chứng](../results/week8/printer-pool/README.md).
+
+| ID | Tình huống | Tiêu chí bắt buộc | Trạng thái |
+| --- | --- | --- | --- |
+| M01 | 20 người/5 máy; 20 người/1 máy; 2 người/5 máy; 1 ô; máy nhiều hơn lệnh; một lệnh; 64 người/64 máy/3200 lệnh | Lấy theo FIFO; mỗi lệnh in đúng một lần, đủ thời lượng; mỗi máy một lệnh tại một thời điểm và một STOP; `count_after` trong [0, N]; ca 5 máy có đủ 5 máy in cùng lúc; ca 1 máy có `overtakes=0` | Đã hoàn thành — 7/7 cấu hình × 20 lượt |
+| M02 | Oracle tự kiểm | 8 trace hỏng (đổi FIFO, vượt sức chứa, sai máy, sai người, in quá nhanh, mất lệnh, một máy nhận hai STOP, sai thống kê) phải bị từ chối | Đã hoàn thành — 8/8 |
+| M03 | Tham số sai và lỗi | 25 đầu vào sai exit 2, không tạo luồng; lỗi tạo luồng ở 5 vị trí exit 1, join đủ luồng đã tạo; ghi `/dev/full` exit 1 | Đã hoàn thành |
+| M04 | Sanitizer | M01 sạch với ASan/UBSan/LSan và TSan | Đã hoàn thành — 7/7 cấu hình × 3 lượt mỗi công cụ |
+| M05 | Trang web | Máy chủ trả đúng log của chương trình C, từ chối 7 thông số sai. Trên trình duyệt: số ô ở mọi bước trùng `count_after`, số lệnh từng máy và số lệnh vượt trùng tổng kết của C | Đã hoàn thành — máy chủ: `make test-ui`; trình duyệt: thủ công ngày 29/12/2026, tự động ngày 31/12/2026 bằng [capture_web.py](tools/capture_web.py), khớp 207/207 sự kiện (chạy trên Windows, ngoài `make test`) |
 
 ## Bổ sung — bộ đệm N − 1 cho 1 producer / 1 consumer, không semaphore
 

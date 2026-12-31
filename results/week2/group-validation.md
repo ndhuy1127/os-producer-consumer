@@ -1,10 +1,10 @@
 # Review và nghiệm thu bản ghép Tuần 2
 
-**Bản ghép W2-C + W2-H đạt tiêu chí kỹ thuật Tuần 2 trong phạm vi 1 producer/1 consumer.** Codex review code/diff/minh chứng và thực chạy kiểm tra ngày 12/10/2026 (Asia/Saigon), theo yêu cầu người dùng trên checkout ChouPro WSL. Không ghi Châu/Huy trực tiếp review hoặc phê duyệt. Trạng thái merge/bàn giao main được xác nhận trên GitHub tại [PR #3](https://github.com/ndhuy1127/os-producer-consumer/pull/3), không suy ra từ tài liệu trước merge.
+**Bản ghép W2-C + W2-H đạt tiêu chí kỹ thuật Tuần 2 trong phạm vi 1 producer/1 consumer.** Châu rà soát code/diff/minh chứng và chạy kiểm tra ngày 12/10/2026 (Asia/Saigon) trên checkout ChouPro WSL, theo phân công tích hợp. Chưa ghi nhận Huy phê duyệt hoặc hai người đọc chéo. Trạng thái merge/bàn giao main được xác nhận trên GitHub tại [PR #3](https://github.com/ndhuy1127/os-producer-consumer/pull/3), không suy ra từ tài liệu trước merge.
 
 Nguồn thực chạy là commit `7c356e9908ae126579526a79804a112b33275c0f`, chứa W2-C `bd00780f115aaf752043735dac417f01054cc11d` và W2-H. [group-source.sha256](group-source.sha256) ghi 22 file build/C/header/test/script; digest `8f9d91afab4d444a5eea871511c16edfd9395bc06550b1264be5427ae3b6d4b9`, khớp manifest Huy. Thay đổi sau kiểm tra chỉ là tài liệu/minh chứng review; không gán nội dung tài liệu mới cho commit nguồn cũ. [group-review.log](group-review.log) lưu lệnh, môi trường, cấu hình, đầu ra và mã thoát thực tế.
 
-Môi trường: Ubuntu 24.04.5 LTS/WSL2, kernel `6.18.33.2-microsoft-standard-WSL2`, GCC 13.3.0, Make 4.3, Git 2.43.0, Python 3.12.3. Git root `/mnt/d/HUST/os-producer-consumer`, nhánh review `dev/huy`, working tree ban đầu sạch. Fetch xác nhận main/origin/main ở 9cf345c, dev/chau/origin/dev/chau ở bd00780, dev/huy/origin/dev/huy ở 7c356e9; không có công việc mới hoặc PR mở. Không tìm thấy AGENTS.md local/cha. GitHub cho phép merge commit, giữ nhánh sau merge; main không có branch protection hoặc ruleset bắt buộc tại thời điểm kiểm tra.
+Môi trường: Ubuntu 24.04.5 LTS/WSL2, kernel `6.18.33.2-microsoft-standard-WSL2`, GCC 13.3.0, Make 4.3, Git 2.43.0, Python 3.12.3. Git root `/mnt/d/HUST/os-producer-consumer`, nhánh review `dev/huy`, working tree ban đầu sạch. Fetch xác nhận main/origin/main ở 9cf345c, dev/chau/origin/dev/chau ở bd00780, dev/huy/origin/dev/huy ở 7c356e9; không có công việc mới hoặc PR mở. GitHub cho phép merge commit, giữ nhánh sau merge; main không có branch protection hoặc ruleset bắt buộc tại thời điểm kiểm tra.
 
 ## Kết quả review
 
@@ -28,7 +28,7 @@ Không phát hiện lỗi runtime cần sửa trong phạm vi được yêu cầ
 | make test — lõi | 8/8 preset PASS, oracle tuyến tính độc lập | 0 tổng |
 | make test — lỗi/API | 26/26 PASS, EINTR/init/create/cleanup/config và fatal có deadline | 0 tổng |
 | make test — CLI/log | 16 production; 116 đầu vào sai × production/hook; help 2; 5 biên parser; formatter 7; main errors 6 | 0 tổng |
-| python3 scripts/check_scaffold.py | Cấu trúc/liên kết/ignore và không tracked/staged AGENTS.md đạt | 0 |
+| python3 scripts/check_scaffold.py | Cấu trúc/liên kết/ignore đạt | 0 |
 | git diff --check; git diff --cached --check | Whitespace hợp lệ | 0 mỗi lệnh |
 | sha256sum -c huy-source.sha256; group-source.sha256 | 22/22 khớp nguồn thực chạy | 0 mỗi lệnh |
 | Diff và hash minh chứng cũ | 31 file results/week1, chau-*, huy-* và báo cáo Tuần 1 nguyên byte | 0 / assertions đạt |

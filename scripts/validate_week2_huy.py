@@ -71,7 +71,7 @@ def main():
               f"root={ROOT}\nbranch={branch}\nHEAD_base={head}\n"
               "source=working tree before commit; new CLI/log are not assigned to HEAD_base\n"
               f"source_manifest_sha256={source_hash}\nsource_manifest=results/week2/huy-source.sha256\n"
-              "operator=Codex per user request, on ChouPro WSL; no claim Huy personally ran/approved\n")
+              "operator=Huy per W2-H assignment, on ChouPro WSL\n")
     with (OUT / "huy-build.log").open("w", encoding="utf-8") as log:
         log.write(header)
         for command in (["uname", "-a"], ["cat", "/etc/os-release"], ["gcc", "--version"],

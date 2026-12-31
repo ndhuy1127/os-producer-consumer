@@ -63,6 +63,8 @@ Các mốc được báo bằng cơ chế đồng bộ của kịch bản, đặ
 
 Trong ca đầy, mốc đồng bộ có thể kéo dài thời gian từ bắt đầu đến kết thúc J01. Kiểm thử đối chiếu thứ tự sự kiện, số ô và ID. Thời lượng 200 ms/trang là độ trễ mô phỏng. Số lần thiếu quyền có thể thay đổi ngoài những sự kiện bắt buộc của từng kịch bản.
 
+Tuần 5 triển khai đường chạy `one` và giao diện đã chốt. Tuần 6 hoàn thiện sự kiện và nghiệm thu `empty`, `full`, kết thúc và hồi quy. Khi chạy, lưu lệnh thực tế, cấu hình, SHA nguồn, mã thoát và dấu vết để báo cáo Tuần 7 có thể đối chiếu.
+
 ## Bổ sung Tuần 7 — ca chạy tự do `free`
 
 Ba ca trên dùng mốc kịch bản để dấu vết tái lập được và khớp slide. Để cho thấy hàng đợi vẫn đúng khi không có điều phối nào ngoài semaphore, Tuần 7 thêm `--printer-demo free`. Ba người gửi được tạo cùng lúc sau máy in, mỗi người gửi ngay danh sách của mình (A = [J01, J04], B = [J02], C = [J03]) mà không chờ mốc nào. Máy in không chờ mốc.
@@ -73,4 +75,14 @@ Ba ca trên dùng mốc kịch bản để dấu vết tái lập được và k
 
 Bộ kiểm chứng trong `printer_demo.c` ghi thứ tự vào hàng thực tế rồi đối chiếu lượt lấy, bắt đầu và kết thúc in với thứ tự đó. Với `one`, `empty`, `full`, thứ tự này còn phải là J01, J02, J03, J04. Kết quả 20 lượt ở [minh chứng Tuần 7](../results/week7/README.md#chạy-lặp-máy-in).
 
-Tuần 5 triển khai đường chạy `one` và giao diện đã chốt. Tuần 6 hoàn thiện sự kiện và nghiệm thu `empty`, `full`, kết thúc và hồi quy. Khi chạy, lưu lệnh thực tế, cấu hình, SHA nguồn, mã thoát và dấu vết để báo cáo Tuần 7 có thể đối chiếu.
+## Bổ sung — nhiều máy in `custom`
+
+Trả lời câu hỏi của thầy ở buổi báo cáo giữa kỳ (Huy báo lại): mô phỏng sẽ thế nào nếu có, ví dụ, 5 máy in và 20 người dùng. `--printer-demo custom` cho chọn số người dùng, số máy in, số ô chờ và khối lượng in. Bốn ca ở trên giữ nguyên mã và dấu vết.
+
+- **Đồng bộ:** mỗi người dùng là một producer, mỗi máy in là một consumer, dùng nguyên `pc_queue` với `empty`/`full`/`guard`. Có nhiều luồng cùng thêm và cùng lấy nên vẫn cần `guard`, khác với trường hợp 1 producer/1 consumer ở [design.md §12](design.md#12-phương-án-n--1-cho-1-producer--1-consumer-không-semaphore). Không có mốc kịch bản.
+- **Dữ liệu:** người dùng thứ u gửi J lệnh theo thứ tự, mỗi lệnh 1..X trang, trước mỗi lệnh nghỉ 0..G ms. `--seed` cố định số trang và thời gian nghỉ; thứ tự luồng vẫn do bộ lập lịch quyết định.
+- **Kết thúc:** main join hết người dùng rồi gửi một STOP cho mỗi máy in. FIFO bảo đảm mọi lệnh ra trước STOP; mỗi máy dừng sau đúng một STOP.
+- **FIFO:** lệnh được **lấy** theo đúng thứ tự vào hàng. Thứ tự **in xong** có thể khác vì các máy in song song và số trang khác nhau. `overtakes` đếm số lệnh in xong khi còn một lệnh vào hàng sớm hơn chưa xong; với một máy in, số này luôn bằng 0.
+- **Dấu vết:** như trên, thêm `printer=M<số>`; mã lệnh `J001…`, người dùng `U01…`. `WAIT_SLOT` với `id=-` là main chờ chỗ để gửi STOP.
+
+Bộ kiểm chứng trong [printer_pool.c](../src/printer_pool.c) dựng lại dấu vết sau khi join: thứ tự lấy trùng thứ tự vào, mỗi người gửi đủ và đúng thứ tự, mỗi máy chỉ giữ một lệnh, `count_after` trong [0, N], mỗi máy một STOP, tổng tài liệu/trang khớp bộ đếm của từng luồng, cuối cùng 0 ô. [Ca kiểm thử](test-plan.md#bổ-sung--nhiều-máy-in-và-trang-web), [minh chứng](../results/week8/printer-pool/README.md).

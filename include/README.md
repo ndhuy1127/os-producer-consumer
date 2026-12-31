@@ -7,6 +7,7 @@
 | [pc.h](pc.h) | Giới hạn chung (`PC_MAX_*`), cấu hình, bản ghi thao tác (có `actor_index`), tổng kết (có số liệu theo từng luồng), `pc_run`, `pc_result_destroy` |
 | [cli.h](cli.h) | `cli_parse`, `cli_print_help`, `struct cli_options` |
 | [printer_demo.h](printer_demo.h) | Kịch bản máy in và hàm chạy, in dấu vết |
+| [printer_pool.h](printer_pool.h) | `struct pool_config`, giới hạn `POOL_MAX_*` và `printer_pool_run` cho ca nhiều máy in |
 | [runtime_log.h](runtime_log.h) | `runtime_log_result`: mượn kết quả sau `pc_run` để in, không sở hữu bộ nhớ |
 | [spsc_ring.h](spsc_ring.h) | Bộ đệm N − 1 cho 1 producer/1 consumer không semaphore: `spsc_ring_*`, `spsc_run`, giới hạn `SPSC_*` |
 

@@ -1,12 +1,14 @@
 """Build the final report (HUST layout of the Week 3 report) as .docx and .pdf.
 
     python docs/tools/build_figures.py   # once, figures into docs/tools/build/figures
+    python docs/tools/capture_web.py     # once, screenshot of the web page
     python docs/tools/build_report.py    # Windows with Microsoft Word for TOC update and PDF
 
 The cover, front matter, styles, headers/footers and section layout come from
 docs/bao-cao-tuan-3/Bao-cao-tien-do-Tuan-3.docx; the body is rebuilt here. Run
 numbers come from results/week7 (and results/week8 once it exists) through
-evidence.py; those of the N - 1 variant come from results/week8/n-minus-1.
+evidence.py; those of the N - 1 variant come from results/week8/n-minus-1 and
+those of the several-printers mode from results/week8/printer-pool.
 """
 
 import copy
@@ -33,6 +35,7 @@ DOCX = os.path.join(OUT_DIR, "Bao-cao-cuoi-ky.docx")
 FIGURES = os.path.join(os.path.dirname(__file__), "build", "figures")
 WEEK8 = os.path.join(ROOT, "results", "week8", "summary.json")
 N_MINUS_1 = os.path.join(ROOT, "results", "week8", "n-minus-1")
+WEB_CHECK = os.path.join(ev.POOL, "web-check.json")
 TEXT_WIDTH = 9071  # twips: A4 21 cm minus 3 cm left and 2 cm right margins
 
 SUMMARY = ev.summary()
@@ -91,6 +94,21 @@ def set_text(paragraph, value):
         paragraph.remove(extra)
 
 
+def rows_kept_with_next(rows, widths, size):
+    """Row indexes that must stay on the page of the row below.
+
+    A short table is never split. A longer one may be, but not so that a single
+    row is left alone at the bottom or the top of a page."""
+    line_pt, char_twips = size / 2 * 1.27, size / 2 * 9.2  # Times New Roman, line spacing 264/240
+    height = 0
+    for row in rows:
+        lines = max(sum(-(-max(len(part), 1) * char_twips // (width - 160)) for part in str(value).split("\n"))
+                    for value, width in zip(row, widths))
+        height += lines * line_pt + 4
+    last = len(rows) - 1
+    return set(range(last)) if height < 300 else {0, 1, last - 1}
+
+
 class Report:
     def __init__(self):
         self.doc = Document(TEMPLATE)
@@ -105,7 +123,14 @@ class Report:
         children = list(self.body)
         cover, preface, sect = children[:15], children[15:20], children[27]
         set_text(cover[4], "BÁO CÁO BÀI TẬP LỚN")
-        set_text(cover[7], "Luồng POSIX và semaphore trên Linux · Ứng dụng mô phỏng hàng đợi máy in")
+        set_text(cover[6], "Đề tài: Xây dựng chương trình giải quyết bài toán Người sản xuất – Người tiêu thụ "
+                           "với bộ đệm giới hạn bằng luồng và semaphore trên Linux")
+        set_text(cover[7], "Ứng dụng minh họa: mô phỏng hàng đợi máy in dùng chung")
+        for node in cover[10].iter(qn("w:t")):  # the template has no space after "TS."
+            if node.text == ".":
+                node.text = ". "
+                node.set(qn("xml:space"), "preserve")
+        cover[12].find(qn("w:pPr")).find(qn("w:spacing")).set(qn("w:before"), "900")  # the topic takes two lines
         set_text(cover[13], "Hà Nội, 12 – 2026")
         texts = [
             "Bài toán Người sản xuất – Người tiêu thụ là ví dụ kinh điển về đồng bộ hóa trong hệ điều hành: "
@@ -115,10 +140,11 @@ class Report:
             "Trong bài tập lớn này, nhóm xây dựng bằng ngôn ngữ C trên Linux (Ubuntu trong WSL2) một chương trình "
             "dòng lệnh giải bài toán với nhiều luồng sản xuất và tiêu thụ, đồng bộ bằng POSIX semaphore, rồi dùng "
             "chính hàng đợi đó cho một ứng dụng minh họa: ba người dùng gửi tài liệu tới một máy in dùng chung qua "
-            "hàng đợi hai ô. Báo cáo trình bày bài toán và kế hoạch 8 tuần, cơ sở lý thuyết, thiết kế chương trình, "
-            "mô phỏng hàng đợi máy in, phương pháp kiểm chứng và kết quả kiểm thử, cùng phương án một producer – "
-            "một consumer không dùng semaphore mà nhóm bổ sung theo góp ý ở buổi báo cáo giữa kỳ. Số liệu kiểm thử trong báo cáo "
-            "lấy từ các log được lưu trong kho mã nguồn của đề tài.",
+            "hàng đợi hai ô. Theo góp ý của thầy ở buổi báo cáo giữa kỳ, nhóm bổ sung phương án một producer, một "
+            "consumer không dùng semaphore và phần mô phỏng nhiều máy in, ví dụ 5 máy in phục vụ 20 người dùng. Báo "
+            "cáo trình bày bài toán và kế hoạch 8 tuần, cơ sở lý thuyết, thiết kế chương trình, mô phỏng hàng đợi máy "
+            "in, phương pháp kiểm chứng và kết quả kiểm thử. Số liệu kiểm thử trong báo cáo lấy từ các log được lưu "
+            "trong kho mã nguồn của đề tài.",
             "Chúng em xin cảm ơn thầy Nguyễn Quang Minh đã hướng dẫn trong suốt quá trình thực hiện. Do thời gian "
             "và kiến thức còn hạn chế, báo cáo không tránh khỏi thiếu sót; chúng em rất mong nhận được góp ý của thầy.",
         ]
@@ -135,6 +161,7 @@ class Report:
         for mark in heading.findall(qn("w:bookmarkStart")) + heading.findall(qn("w:bookmarkEnd")):
             heading.remove(mark)
         set_text(heading, "DANH MỤC TỪ VIẾT TẮT VÀ KÝ HIỆU")
+        heading.find(qn("w:pPr")).insert(0, element("<w:p><w:keepNext/></w:p>")[0])  # stays with its table
         sect.addprevious(heading)
         rows = [["Từ viết tắt / ký hiệu", "Ý nghĩa"],
                 ["ASan", "AddressSanitizer – công cụ phát hiện lỗi truy cập bộ nhớ khi chạy"],
@@ -148,9 +175,15 @@ class Report:
                 ["DATA, STOP", "Phần tử dữ liệu; phần tử báo dừng cho consumer"],
                 ["N, P, C, K", "Sức chứa bộ đệm; số producer; số consumer; số phần tử mỗi producer tạo"],
                 ["Dp, Dc", "Độ trễ mô phỏng (ms) sau mỗi thao tác của producer, consumer"],
-                ["empty, full, guard", "Semaphore đếm chỗ trống, đếm phần tử, và semaphore nhị phân bảo vệ bộ đệm"]]
+                ["empty, full, guard", "Semaphore đếm chỗ trống, đếm phần tử và bảo vệ bộ đệm"]]
         sect.addprevious(self.table_element(rows, [4.0, 12.0], ["l", "l"]))
-        sect.addprevious(element('<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>'))
+        # The section break is an empty paragraph: 1 pt high, or a full page of tables leaves a blank page.
+        properties = sect.find(qn("w:pPr"))
+        for spacing in properties.findall(qn("w:spacing")):
+            properties.remove(spacing)
+        spacing = element('<w:p><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:p>')[0]
+        successors = {qn(f"w:{name}") for name in ("ind", "contextualSpacing", "jc", "outlineLvl", "rPr", "sectPr")}
+        next(child for child in properties if child.tag in successors).addprevious(spacing)
 
     # ---------------------------------------------------------- blocks
     def append(self, item):
@@ -181,7 +214,7 @@ class Report:
                                 '<w:numId w:val="2"/></w:numPr><w:spacing w:after="60" w:line="300" '
                                 f'w:lineRule="auto"/><w:jc w:val="both"/></w:pPr>{runs_xml(item)}</w:p>'))
 
-    def code(self, lines):
+    def code(self, lines, size=19):
         for index, line in enumerate(lines):
             last = index == len(lines) - 1
             keep = "" if last else "<w:keepNext/>"
@@ -190,7 +223,7 @@ class Report:
             self.append(element(
                 f'<w:p><w:pPr>{keep}<w:keepLines/><w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/>'
                 f'<w:spacing w:before="{before}" w:after="{after}" w:line="240" w:lineRule="auto"/>'
-                f'<w:ind w:left="284" w:right="284"/></w:pPr>{run_xml(line, code=True, size=19)}</w:p>'))
+                f'<w:ind w:left="284" w:right="284"/></w:pPr>{run_xml(line, code=True, size=size)}</w:p>'))
 
     def caption(self, kind, title):
         if kind == "Hình":
@@ -218,13 +251,14 @@ class Report:
     def table(self, title, rows, widths_cm, align=None, fills=None, size=21):
         label = self.caption("Bảng", title)
         self.append(self.table_element(rows, widths_cm, align, fills, size))
-        self.append(element('<w:p><w:pPr><w:spacing w:after="60"/></w:pPr></w:p>'))
+        self.append(element('<w:p><w:pPr><w:spacing w:after="0" w:line="180" w:lineRule="exact"/></w:pPr></w:p>'))
         return label
 
     def table_element(self, rows, widths_cm, align=None, fills=None, size=21):
         total = sum(widths_cm)
         widths = [round(TEXT_WIDTH * width / total) for width in widths_cm]
         widths[-1] += TEXT_WIDTH - sum(widths)
+        kept = rows_kept_with_next(rows, widths, size)
         align = align or ["l"] * len(widths)
         grid = "".join(f'<w:gridCol w:w="{width}"/>' for width in widths)
         body = []
@@ -236,8 +270,9 @@ class Report:
                 fill = "D9E2F3" if header else row_fill
                 shade = f'<w:shd w:val="clear" w:color="auto" w:fill="{fill}"/>' if fill else ""
                 jc = "center" if header or align[col] == "c" else ("right" if align[col] == "r" else "left")
+                keep = "<w:keepNext/>" if row_index in kept else ""
                 paragraphs = "".join(
-                    f'<w:p><w:pPr><w:spacing w:after="0" w:line="264" w:lineRule="auto"/><w:jc w:val="{jc}"/>'
+                    f'<w:p><w:pPr>{keep}<w:spacing w:after="0" w:line="264" w:lineRule="auto"/><w:jc w:val="{jc}"/>'
                     f'</w:pPr>{runs_xml(line, size=size, bold=header)}</w:p>' for line in str(value).split("\n"))
                 cells.append(f'<w:tc><w:tcPr><w:tcW w:w="{width}" w:type="dxa"/>{shade}<w:tcMar>'
                              '<w:top w:w="40" w:type="dxa"/><w:left w:w="80" w:type="dxa"/>'
@@ -257,6 +292,18 @@ class Report:
     def reference(self, number, before, title, after):
         self.append(element(f'<w:p><w:pPr><w:spacing w:after="80"/><w:ind w:left="567" w:hanging="567"/></w:pPr>'
                             f'{run_xml(f"[{number}] {before}")}{run_xml(title, italic=True)}{run_xml(after)}</w:p>'))
+
+
+def enqueue_source():
+    """pc_queue_enqueue as it stands in src/pc_queue.c, with the failed-push branch folded."""
+    with open(os.path.join(ROOT, "src", "pc_queue.c"), encoding="utf-8") as handle:
+        source = handle.read()
+    start = source.index("void pc_queue_enqueue(")
+    body = source[start:source.index("\n}\n", start) + 2]
+    folded, count = re.subn(r"(    if \(error != BUFFER_OK\) \{)\n.*?\n    \}\n",
+                            r"\1 /* trả lại quyền, báo lỗi, dừng */ }\n", body, flags=re.S)
+    assert count == 1, "the failed-push branch moved"
+    return folded.splitlines()
 
 
 # -------------------------------------------------------------- content
@@ -296,7 +343,8 @@ def chapter1(r):
     r.p("Để bài toán gần với thực tế, nhóm dùng lại hàng đợi đồng bộ cho một mô phỏng hàng đợi máy in (Hình 1.2). "
         "Ba người gửi A, B, C đóng vai producer, một máy in đóng vai consumer, hàng đợi chỉ có hai ô chờ. Mỗi lệnh "
         "in mang mã lệnh, người gửi, tên tệp và số trang; máy in từng lệnh trong 200 ms × số trang. Khi hai ô đã "
-        "đầy, người gửi tiếp theo phải chờ; khi hàng rỗng, máy in chờ lệnh. Chi tiết mô hình và kết quả ở Chương 4.")
+        "đầy, người gửi tiếp theo phải chờ; khi hàng rỗng, máy in chờ lệnh. Chi tiết mô hình và kết quả ở Chương 4; "
+        "phần mở rộng với nhiều máy in, ví dụ 5 máy in và 20 người dùng, ở mục 4.7.")
     r.figure("fig-printer-model", 16, "Mô phỏng hàng đợi máy in: 3 người gửi, hàng đợi 2 ô, 1 máy in")
 
     r.h2("1.4. Kế hoạch 8 tuần và phân công")
@@ -329,8 +377,9 @@ def chapter1(r):
     r.p("Chương trình được phát triển và kiểm thử trên Ubuntu 24.04 chạy trong WSL2 (nhân Linux 6.18, x86_64), "
         "với GCC 13.3.0 (chuẩn C11, các tùy chọn `-Wall -Wextra -Wpedantic` và `-pthread`), GNU Make 4.3 và "
         "Python 3.12.3 cho các script kiểm thử. Lệnh `make` biên dịch chương trình; `make test` chạy toàn bộ bộ "
-        "kiểm thử hồi quy; `make test-stress` và `make test-printer-stress` chạy lặp; `make dist` tạo gói mã nguồn "
-        "để nộp. Mã nguồn được quản lý bằng Git trên GitHub [9].")
+        "kiểm thử hồi quy; `make test-stress` và `make test-printer-stress` chạy lặp; `make demo-ui` mở trang web "
+        "phát lại log của phần nhiều máy in; `make dist` tạo gói mã nguồn để nộp. Mã nguồn được quản lý bằng Git "
+        "trên GitHub [9].")
 
 
 def chapter2(r):
@@ -367,16 +416,14 @@ def chapter2(r):
         "chương trình.")
     r.table("Các lời gọi POSIX dùng trong chương trình", [
         ["Lời gọi", "Tác dụng", "Cách chương trình dùng"],
-        ["`sem_init(&s, 0, v)`", "Khởi tạo semaphore không tên giá trị v, dùng giữa các luồng [2]",
-         "empty = N, full = 0, guard = 1"],
-        ["`sem_wait(&s)`", "Giảm 1; chặn khi giá trị bằng 0; có thể trả EINTR [3]", "Thử lại khi gặp EINTR"],
-        ["`sem_trywait(&s)`", "Như sem_wait nhưng trả EAGAIN thay vì chặn [3]",
-         "Thử trước để ghi nhận sự kiện thiếu quyền"],
-        ["`sem_post(&s)`", "Tăng 1; đánh thức một luồng đang chờ nếu có [4]", "Trả guard, cấp full hoặc empty"],
-        ["`sem_destroy(&s)`", "Hủy semaphore khi không còn luồng chờ", "Chỉ gọi sau khi đã join mọi luồng"],
-        ["`pthread_create`, `pthread_join`", "Tạo luồng; chờ luồng kết thúc [5], [6]",
-         "Tạo C consumer, P producer; join đủ trước khi giải phóng"],
-    ], [4.4, 6.2, 5.4])
+        ["`sem_init(&s, 0, v)`", "Khởi tạo semaphore, giá trị đầu là v [2]", "empty = N, full = 0, guard = 1"],
+        ["`sem_wait(&s)`", "Giảm 1; chặn nếu giá trị đang là 0 [3]", "Gọi lại khi gặp EINTR"],
+        ["`sem_trywait(&s)`", "Không chặn: trả EAGAIN khi bằng 0 [3]", "Thử trước để ghi sự kiện chờ"],
+        ["`sem_post(&s)`", "Tăng 1; đánh thức luồng đang chờ [4]", "Trả guard, cấp full hoặc empty"],
+        ["`sem_destroy(&s)`", "Hủy semaphore khi không còn luồng chờ", "Chỉ gọi sau khi join mọi luồng"],
+        ["`pthread_create`", "Tạo luồng mới chạy một hàm [5]", "Tạo C consumer rồi P producer"],
+        ["`pthread_join`", "Chờ một luồng kết thúc [6]", "Join đủ trước khi giải phóng"],
+    ], [3.9, 6.8, 5.3])
 
     r.h2("2.4. Lời giải bài toán bộ đệm giới hạn bằng semaphore")
     r.p("Lời giải kinh điển dùng hai semaphore đếm: `empty` đếm số chỗ trống, khởi tạo bằng N, và `full` đếm số phần "
@@ -395,7 +442,7 @@ def chapter2(r):
          "Producer ngủ khi giữ mutex; consumer không vào được để tạo chỗ trống: bế tắc"],
         ["Khóa bên trong (đúng)", "wait(empty) → wait(mutex) → ghi → post(mutex) → post(full)",
          "Producer ngủ khi chưa giữ mutex; consumer lấy phần tử, post(empty) đánh thức producer"],
-    ], [3.4, 6.6, 6.0])
+    ], [3.3, 5.7, 7.0])
 
     r.h2("2.5. Kết thúc các luồng tiêu thụ")
     r.p("Consumer không biết trước khi nào dữ liệu hết. Nếu dùng một biến cờ “đã xong”, consumer đang ngủ trong "
@@ -410,8 +457,9 @@ def chapter3(r):
     r.h2("3.1. Kiến trúc tổng thể")
     r.p("Chương trình gồm các mô-đun có trách nhiệm tách biệt như Hình 3.1 và Bảng 3.1. Điểm quan trọng của thiết "
         "kế là bộ đệm (`buffer.c`) chỉ là hàng đợi tuần tự, không tự khóa; toàn bộ việc đồng bộ nằm ở `pc_queue.c`. "
-        "Cả chế độ Producer–Consumer tổng quát (`pc.c`) lẫn mô phỏng máy in (`printer_demo.c`) dùng chung hàng đợi "
-        "đồng bộ này, nên phần mô phỏng không viết lại cơ chế đồng bộ.")
+        "Ba chế độ chạy, gồm Producer–Consumer tổng quát (`pc.c`), mô phỏng một máy in (`printer_demo.c`) và mô "
+        "phỏng nhiều máy in (`printer_pool.c`), dùng chung hàng đợi đồng bộ này, nên các phần mô phỏng không viết lại "
+        "cơ chế đồng bộ.")
     r.figure("fig-architecture", 13, "Kiến trúc mô-đun của chương trình")
     r.table("Các mô-đun của chương trình", [
         ["Mô-đun", "Vai trò"],
@@ -419,11 +467,15 @@ def chapter3(r):
         ["`src/cli.c`", "Chuyển đổi và kiểm tra giới hạn tham số; báo lỗi trước khi tạo luồng"],
         ["`src/pc_queue.c`", "Hàng đợi đồng bộ: ba semaphore, enqueue/dequeue, bản ghi thao tác chụp trong guard"],
         ["`src/pc.c`", "Chế độ tổng quát: P producer, C consumer, C phần tử STOP, tự kiểm chứng sau join"],
-        ["`src/printer_demo.c`", "Mô phỏng máy in: 3 người gửi, 1 máy in, dấu vết sự kiện, tự kiểm chứng"],
+        ["`src/printer_demo.c`", "Mô phỏng một máy in: 3 người gửi, bốn kịch bản, dấu vết sự kiện, tự kiểm chứng"],
+        ["`src/printer_pool.c`", "Mô phỏng nhiều máy in: 1–64 người dùng, 1–64 máy in chạy tự do; dấu vết và bộ kiểm "
+                                 "chứng riêng (mục 4.7)"],
         ["`src/buffer.c`", "Bộ đệm vòng tuần tự: khởi tạo, thêm, lấy, hủy; không tự khóa"],
         ["`src/runtime_log.c`", "Định dạng log từng thao tác và tổng kết sau khi các luồng đã join"],
         ["`tests/`, `scripts/`", "Kiểm thử bộ đệm, lõi, tiêm lỗi; oracle Python dựng lại hàng đợi từ log; chạy lặp; "
                                  "sanitizer"],
+        ["`web/index.html`", "Trang web phát lại log của phần nhiều máy in; `scripts/demo_server.py` gọi chương trình "
+                             "C và trả nguyên output"],
     ], [4.2, 11.8])
     r.p("Luồng xử lý của main: đọc và kiểm tra tham số → khởi tạo bộ đệm và semaphore → tạo C consumer rồi P "
         "producer → chờ các producer kết thúc → gửi tín hiệu dừng → chờ các consumer → tự kiểm chứng → in log và "
@@ -454,6 +506,11 @@ def chapter3(r):
     ], [2.6, 2.4, 11.0], ["c", "c", "l"])
     r.figure("fig-semaphore-flow", 16, "Trình tự thao tác semaphore của producer và consumer "
                                        "(khối đỏ nhạt là vùng giữ guard)")
+    r.p("Đoạn mã dưới đây trích từ `src/pc_queue.c`, chỉ rút gọn nhánh báo lỗi. `take_permission` thử `sem_trywait` "
+        "trước rồi mới gọi `sem_wait` (mục 3.6), `take_guard` gọi `sem_wait` trên guard và `post_checked` gọi "
+        "`sem_post`; cả ba đều kiểm tra mã lỗi. Hàm `pc_queue_dequeue` đối xứng, đổi vai trò empty và full.",
+        keep_next=True)
+    r.code(enqueue_source(), size=16)
     r.h3("a) Thứ tự chờ và bế tắc")
     r.p("Cả hai phía đều lấy quyền empty/full trước, chỉ vào vùng găng khi chắc chắn thao tác thực hiện được, và trả "
         "guard trước khi báo cho phía bên kia. Đây là cách đặt khóa “bên trong” ở Bảng 2.2; đảo thứ tự wait(guard) "
@@ -493,17 +550,9 @@ def chapter3(r):
         "bộ đệm.",
         "Nếu C > N, main đưa STOP vào dần khi consumer giải phóng chỗ; bộ đệm không cần chứa cùng lúc C phần tử STOP.",
     ])
-    r.p("Giả mã của hàng đợi đồng bộ và ba loại luồng trong lần chạy bình thường:", keep_next=True)
+    r.p("Giả mã của ba loại luồng trong lần chạy bình thường, với `enqueue` và `dequeue` là hai thao tác ở mục 3.3:",
+        keep_next=True)
     r.code([
-        "enqueue(item):              // producer và main dùng chung",
-        "    wait(empty)             // chờ quyền chỗ trống, chưa giữ guard",
-        "    wait(guard); buffer_push(item); ghi bản ghi; post(guard)",
-        "    post(full)",
-        "dequeue():",
-        "    wait(full)              // chờ quyền phần tử, chưa giữ guard",
-        "    wait(guard); item = buffer_pop(); ghi bản ghi; post(guard)",
-        "    post(empty)             // STOP cũng trả lại chỗ",
-        "    return item",
         "producer(p):  for j = 0 .. K-1: enqueue(DATA(id = p*K + j)); delay(Dp)",
         "consumer(c):  loop: item = dequeue()",
         "                    if item là STOP: return",
@@ -644,12 +693,13 @@ def chapter4(r):
     r.p("Một dòng dấu vết và dòng tổng kết của ca hàng đợi đầy có dạng (ngắt dòng để vừa trang):", keep_next=True)
     raw = TRACES["full"][0]
     sample = next(line for line in raw if "event=ENQUEUE id=J04" in line)
-    r.code(wrap(sample) + wrap(TRACES["full"][2]))
+    r.code(wrap(sample, 78) + wrap(TRACES["full"][2], 78))
 
     r.h2("4.3. Các kịch bản và tiêu chí đạt")
-    r.p("Giao diện `--printer-demo one|empty|full|free` chọn một kịch bản; tùy chọn này không đi kèm tham số nào "
+    r.p("Giao diện `--printer-demo one|empty|full|free` chọn một trong bốn kịch bản cố định, không đi kèm tham số nào "
         "khác. Ba kịch bản `one`, `empty`, `full` dùng mốc điều phối để dấu vết tái lập được; kịch bản `free` không "
-        "có mốc nào, chỉ semaphore điều phối (Bảng 4.3).")
+        "có mốc nào, chỉ semaphore điều phối (Bảng 4.3). Ca `custom`, cho chọn số người dùng và số máy in, được trình "
+        "bày ở mục 4.7.")
     r.table("Các kịch bản mô phỏng và tiêu chí đạt", [
         ["Kịch bản", "Điều phối", "Tiêu chí đạt"],
         ["`one`", "Chỉ A gửi J01", "J01 đủ siêu dữ liệu, in đúng một lần; 1 tài liệu/8 trang; 1 STOP; cuối 0 ô"],
@@ -726,6 +776,80 @@ def chapter4(r):
     r.p(f"Lượt có lưu dấu vết đầy đủ (Hình 4.4) có thứ tự vào hàng {owners}{waits_text}. Máy in đúng thứ tự đó: "
         f"{order}, in xong {times}.")
     r.figure("fig-timeline-free", 16, "Dòng thời gian một lượt chạy tự do (--printer-demo free)")
+    several_printers(r)
+
+
+def several_printers(r):
+    """Section 4.7, built from the three logs saved by scripts/validate_pool.py."""
+    traces = {name: ev.pool_trace(name) for name in ev.POOL_TRACES}
+    main = traces["20-users-5-printers"]
+    config, summary = main["config"], main["summary"]
+    assert (config["users"], config["printers"], config["slots"], config["page_ms"]) == (20, 5, 4, 100)
+    full, _ = ev.queue_shares(main)
+    end = main["events"][-1]["t_ms"]
+    blocked = max(count for _, count in ev.waiting_users(main["events"]))
+    web = web_check()
+    shown = web["shown_counts"]
+
+    r.h2("4.7. Nhiều người dùng và nhiều máy in")
+    r.p("Ở buổi báo cáo giữa kỳ, thầy đặt câu hỏi: nếu có, ví dụ, 5 máy in và 20 người sử dụng thì mô phỏng sẽ thế nào. "
+        "Đây vẫn là bài toán ban đầu với P = 20 producer và C = 5 consumer, nên nhóm thêm ca `--printer-demo custom` "
+        f"chạy trên đúng hàng đợi `pc_queue.c` của các phần trước, không sửa cơ chế đồng bộ (Hình 4.{r.figures + 1}). "
+        "Người dùng chọn được số người dùng và số máy in (1–64 mỗi loại), số ô chờ, số lệnh mỗi người, số trang và thời "
+        "gian in mỗi trang (Bảng A.2). Các luồng chạy tự do, không có mốc điều phối. Số trang của từng lệnh sinh từ "
+        "một hạt giống: hai lần chạy cùng hạt giống có cùng dữ liệu, còn thứ tự xen kẽ do hệ điều hành quyết định.")
+    r.figure("fig-pool-model", 16, "Mô hình 20 người dùng, hàng đợi 4 ô và 5 máy in")
+    r.p("So với ca một máy in, có ba điểm cần xem lại khi số máy in lớn hơn 1:", keep_next=True)
+    r.bullets([
+        "**guard cần cho cả hai phía.** 20 người dùng cùng ghi ở `tail`, 5 máy in cùng lấy ở `head`. Mỗi lệnh vào hàng "
+        "cấp đúng một quyền full, và guard bảo đảm hai máy không lấy cùng một ô, nên mỗi lệnh chỉ được in một lần.",
+        "**Mỗi máy in nhận một STOP.** Main join 20 người dùng, gửi 5 phần tử STOP rồi join 5 máy in. Mọi STOP đứng "
+        "sau các lệnh in trong hàng nên không máy nào dừng khi vẫn còn lệnh chưa được lấy.",
+        "**FIFO là thứ tự lấy, không phải thứ tự in xong.** Các máy in song song với số trang khác nhau, nên một lệnh "
+        "ít trang có thể in xong trước một lệnh vào hàng sớm hơn. Chương trình đếm số lệnh như vậy trong trường "
+        "`overtakes` của dòng tổng kết. Với một máy in, giá trị này luôn bằng 0 vì máy in xong lệnh này mới lấy lệnh "
+        "tiếp theo.",
+    ])
+    r.p(f"Hình 4.{r.figures + 1} dựng từ log của một lượt chạy thật với 20 người dùng, 5 máy in, {config['slots']} ô "
+        f"chờ, mỗi người {config['jobs']} lệnh, {config['page_ms']} ms mỗi trang. Cả {summary['max_printing']} máy in "
+        f"cùng lúc; hàng đợi đầy trong {full}% thời gian và có lúc {blocked} người dùng cùng chờ chỗ trống. "
+        f"{summary['documents']} lệnh được lấy đúng thứ tự vào hàng, trong đó {summary['overtakes']} lệnh in xong trước "
+        f"một lệnh vào sớm hơn. Lượt chạy kết thúc sau {grouped(end)} ms, trong khi riêng thời gian in "
+        f"{summary['pages']} trang đã là {grouped(summary['pages'] * config['page_ms'])} ms nếu chỉ có một máy.")
+    r.figure("fig-timeline-pool", 16, "Dòng thời gian một lượt chạy với 20 người dùng và 5 máy in")
+    rows = [["Cấu hình", "Lệnh / trang", "Hàng đầy", "Hàng rỗng", "Chờ chỗ trống", "Máy chờ lệnh",
+             "Máy in cùng lúc", "In xong vượt"]]
+    for trace in traces.values():
+        c, s = trace["config"], trace["summary"]
+        by_users, by_main = ev.slot_waits(trace["events"])
+        filled, vacant = ev.queue_shares(trace)
+        rows.append([f"{c['users']} người, {c['printers']} máy" + (f", nghỉ tới {c['gap_ms']} ms" if c["gap_ms"] else ""),
+                     f"{s['documents']} / {s['pages']}", f"{filled}%", f"{vacant}%", f"{by_users} + {by_main}",
+                     str(s["wait_item"]), str(s["max_printing"]), str(s["overtakes"])])
+    r.p(f"Bảng 4.{r.tables + 1} so sánh ba lượt chạy. Nhiều người dùng mà ít máy in thì hàng hay đầy và người dùng phải "
+        "chờ chỗ trống; ít người dùng mà nhiều máy in thì hàng hay rỗng và máy in phải chờ lệnh. Cùng một cơ chế đồng "
+        "bộ xử lý được cả hai trường hợp. Ở cột “Chờ chỗ trống”, số sau dấu cộng là số lần main phải chờ khi gửi STOP. "
+        "Các số lần chờ và số lệnh vượt phụ thuộc lịch chạy, không phải hằng số.")
+    r.table("So sánh ba lượt chạy ca custom (4 ô chờ, 100 ms mỗi trang)", rows,
+            [3.6, 1.8, 1.5, 1.6, 2.0, 1.8, 1.9, 1.8], ["l"] + ["c"] * 7, size=20)
+    r.p("Để theo dõi nhiều luồng cùng lúc dễ hơn đọc log, nhóm viết thêm một trang web (`make demo-ui`, Hình "
+        f"4.{r.figures + 1}). Trang gửi thông số cho một máy chủ nhỏ viết bằng Python; máy chủ chạy chương trình C và trả "
+        "nguyên log, trang chỉ phát lại log theo từng sự kiện chứ không tự mô phỏng. Thời gian trên trang được kéo giãn "
+        "để thấy các sự kiện xảy ra trong cùng một mili giây; thời điểm thật ghi ở phần “Diễn biến”. Trang cũng mở được "
+        "log đã lưu, nên vẫn trình bày được khi máy tính không có Linux. Hình "
+        f"4.{r.figures + 1} chụp ở sự kiện {web['shown_event']}/{web['events']} của lượt chạy ở Hình 4.{r.figures}: "
+        f"{shown['n_full']}/{config['slots']} ô có lệnh, {shown['n_print']} máy đang in và {shown['n_wait']} người "
+        "dùng chờ chỗ trống.")
+    r.figure("fig-web-replay", 16, "Trang web phát lại log ca 20 người dùng, 5 máy in "
+                                   f"(t = {web['shown_t_ms']} ms)")
+
+
+def web_check():
+    """What docs/tools/capture_web.py recorded when it compared the page with the log."""
+    with open(WEB_CHECK, encoding="utf-8") as handle:
+        result = json.load(handle)
+    assert result["matching_events"] == result["events"], "the web page did not match the log"
+    return result
 
 
 def wrap(line, width=86):
@@ -752,14 +876,15 @@ def chapter5(r):
         "lặp một phần tử khác vẫn cho cùng tổng; vì vậy oracle đếm tần suất từng ID ở cả hai phía.")
     r.figure("fig-verification", 16, "Hai lớp kiểm chứng và việc kiểm tra ngược chính bộ kiểm chứng")
     r.table("Các điều kiện được đối chiếu sau mỗi lần chạy", [
-        ["Điều kiện", "Lõi P/C", "Máy in"],
-        ["Mỗi ID đúng một lần ở hai phía (tần suất, không chỉ tổng); value/số trang đúng", "✓", "✓"],
-        ["Thứ tự lấy ra = thứ tự vào (enqueue_seq)", "✓", "✓"],
-        ["0 ≤ count_after ≤ N sau mọi thao tác, diễn biến khớp từng thao tác, cuối = 0", "✓", "✓"],
-        ["Đúng producer / người gửi; thứ tự riêng của từng producer / người gửi", "✓", "✓"],
-        ["Mỗi consumer nhận đúng một STOP; số luồng join = số luồng tạo", "✓", "✓"],
-        ["In từng lệnh một; thời gian in ≥ 200 ms × số trang; tổng tài liệu/trang khớp", "–", "✓"],
-    ], [11.6, 2.2, 2.2], ["l", "c", "c"])
+        ["Điều kiện", "Lõi P/C", "Một máy in", "Nhiều máy in"],
+        ["Mỗi ID đúng một lần ở hai phía (tần suất, không chỉ tổng); value/số trang đúng", "✓", "✓", "✓"],
+        ["Thứ tự lấy ra = thứ tự vào (enqueue_seq)", "✓", "✓", "✓"],
+        ["0 ≤ count_after ≤ N sau mọi thao tác, diễn biến khớp từng thao tác, cuối = 0", "✓", "✓", "✓"],
+        ["Đúng producer / người gửi; thứ tự riêng của từng producer / người gửi", "✓", "✓", "✓"],
+        ["Mỗi consumer nhận đúng một STOP; số luồng join = số luồng tạo", "✓", "✓", "✓"],
+        ["Mỗi máy in từng lệnh một, đủ thời gian theo số trang; tổng tài liệu/trang khớp", "–", "✓", "✓"],
+        ["Thứ tự in xong = thứ tự vào hàng", "–", "✓", "Chỉ đếm số lệnh vượt"],
+    ], [9.4, 1.9, 2.2, 2.5], ["l", "c", "c", "c"])
     r.p("Ví dụ cấu hình P = 3, C = 2, K = 100 có 300 DATA và 2 STOP, tức 2 × 302 = 604 bản ghi thêm/lấy. Ở chế độ "
         "`--quiet`, chương trình không in từng thao tác nhưng vẫn tự kiểm chứng và in tổng kết.")
 
@@ -768,7 +893,8 @@ def chapter5(r):
         "hàng đợi đầy, cố ý làm hỏng theo sáu kiểu ở Bảng 5.2 và yêu cầu oracle phải từ chối từng bản hỏng. Tương tự, "
         "với sanitizer, nhóm biên dịch hai chương trình có lỗi cố ý (rò rỉ bộ nhớ và tranh chấp dữ liệu) và yêu cầu "
         "công cụ phải báo lỗi. Trong lần chạy ngày 11/12/2026, cả sáu bản hỏng đều bị oracle từ chối; LeakSanitizer báo "
-        "rò rỉ 64 byte và ThreadSanitizer báo data race ở hai chương trình đối chứng.")
+        "rò rỉ 64 byte và ThreadSanitizer báo data race ở hai chương trình đối chứng. Oracle của phần nhiều máy in được "
+        "kiểm tra ngược theo cùng cách với tám kiểu làm hỏng riêng (mục 5.9).")
     r.table("Sáu kiểu làm hỏng dấu vết dùng để kiểm tra oracle", [
         ["Kiểu", "Cách làm hỏng", "Điều kiện bị vi phạm"],
         ["fifo_swap", "Đổi chỗ J02 và J03 ở hai dòng ĐÃ LẤY LỆNH", "FIFO"],
@@ -781,8 +907,9 @@ def chapter5(r):
 
     r.h2("5.3. Ma trận kiểm thử")
     r.p("Bảng 5.3 liệt kê các tình huống kiểm thử. Các ca T01–T09 và nhóm mở rộng thuộc lõi Producer–Consumer, "
-        "được xây dựng từ Tuần 1 đến Tuần 3; các ca P01–P07 thuộc mô phỏng máy in, bổ sung từ Tuần 5 đến Tuần 7; "
-        "các ca S01–S05 thuộc phương án N − 1 ở mục 3.9, bổ sung ở Tuần 8.")
+        "được xây dựng từ Tuần 1 đến Tuần 3; các ca P01–P07 thuộc mô phỏng máy in, bổ sung từ Tuần 5 đến Tuần 7. Hai "
+        "nhóm bổ sung ở Tuần 8 theo góp ý giữa kỳ là S01–S05 cho phương án N − 1 (mục 3.9) và M01–M05 cho phần nhiều "
+        "máy in (mục 4.7).")
     r.table("Ma trận tình huống kiểm thử", [
         ["Ca", "Mục tiêu", "Nội dung"],
         ["T01", "Bộ đệm tuần tự", "Khởi tạo, đầy/rỗng, quay vòng, đối số sai, lỗi cấp phát (12 ca)"],
@@ -799,6 +926,8 @@ def chapter5(r):
         ["P07", "Chạy lặp và sanitizer", "Mỗi ca empty/full/free chạy 20 lượt; ASan/UBSan/LSan và TSan"],
         ["S01–S05", "Bộ đệm N − 1, 1P/1C", "Đầy ở N − 1, quay vòng, hai luồng với N = 2..1024, đầy/rỗng thật, "
                                            "sanitizer, hai bản lỗi cố ý (mục 5.8)"],
+        ["M01–M05", "Nhiều máy in, trang web", "7 cấu hình tới 64 người dùng và 64 máy in; 8 dấu vết hỏng; tham số sai, "
+                                               "lỗi tạo luồng; sanitizer; trang web (mục 5.9)"],
     ], [2.4, 4.4, 9.2])
 
     r.h2("5.4. Kết quả tổng hợp")
@@ -858,10 +987,9 @@ def chapter5(r):
     r.table("Kết quả chạy lặp mô phỏng máy in (20 lượt mỗi ca)", rows, [2.0, 1.6, 7.2, 5.2], ["c", "c", "l", "l"])
 
     r.h2("5.6. Kiểm tra bằng sanitizer")
-    r.p("Mã nguồn được biên dịch thêm hai lần: một lần với AddressSanitizer, UndefinedBehaviorSanitizer và "
-        "LeakSanitizer (`detect_leaks=1`), một lần với ThreadSanitizer. Mỗi bản chạy 10 lệnh ở Bảng 5.7; cả 10/10 "
-        "lệnh của mỗi công cụ đều thoát 0 và không có cảnh báo. ThreadSanitizer được chạy qua `setarch x86_64 -R` "
-        "(tắt ngẫu nhiên hóa địa chỉ) để tương thích với nhân Linux của WSL2.")
+    r.p("Mã nguồn được biên dịch thêm hai bản: một bản với ASan, UBSan và LSan (`detect_leaks=1`), một bản với TSan. "
+        "Mỗi bản chạy 10 lệnh ở Bảng 5.7; cả 10/10 lệnh của mỗi bản đều thoát 0 và không có cảnh báo. Bản TSan được "
+        "chạy qua `setarch x86_64 -R` (tắt ngẫu nhiên hóa địa chỉ) để tương thích với nhân Linux của WSL2.")
     r.table("Các lệnh chạy dưới sanitizer", [
         ["Nhóm", "Lệnh / cấu hình"],
         ["Lõi", "`pc-test all`: 16 preset gọi trực tiếp pc_run"],
@@ -874,9 +1002,11 @@ def chapter5(r):
     week8 = load_week8()
     if week8:
         week8_section(r, week8)
-    n_minus_1_section(r, "5.8" if week8 else "5.7", week8)
+    first = 8 if week8 else 7
+    n_minus_1_section(r, f"5.{first}", week8)
+    pool_section(r, f"5.{first + 1}")
 
-    r.h2("5.9. Nhận xét" if week8 else "5.8. Nhận xét")
+    r.h2(f"5.{first + 2}. Nhận xét")
     r.bullets([
         "Tình huống đầy và rỗng thực sự xảy ra cả ở lõi nhiều luồng (WAIT_SLOT, WAIT_ITEM trong Bảng 5.5) lẫn trong mô "
         "phỏng máy in, và chương trình vẫn tiếp tục đúng sau đó.",
@@ -884,7 +1014,10 @@ def chapter5(r):
         "(T09b).",
         "Ca chạy tự do cho thấy kết quả đúng không phụ thuộc mốc điều phối: thứ tự giữa người gửi thay đổi, nhưng "
         "FIFO và tổng tài liệu/trang luôn đúng.",
-        "Bộ kiểm chứng đã được kiểm tra ngược: oracle từ chối 6/6 dấu vết hỏng, sanitizer phát hiện 2/2 lỗi cố ý.",
+        "Khi có nhiều máy in, hàng đợi và ba semaphore không phải sửa: lệnh vẫn được lấy đúng FIFO, chỉ thứ tự in xong "
+        "có thể khác vì các máy in song song.",
+        "Bộ kiểm chứng đã được kiểm tra ngược: oracle từ chối 6/6 dấu vết hỏng của ca một máy in và 8/8 của ca nhiều "
+        "máy in, sanitizer phát hiện 2/2 lỗi cố ý.",
         "Phương án N − 1 chạy đúng với một producer, một consumer mà không có semaphore hay khóa, nhưng chỉ khi hai "
         "chỉ số là biến atomic; bản dùng đủ N ô mà không có count bị kiểm thử phát hiện ngay.",
         "Kiểm thử chỉ quan sát những lịch chạy đã xảy ra; lập luận ở mục 3.8 bổ sung cho phần này.",
@@ -938,7 +1071,7 @@ def week8_section(r, w):
         f"{r.tables + 1}). " + source_text)
     r.table("Kết quả chạy lại từ gói nộp", [
         ["Bước", "Kết quả"],
-        ["Đóng gói (`make dist`)", f"{w['package']['members']} mục; không có tệp cục bộ (AGENTS.md, bin/, build/, "
+        ["Đóng gói (`make dist`)", f"{w['package']['members']} mục; không có tệp cục bộ (bin/, build/, "
                                    f"dist/); {source_cell}"],
         ["Biên dịch (`make`)", "0 cảnh báo với -Wall -Wextra -Wpedantic"],
         ["`make test`", f"Đạt toàn bộ ({elapsed['make test']:.0f} s)"],
@@ -946,7 +1079,7 @@ def week8_section(r, w):
                                f"({elapsed['make test-stress']:.0f} s)"],
         ["`make test-printer-stress`", f"{runs}/{runs} lượt (empty, full, free × {per_case}); ca free cho "
                                        f"{free_orders} thứ tự in khác nhau, lượt nào cũng đúng FIFO"],
-        ["Lệnh demo trên slide", "--printer-demo full, free; hai cấu hình nhiều luồng; --help: đều thoát mã 0"],
+        ["Các lệnh demo", "--printer-demo full, free; hai cấu hình nhiều luồng; --help: đều thoát mã 0"],
     ], [5.4, 10.6])
 
 
@@ -995,8 +1128,8 @@ def n_minus_1_section(r, number, week8=None):
     changed_c = [path for path in changed if path.endswith((".c", ".h"))]
 
     r.h2(f"{number}. Phương án N − 1 không semaphore")
-    r.p(f"Ngày {day[2]}/{day[1]}/{day[0]}, phương án ở mục 3.9 được kiểm thử bằng script "
-        f"`scripts/validate_spsc.py` (Bảng {r.chapter}.{r.tables + 1}). Chương trình kiểm thử `test_spsc.c` gồm {sequential} ca tuần tự, "
+    r.p(f"Phương án ở mục 3.9 được kiểm thử ngày {day[2]}/{day[1]}/{day[0]} (Bảng {r.chapter}.{r.tables + 1}) bằng "
+        f"script `scripts/validate_spsc.py`. Chương trình kiểm thử `test_spsc.c` gồm {sequential} ca tuần tự, "
         f"trong đó có ca so sánh 600 bước thêm/lấy với một hàng đợi tham chiếu, và {len(threads)} ca hai luồng. "
         f"Ca consumer chậm (N = {slow_slots}) yêu cầu producer thực sự gặp vòng đầy và thấy đúng "
         f"N − 1 = {slow_slots - 1} phần tử; ca producer chậm yêu cầu consumer thực sự gặp vòng rỗng.")
@@ -1034,6 +1167,65 @@ def n_minus_1_section(r, number, week8=None):
     r.p(f"{when} {same}")
 
 
+def pool_section(r, number):
+    """Section on several printers, built only from what scripts/validate_pool.py wrote."""
+    w = ev.pool_summary()
+    env = dict(line.split("=", 1) for line in w["environment"])
+    day = env["date_asia_saigon"][:10].split("-")
+    cases = [re.match(r"PASS pool=(\S+) runs=(\d+) ", line).groups() for line in w["repeat"]]
+    runs = sum(int(count) for _, count in cases)
+    per_case = cases[0][1]
+    busy = next(line for line in w["repeat"] if line.startswith("PASS pool=20-users-5-printers "))
+    documents, low, high, orders = re.search(
+        r"documents=(\d+) .* overtakes=(\d+)\.\.(\d+) finish_orders=(\d+)", busy).groups()
+    limits = re.search(r"documents=(\d+) pages=(\d+)",
+                       next(line for line in w["repeat"] if line.startswith("PASS pool=limits "))).groups()
+    done = next(line for line in w["test_pool"] if line.startswith("Pool tests PASS"))
+    tested, rejected = re.search(r"cases=(\d+) oracle_rejects=(\d+)", done).groups()
+    errors = next(line for line in w["test_pool"] if line.startswith("Pool errors PASS"))
+    invalid, create = re.search(r"invalid=(\d+) .* create_errors=(\d+), output_errors=1", errors).groups()
+    server_rejected = re.search(r"page=1 run=1 rejected=(\d+)", w["server"][0]).group(1)
+    assert w["sanitizers"] == {"asan-ubsan": f"{tested}/{tested} cases x3, exit 0",
+                               "tsan": f"{tested}/{tested} cases x3, exit 0"}, w["sanitizers"]
+    assert len(cases) == int(tested)
+    web = web_check()
+    web_day = web["date"].split("-")
+    old = read_hashes(os.path.join(ROOT, "results", "week7", "source.sha256"))
+    new = read_hashes(os.path.join(ev.POOL, "source.sha256"))
+    changed = sorted(os.path.basename(path) for path in old
+                     if path.endswith((".c", ".h")) and new.get(path) != old[path])
+    same = ("pc_queue.c", "pc.c", "buffer.c", "printer_demo.c")
+    assert not set(same) & set(changed), changed
+    packaged = "src/printer_pool.c" in read_hashes(os.path.join(ROOT, "results", "week8", "source.sha256"))
+
+    r.h2(f"{number}. Nhiều máy in và trang web")
+    r.p(f"Phần ở mục 4.7 được kiểm thử ngày {day[2]}/{day[1]}/{day[0]} bằng `scripts/validate_pool.py` (Bảng "
+        f"{r.chapter}.{r.tables + 1}) với {tested} cấu hình: 20 người dùng với 5 máy in, 20 người dùng với 1 máy in, 2 "
+        "người dùng với 5 máy in, hàng đợi một ô, số máy in nhiều hơn số lệnh, chỉ có một lệnh, và cận trên 64 người "
+        f"dùng, 64 máy in với {grouped(int(limits[0]))} lệnh. Oracle Python dựng lại hàng đợi từ log, độc lập với bộ "
+        "kiểm chứng trong C, theo các điều kiện ở Bảng 5.1. Ca 5 máy in chỉ đạt khi có lúc cả 5 máy cùng in; ca một máy "
+        "in chỉ đạt khi không có lệnh nào in xong vượt trước.")
+    r.table("Kết quả kiểm thử phần nhiều máy in", [
+        ["Bước", "Kết quả"],
+        ["Biên dịch", "0 cảnh báo với -Wall -Wextra -Wpedantic"],
+        ["`make test-pool`", f"{tested}/{tested} cấu hình; {rejected}/{rejected} dấu vết hỏng bị từ chối; {invalid} tham "
+                             f"số sai thoát mã 2; {create} vị trí lỗi tạo luồng thoát mã 1 và join đủ luồng đã tạo"],
+        ["Chạy lặp", f"{runs}/{runs} lượt ({tested} cấu hình × {per_case}); ca 20 người dùng, 5 máy in cho {orders} thứ "
+                     f"tự in xong khác nhau, có {low}–{high} trên {documents} lệnh in xong vượt trước"],
+        ["Sanitizer", f"ASan + UBSan + LSan và TSan: {tested}/{tested} cấu hình × 3 lượt mỗi công cụ, không cảnh báo"],
+        ["Máy chủ trang web", f"Trả đúng log của chương trình C; {server_rejected} thông số sai bị từ chối"],
+        ["Trang web", f"Số ô, số người chờ, số máy đang in và số lệnh vượt trùng log ở {web['matching_events']}/"
+                      f"{web['events']} sự kiện (kiểm tra ngày {web_day[2]}/{web_day[1]}/{web_day[0]} trên Microsoft Edge)"],
+        ["Hồi quy `make test`", f"Đạt toàn bộ ({w['elapsed_s']['regression']:.0f} s), gồm lõi, bốn ca máy in và phương án "
+                                "N − 1"],
+    ], [4.4, 11.6])
+    where = ("Gói nộp chạy lại ở mục 5.7 đã có phần này." if packaged else
+             "Phần này được viết sau lần chạy lại từ gói nộp ở mục 5.7.")
+    r.p(f"{where} Trong các tệp C đã có ở Tuần 7, chỉ {', '.join(f'`{name}`' for name in changed)} thay đổi, để thêm tham "
+        f"số và lựa chọn chế độ; {', '.join(f'`{name}`' for name in same)} trùng SHA-256 với bản đã kiểm thử ở mục "
+        "5.4–5.6.")
+
+
 def chapter6(r):
     r.h1("CHƯƠNG 6. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN")
     r.h2("6.1. Kết quả đạt được")
@@ -1045,10 +1237,12 @@ def chapter6(r):
          "Bảng 5.4, 5.5"],
         ["Loại trừ lẫn nhau", "Thao tác bộ đệm và bản ghi nằm trong guard; TSan không cảnh báo", "Mục 3.3, 5.6"],
         ["Kết thúc hữu hạn", "C phần tử STOP; đúng cả khi C > N, K = 0, còn DATA khi gửi STOP", "Mục 3.5, Bảng 5.5"],
-        ["Cấu hình, log, đầu vào sai", "N, P, C, K, Dp, Dc; 114 đầu vào sai bị từ chối với mã 2", "Bảng 5.4, A.1"],
+        ["Cấu hình, đầu vào sai", "N, P, C, K, Dp, Dc; từ chối 114 đầu vào sai (mã 2)", "Bảng 5.4, A.1"],
         ["Ứng dụng minh họa", "Bốn kịch bản máy in; ca đầy, rỗng, tự do; 60/60 lượt chạy lặp đạt", "Chương 4, Bảng 5.6"],
-        ["Góp ý giữa kỳ", "1 producer, 1 consumer không semaphore: mảng N ô dùng N − 1; kiểm thử và sanitizer đạt",
+        ["Góp ý: 1P/1C", "Không cần semaphore: mảng N ô chứa tối đa N − 1; kiểm thử và sanitizer đạt",
          "Mục 3.9, 5.8"],
+        ["Góp ý: nhiều máy in", "5 máy in, 20 người dùng trên cùng hàng đợi; 140/140 lượt chạy lặp đạt; trang web "
+                                "phát lại log", "Mục 4.7, 5.9"],
     ], [3.8, 8.4, 3.8])
 
     r.h2("6.2. Tiến độ thực hiện")
@@ -1063,9 +1257,9 @@ def chapter6(r):
         ["5–6", "Mô phỏng máy in: ca một lệnh, hàng rỗng, hàng đầy; nhật ký và kiểm chứng",
          "PR #5, #7 (03/12/2026)"],
         ["7", "Ca chạy tự do; oracle tự kiểm; chạy lặp máy in; LSan, TSan; chạy lại toàn bộ kiểm thử",
-         f"commit {COMMIT}, results/week7"],
-        ["8", "Báo cáo, slide, đóng gói và chạy lại từ bản sao sạch; phương án N − 1 theo góp ý giữa kỳ",
-         "results/week8"],
+         f"PR #8 (19/12/2026), results/week7"],
+        ["8", "Báo cáo, slide, đóng gói và chạy lại từ bản sao sạch; hai phần theo góp ý giữa kỳ: phương án N − 1, "
+              "mô phỏng nhiều máy in và trang web", "PR #8 (19/12/2026), results/week8"],
     ], [1.4, 9.6, 5.0], ["c", "l", "l"])
 
     r.h2("6.3. Hạn chế")
@@ -1075,26 +1269,28 @@ def chapter6(r):
         "Chương trình không bảo đảm chia đều dữ liệu hay công bằng giữa các consumer.",
         "Lỗi semaphore hoặc join khi các luồng đang chạy dẫn tới kết thúc cả tiến trình, không phải cơ chế dừng có "
         "phối hợp.",
-        "Mô phỏng máy in dùng bốn lệnh cố định, một máy in; ba kịch bản đầu dùng mốc điều phối để tái lập được.",
-        "Bản ghi thao tác chiếm bộ nhớ O(P × K + C); log in sau khi chạy, không phải log thời gian thực. Thời gian "
-        "đo trên WSL2 chỉ để tham khảo.",
+        "Bốn kịch bản cố định của máy in dùng bốn lệnh có sẵn, ba kịch bản đầu cần mốc điều phối để tái lập được. Phần "
+        "nhiều máy in sinh số trang từ hạt giống, chưa đọc danh sách lệnh từ tệp và chưa có lệnh ưu tiên.",
+        "Bản ghi thao tác chiếm bộ nhớ O(P × K + C). Log chỉ in sau khi chạy xong và trang web phát lại log đó, nên "
+        "không phải hiển thị theo thời gian thực. Thời gian đo trên WSL2 chỉ để tham khảo.",
         "Phương án N − 1 chỉ đúng với đúng một producer và một consumer, phải chờ bận và chưa được đo so sánh thông "
         "lượng hay mức dùng CPU với bản ba semaphore.",
     ])
 
     r.h2("6.4. Hướng phát triển")
     r.bullets([
-        "Nhiều máy in (C > 1) và lệnh in có độ ưu tiên; đọc danh sách lệnh từ tệp hoặc tham số dòng lệnh.",
+        "Lệnh in có độ ưu tiên; đọc danh sách lệnh từ tệp thay vì sinh từ hạt giống.",
         "Cài thêm phiên bản dùng mutex và biến điều kiện để so sánh với lời giải bằng semaphore.",
         "Đo thông lượng và thời gian chờ theo N, P, C trên máy Linux thật thay vì WSL2; so sánh thêm mức dùng CPU "
         "của phương án N − 1 với bản ba semaphore.",
-        "Giao diện trực quan hiển thị trạng thái hàng đợi theo thời gian thực.",
+        "Cho trang web nhận sự kiện ngay trong lúc chương trình chạy thay vì phát lại log.",
     ])
 
 
 def appendix(r):
     r.h1("PHỤ LỤC A. THAM SỐ DÒNG LỆNH VÀ LỆNH CHẠY")
-    r.p("Bảng A.1 liệt kê các tham số dòng lệnh; tham số sai bị từ chối trước khi tạo luồng.")
+    r.p("Bảng A.1 liệt kê các tham số dòng lệnh, Bảng A.2 là các tham số đi kèm `--printer-demo custom`; tham số sai bị "
+        "từ chối trước khi tạo luồng.")
     r.table("Tham số dòng lệnh của chương trình", [
         ["Tham số", "Mặc định", "Giới hạn / ý nghĩa"],
         ["`--capacity N`", "8", "1 .. 65 536"],
@@ -1105,7 +1301,19 @@ def appendix(r):
         ["`--consumer-delay-ms Dc`", "0", "0 .. 60 000 ms"],
         ["`--quiet`", "Tắt", "Ẩn log từng thao tác; vẫn tự kiểm chứng và in tổng kết"],
         ["`--printer-demo S`", "–", "S = one | empty | full | free; dùng riêng, không kèm tham số khác"],
+        ["`--printer-demo custom`", "–", "Nhiều người dùng, nhiều máy in; kèm được các tham số ở Bảng A.2"],
         ["`--help`", "–", "In hướng dẫn sử dụng; dùng riêng"],
+    ], [5.4, 2.0, 8.6], ["l", "c", "l"])
+    r.table("Tham số đi kèm --printer-demo custom", [
+        ["Tham số", "Mặc định", "Giới hạn / ý nghĩa"],
+        ["`--users U`", "20", "1 .. 64 người dùng"],
+        ["`--printers M`", "5", "1 .. 64 máy in"],
+        ["`--slots N`", "4", "1 .. 1 024 ô chờ"],
+        ["`--jobs J`", "2", "1 .. 50 lệnh mỗi người"],
+        ["`--max-pages X`", "5", "1 .. 50; mỗi lệnh có 1 .. X trang"],
+        ["`--page-ms T`", "50", "0 .. 1 000 ms mỗi trang"],
+        ["`--gap-ms G`", "0", "0 .. 5 000; mỗi người nghỉ 0 .. G ms trước mỗi lệnh"],
+        ["`--seed S`", "1", "0 .. 1 000 000; cùng S thì số trang và thời gian nghỉ giống nhau"],
     ], [5.4, 2.0, 8.6], ["l", "c", "l"])
     r.p("Mã thoát: 0 – thành công; 1 – lỗi khi chạy hoặc kiểm chứng thất bại; 2 – tham số không hợp lệ. Các lệnh "
         "dùng khi demo, chạy trong Ubuntu/WSL từ thư mục gốc của mã nguồn:", keep_next=True)
@@ -1113,6 +1321,8 @@ def appendix(r):
         "make",
         "./bin/producer-consumer --printer-demo full",
         "./bin/producer-consumer --printer-demo free",
+        "./bin/producer-consumer --printer-demo custom --users 20 --printers 5",
+        "make demo-ui                 # trang web tại http://127.0.0.1:8000",
         "./bin/producer-consumer --capacity 2 --producers 3 --consumers 2 \\",
         "    --items-per-producer 40 --consumer-delay-ms 20 --quiet",
         "./bin/producer-consumer --capacity 2 --producers 2 --consumers 5 \\",
@@ -1120,12 +1330,14 @@ def appendix(r):
         "make test",
         "make test-stress",
         "make test-printer-stress",
+        "make test-pool",
         "make spsc-demo",
         "./bin/spsc-demo --slots 4 --items 30 --consumer-delay-ms 5",
         "make test-spsc",
     ])
     r.p("Ca `full` kỳ vọng thứ tự in J01 → J02 → J03 → J04 với một sự kiện CHỜ CHỖ TRỐNG của J04 và dòng tổng kết "
-        "`documents=4 pages=14 ... verification=PASS`. Lệnh có `--consumers 5` kỳ vọng 200 DATA và 5 STOP. Lệnh "
+        "`documents=4 pages=14 ... verification=PASS`. Ca `custom` kỳ vọng `documents=40`, `stop_dequeued=5` và "
+        "`verification=PASS`. Lệnh có `--consumers 5` kỳ vọng 200 DATA và 5 STOP. Lệnh "
         "`spsc-demo` chạy phương án N − 1 ở mục 3.9, nhận số ô từ 2 đến 65 536; với 4 ô và consumer chậm như trên, "
         "kỳ vọng `producer_max_used=3` và `verification=PASS`. Hướng dẫn đầy đủ ở `docs/run-guide.md` trong kho mã nguồn [9].")
 
@@ -1136,8 +1348,10 @@ def appendix(r):
         ["Đường dẫn", "Nội dung"],
         ["`src/`, `include/`", "Mã nguồn C11 của chương trình; `spsc_ring`, `spsc_run` là phương án N − 1 riêng"],
         ["`tests/`, `examples/`", "Chương trình kiểm thử C; ví dụ tạo và join luồng"],
-        ["`scripts/`", "Oracle Python, chạy lặp, kiểm tra tổng hợp từng tuần"],
-        ["`Makefile`", "make, make test, make test-stress, make test-printer-stress, make spsc-demo, make dist"],
+        ["`scripts/`", "Oracle Python, chạy lặp, kiểm tra tổng hợp từng tuần; máy chủ của trang web"],
+        ["`web/`", "Trang web phát lại log của phần nhiều máy in, không cần mạng"],
+        ["`Makefile`", "make, make test, make test-stress, make test-printer-stress, make test-pool, make demo-ui, "
+                       "make spsc-demo, make dist"],
         ["`results/`", "Log và bảng kết quả thực chạy theo tuần"],
         ["`docs/`", "Kế hoạch, thiết kế, đặc tả máy in, hướng dẫn chạy, báo cáo tuần, báo cáo cuối kỳ, slide"],
         ["`docs/tools/`", "Script sinh hình, slide và báo cáo từ log"],

@@ -67,6 +67,36 @@ Dùng riêng một lần `--printer-demo` với tên ca. `one` in J01 (8 trang).
 
 Terminal in dấu vết sau khi join. Đọc `event_seq` để theo dõi mốc chờ, gửi, lấy lệnh và in. Các dòng thêm/lấy có thêm `op_seq`, `enqueue_seq` và `count_after` để đối chiếu FIFO và số ô. [Đặc tả sự kiện](printer-demo-design.md#giao-diện-và-nhật-ký), [log thực tế](../results/week6/printer-demo.log)
 
+### Nhiều máy in và trang web
+
+```sh
+./bin/producer-consumer --printer-demo custom                                          # 20 người, 5 máy, 4 ô
+./bin/producer-consumer --printer-demo custom --users 20 --printers 1 --jobs 1          # hàng hay đầy
+./bin/producer-consumer --printer-demo custom --users 2 --printers 5 --jobs 4 --gap-ms 600   # hàng hay rỗng
+make demo-ui                                                                           # trang web, Ctrl+C để dừng
+```
+
+| Tham số | Mặc định | Giới hạn |
+| --- | --- | --- |
+| `--users U`, `--printers M` | 20, 5 | 1..64 mỗi loại |
+| `--slots N` | 4 | 1..1024 (trang web: 1..64) |
+| `--jobs J` | 2 | 1..50 lệnh mỗi người |
+| `--max-pages X` | 5 | 1..50; mỗi lệnh có 1..X trang |
+| `--page-ms T` | 50 | 0..1000 ms mỗi trang |
+| `--gap-ms G` | 0 | 0..5000; mỗi người nghỉ 0..G ms trước mỗi lệnh |
+| `--seed S` | 1 | 0..1000000; cùng S thì số trang và thời gian nghỉ giống nhau |
+
+Các tham số này đứng sau `--printer-demo custom`. Dòng `pool:` cuối log cho biết số máy in cùng lúc nhiều nhất (`max_printing`), số lần chờ và `overtakes`: số lệnh in xong vượt trước một lệnh vào hàng sớm hơn. [Đặc tả](printer-demo-design.md#bổ-sung--nhiều-máy-in-custom)
+
+`make demo-ui` build chương trình rồi mở máy chủ tại <http://127.0.0.1:8000>; mở địa chỉ này bằng trình duyệt trên Windows. Chọn thông số hoặc một cấu hình có sẵn, bấm **Chạy chương trình C**, rồi phát, tạm dừng hoặc đi từng sự kiện. Vài điểm cần biết khi trình bày:
+
+- Trang phát lại log của **một lần chạy thật**, không mô phỏng bằng JavaScript. Lệnh đã chạy và log gốc nằm ở cuối trang.
+- Thời gian trên trang được kéo giãn để thấy các sự kiện trong cùng một ms; cột ms trong "Diễn biến" là thời gian thật.
+- "Ô trống" và "lệnh đang chờ" suy ra từ `count_after`, không đọc trực tiếp giá trị semaphore. Có lúc vừa có ô trống vừa có người chờ: máy vừa lấy lệnh, còn người dùng được đánh thức chưa kịp thêm vào.
+- Máy chủ từ chối cấu hình ước tính chạy quá 60 giây.
+
+Dự phòng khi không chạy được WSL: mở thẳng `web/index.html` rồi bấm **Mở file log** và chọn một tệp `trace-*.log` trong [results/week8/printer-pool](../results/week8/printer-pool/README.md). Trang không cần mạng.
+
 ### Bộ đệm N − 1 cho 1 producer / 1 consumer
 
 Chương trình riêng, theo góp ý giữa kỳ: mảng N ô chứa tối đa N − 1 phần tử, `in`/`out` là biến atomic, không semaphore, không khóa, không `count`; hai luồng chờ bận. Thiết kế ở [design.md §12](design.md#12-phương-án-n--1-cho-1-producer--1-consumer-không-semaphore).
@@ -135,12 +165,16 @@ Log được in **sau khi** mọi luồng kết thúc, không phải theo thời
 | `make test-cli` | Chương trình chính 15 cấu hình × thường/quiet, 114 tham số sai, biên, formatter, lỗi main | `CLI/log PASS: runtime=30 invalid=114 ...` | ~11 s |
 | `make test-printer` | Bốn ca máy in, 6 trace hỏng để tự kiểm oracle, tham số sai, lỗi tạo luồng và lỗi ghi output | Bốn dòng `PASS printer=`, sáu dòng `PASS oracle-rejects=`, `Printer errors PASS` | ~12 s |
 | `make test-printer-stress` | `empty`, `full`, `free` × `PRINTER_RUNS` lượt (mặc định 10) | Ba dòng `SUMMARY printer=... pass=...` | ~75 s |
+| `make test-pool` | Bảy cấu hình nhiều máy in, 8 trace hỏng, 25 tham số sai, lỗi tạo luồng và ghi output | `Pool tests PASS: cases=7 oracle_rejects=8` | ~2 s |
+| `make test-pool-stress` | Bảy cấu hình × `PRINTER_RUNS` lượt (mặc định 10) | Bảy dòng `PASS pool=... runs=10` | ~15 s |
+| `make test-ui` | Máy chủ của trang web: trả đúng log của chương trình C, từ chối thông số sai | `Server tests PASS` | < 1 s |
 | `make test-spsc` | Bộ đệm N − 1: 8 ca tuần tự, 8 ca hai luồng, đối chứng dùng đủ N ô phải bị phát hiện, một lần chạy demo | `SPSC tests: PASS`, `PASS doi chung: ...`, `verification=PASS` | < 1 s |
 | `make test` | Hồi quy lõi, chế độ máy in và bộ đệm N − 1 | exit 0 | ~32 s |
 | `make test-stress` | 7 cấu hình nhiều luồng × 20 lần, in bảng | `Stress PASS: 7 configurations, 140 runs` | ~18 s |
 | `python3 scripts/check_stress.py --runs 100` | Như trên, số lần tùy chọn | exit 0 | tăng theo số lần |
 | `python3 scripts/validate_week7.py --out <thư mục>` | Build sạch, `make test`, `make test-stress`, dấu vết và chạy lặp máy in, ASan/UBSan/LSan, TSan kèm ca đối chứng | `Week 7 validation completed, exit=0` | ~6 phút |
 | `python3 scripts/validate_spsc.py --out <thư mục>` | Bộ đệm N − 1: build sạch, `make test-spsc`, `make test`, 20 lượt chạy lặp, 9 lệnh demo, ASan/UBSan và TSan, hai đối chứng lỗi cố ý | exit 0, `failures` rỗng trong `summary.json` | ~1 phút |
+| `python3 scripts/validate_pool.py --out <thư mục>` | Nhiều máy in: build lại, `make test`, chạy lặp, trang web, ba log mẫu, ASan/UBSan và TSan | exit 0, `failures` rỗng trong `summary.json` | ~2 phút |
 | `python3 scripts/validate_week3.py` | Script dành cho bản nguồn Tuần 3; ghi đè `results/week3/` | `Week 3 validation completed, exit=0` | vài phút |
 
 Thời gian các bộ kiểm thử lõi lấy theo lần chạy ngày 20/10/2026 trên máy của Huy, đã build sẵn; thời gian `make test-printer` và `make test-printer-stress` lấy theo [lần chạy từ gói nộp](../results/week8/README.md) ngày 11/12/2026; thời gian `make test-spsc`, `make test` và `validate_spsc.py` lấy theo [lần chạy ngày 19/12/2026](../results/week8/n-minus-1/README.md). Các ca lỗi cố ý có tiến trình con thoát mã 1 hoặc 2 theo yêu cầu của từng ca.
@@ -172,6 +206,7 @@ cd /tmp/os-producer-consumer && make && make test
 | `make: warning: Clock skew detected` khi repo nằm trên `/mnt/c` hoặc `/mnt/d` | Đồng hồ ổ Windows lệch với WSL; `make clean` rồi build lại. `validate_week3.py` tự chuẩn hóa mtime, không đổi nội dung |
 | TSan dừng với `FATAL: ThreadSanitizer: unexpected memory mapping` | Kernel bật ASLR entropy cao; chạy qua `setarch "$(uname -m)" -R` |
 | `CLI: unknown option or positional argument '--capacity=5'` | Viết `--capacity 5` |
+| `Không mở được cổng 8000` khi chạy `make demo-ui` | Chương trình khác đang dùng cổng: `python3 scripts/demo_server.py --port 8080` |
 | `CLI: total DATA P*K ... must be <= 1000000` | Giảm P hoặc K |
 | `spsc-demo: invalid argument near '--slots'` với `--slots 1` | Bộ đệm N − 1 cần ít nhất 2 ô vì luôn chừa trống một ô |
 | Lỗi liên kết `--wrap` khi build test | Cần GNU ld trên Linux/WSL |

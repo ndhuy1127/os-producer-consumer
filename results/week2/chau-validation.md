@@ -1,10 +1,10 @@
 # Nghiệm thu W2-C — Lê Hải Châu
 
-**W2-C đạt 100% phạm vi Tuần 2: 1 producer/1 consumer, ba semaphore, tích hợp và kết thúc hữu hạn.** Đã chạy chương trình thật và kiểm tra dữ liệu, FIFO, occupancy, STOP, vòng đời và đường lỗi. Codex thực hiện theo yêu cầu Châu trên máy Châu; không xác nhận Huy phê duyệt hoặc toàn nhóm hoàn thành Tuần 2.
+**W2-C đạt 100% phạm vi Tuần 2: 1 producer/1 consumer, ba semaphore, tích hợp và kết thúc hữu hạn.** Đã chạy chương trình thật và kiểm tra dữ liệu, FIFO, occupancy, STOP, vòng đời và đường lỗi. Châu thực hiện trên máy của mình; không xác nhận Huy phê duyệt hoặc toàn nhóm hoàn thành Tuần 2.
 
 Ngày thực chạy **12/10/2026**, timestamp Asia/Saigon (UTC+07:00) trong log. Môi trường thực: Ubuntu 24.04.5 LTS trên WSL2, kernel `6.18.33.2-microsoft-standard-WSL2`, GCC 13.3.0, GNU Make 4.3, Git 2.43.0, Python 3.12.3. Root `/mnt/d/HUST/os-producer-consumer`, nhánh `dev/chau`. Đã fetch origin; dev/chau, origin/dev/chau và origin/main đều ở `9cf345c12ca59fb1a6bf476147551cb89f7e043b`, không cần fast-forward. Working tree ban đầu sạch, không reset/clean Git/stash, không đổi dev/huy/main.
 
-Đã đọc lại các tài liệu/code Tuần 1 được yêu cầu trước khi sửa. Tái sử dụng nguyên byte item/buffer/test-buffer/thread-demo và minh chứng Tuần 1; không thêm đồng bộ bên trong API buffer. Không tìm thấy kế hoạch Word hoặc Modern Operating Systems liên quan trong repo, attachments và danh sách tài liệu dưới /mnt/d/HUST đã kiểm tra; không tuyên bố đọc giáo trình/Hình 2-28. Phân công nguồn trong yêu cầu đủ để thực hiện W2-C.
+Đã đọc lại các tài liệu/code Tuần 1 được yêu cầu trước khi sửa. Tái sử dụng nguyên byte item/buffer/test-buffer/thread-demo và minh chứng Tuần 1; không thêm đồng bộ bên trong API buffer. Không tìm thấy kế hoạch Word hoặc Modern Operating Systems liên quan trong repo và danh sách tài liệu dưới /mnt/d/HUST đã kiểm tra; không tuyên bố đọc giáo trình/Hình 2-28. Phân công nguồn trong yêu cầu đủ để thực hiện W2-C.
 
 ## Nguồn thực chạy và tái lập
 

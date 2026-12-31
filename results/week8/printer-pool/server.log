@@ -1,0 +1,4 @@
+$ python3 scripts/check_demo_server.py
+Server tests PASS: page=1 run=1 rejected=7 not_found=3
+exit_code=0 elapsed_s=0.26
+

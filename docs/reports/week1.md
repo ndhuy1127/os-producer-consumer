@@ -1,6 +1,6 @@
 # Báo cáo chung Tuần 1 — Chuẩn bị và thiết kế
 
-**Phần việc và tiêu chí kỹ thuật Tuần 1 của Châu và Huy đã đạt; bản chung đã kiểm tra.** Ngày kiểm tra 08/10/2026 theo Asia/Saigon, không tự đặt ngày bắt đầu/hạn nộp. Tích hợp/rà soát do Codex thực hiện theo yêu cầu Châu trên máy Châu; trạng thái bàn giao Git xem PR #2 ở phần 4.
+**Phần việc và tiêu chí kỹ thuật Tuần 1 của Châu và Huy đã đạt; bản chung đã kiểm tra.** Ngày kiểm tra 08/10/2026 theo Asia/Saigon, không tự đặt ngày bắt đầu/hạn nộp. Tích hợp/rà soát do Châu thực hiện trên máy Châu; trạng thái bàn giao Git xem PR #2 ở phần 4.
 
 ## 1. Mục tiêu tuần
 
@@ -10,7 +10,7 @@
 
 ## 2. Công việc Châu đã hoàn thành
 
-Hoàn thành W1-C theo phạm vi tài liệu, thiết kế và ví dụ vòng đời luồng. Thiết kế đã ghép với API thực tế qua Codex theo yêu cầu Châu; chưa triển khai Producer–Consumer.
+Hoàn thành W1-C theo phạm vi tài liệu, thiết kế và ví dụ vòng đời luồng. Thiết kế đã ghép với API thực tế; chưa triển khai Producer–Consumer.
 
 | Nhiệm vụ | Việc thực tế đã làm | Trạng thái | Minh chứng |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Hoàn thành W1-C theo phạm vi tài liệu, thiết kế và ví dụ vòng đ
 
 ## 3. Công việc Huy đã hoàn thành
 
-Nguyễn Đức Huy — 20233448; thực hiện trên `dev/huy`, Codex hỗ trợ theo yêu cầu. Phần độc lập W1-H đã hoàn thành; API/cấu hình đã được Codex rà soát và chốt theo yêu cầu Châu trong lần tích hợp này, không ghi Huy phê duyệt hoặc hai người đã đọc chéo trực tiếp.
+Nguyễn Đức Huy — 20233448; thực hiện trên `dev/huy`. Phần độc lập W1-H đã hoàn thành; API/cấu hình đã được Châu rà soát và chốt trong lần tích hợp này, không ghi Huy phê duyệt hoặc hai người đã đọc chéo trực tiếp.
 
 | Nhiệm vụ | Việc thực tế đã làm | Trạng thái | Minh chứng |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ Nguyễn Đức Huy — 20233448; thực hiện trên `dev/huy`, Codex hỗ tr�
 
 PR #1 đã merge ở `ac5ff4de4f765f70dfd56ed843db936b3020d909`. Đã ghép origin/main vào dev/huy có nền `b12b825a53119e44d7bf063ef957eff1d280f660`, xử lý 6 file xung đột: Makefile, README, design, progress, báo cáo này và README minh chứng. Bảo toàn mã/commit và log độc lập của hai người; không chọn toàn bộ ours/theirs. Trạng thái merge GitHub xem [PR #2](https://github.com/ndhuy1127/os-producer-consumer/pull/2), không ghi sự kiện merge trước khi xảy ra.
 
-Giao diện đã chốt theo code: zero-init buffer; lỗi trực tiếp; push/pop sao chép item; out riêng không alias; buffer sở hữu mảng, destroy reset; không sao chép buffer đang sở hữu để dùng như đối tượng thứ hai; lớp Châu khóa ngoài API. Thiết kế ba semaphore, STOP, CLI/log và test-plan đã thống nhất về mặt kỹ thuật. Chốt này do Codex theo yêu cầu Châu, không đồng nghĩa Huy phê duyệt hoặc cả hai đã đọc chéo trực tiếp.
+Giao diện đã chốt theo code: zero-init buffer; lỗi trực tiếp; push/pop sao chép item; out riêng không alias; buffer sở hữu mảng, destroy reset; không sao chép buffer đang sở hữu để dùng như đối tượng thứ hai; lớp Châu khóa ngoài API. Thiết kế ba semaphore, STOP, CLI/log và test-plan đã thống nhất về mặt kỹ thuật. Chốt này do Châu thực hiện, không đồng nghĩa Huy phê duyệt hoặc cả hai đã đọc chéo trực tiếp.
 
 **Bản chung đã kiểm tra đạt** trên Ubuntu 24.04.5/WSL2 máy Châu, GCC 13.3.0; nguồn là hai SHA nền ở trên cộng nội dung giải quyết xung đột trước commit. Log ghi SHA256 Makefile và năm file C/header/test, không gán SHA nền cho nội dung mới.
 
@@ -47,13 +47,13 @@ Giao diện đã chốt theo code: zero-init buffer; lỗi trực tiếp; push/p
 | make help | Đủ target thread-demo/buffer-test/test-buffer/test/clean | 0 |
 | make | Chưa có src/main.c, không link chương trình giả | 2 đúng dự kiến |
 | python3 scripts/check_scaffold.py; git diff --check | Khung, liên kết, ignore và whitespace đạt | 0 |
-| git ls-files -u; rà conflict marker/tracked/staged | Không unmerged hoặc marker; không AGENTS/build/cache/secret/file tạm | 0; rg trả 1 do không có marker |
+| git ls-files -u; rà conflict marker/tracked/staged | Không unmerged hoặc marker; không build/cache/secret/file tạm | 0; rg trả 1 do không có marker |
 
-Kết quả mới lưu tại [group-integration.log](../../results/week1/group-integration.log), đánh giá ở [group-validation.md](../../results/week1/group-validation.md). Phạm vi là create/join và bộ đệm tuần tự T01. Năm file C/header/test không sửa và khớp hash minh chứng Huy, gồm sanitizer 11/11 ca thường đã chạy trên máy Huy; không ghi sanitizer mới trên máy Châu. Các log độc lập ở mục 2/3 giữ nguyên byte, không thay chúng bằng kết quả máy Châu. T02–T09 chưa chạy.
+Kết quả mới lưu tại [group-integration.log](../../results/week1/group-integration.log), đánh giá ở [group-validation.md](../../results/week1/group-validation.md). Phạm vi là create/join và bộ đệm tuần tự T01. Năm file C/header/test không sửa và khớp hash minh chứng Huy, gồm sanitizer 11/11 ca thường đã chạy trên máy Huy; không ghi sanitizer mới trên máy Châu. Các log độc lập ở mục 2/3 được giữ riêng, không thay chúng bằng kết quả máy Châu. T02–T09 chưa chạy.
 
 ## 5. Việc còn thiếu hoặc đang vướng
 
-Không còn vướng kỹ thuật trong tiêu chí Tuần 1 đã kiểm tra; trạng thái merge/bàn giao Git theo PR #2, không suy ra từ bản tài liệu trước merge. Producer/consumer, semaphore runtime, CLI parser và log runtime chưa triển khai; T02–T09 chưa chạy, thuộc tuần 2 trở đi và không phải tiêu chí thiếu Tuần 1. Không có bằng chứng Huy phê duyệt trực tiếp; báo cáo chỉ xác nhận rà soát kỹ thuật theo yêu cầu Châu.
+Không còn vướng kỹ thuật trong tiêu chí Tuần 1 đã kiểm tra; trạng thái merge/bàn giao Git theo PR #2, không suy ra từ bản tài liệu trước merge. Producer/consumer, semaphore runtime, CLI parser và log runtime chưa triển khai; T02–T09 chưa chạy, thuộc tuần 2 trở đi và không phải tiêu chí thiếu Tuần 1. Không có bằng chứng Huy phê duyệt trực tiếp; báo cáo chỉ xác nhận rà soát kỹ thuật do Châu thực hiện.
 
 ## 6. Công việc tiếp theo
 

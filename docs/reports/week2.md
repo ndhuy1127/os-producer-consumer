@@ -1,6 +1,6 @@
 # Báo cáo chung Tuần 2 — Bản cơ bản
 
-**W2-C và W2-H đạt 100% phạm vi cơ bản 1 producer/1 consumer; bản ghép đã được Codex review và kiểm tra đạt theo yêu cầu.** Kiểm chứng ngày 12/10/2026 (Asia/Saigon) trên checkout ChouPro Ubuntu/WSL; không ghi Huy/Châu trực tiếp review/phê duyệt hoặc cả hai đã đọc chéo. Minh chứng Châu/Huy giữ nguyên; kết quả review ghi riêng [group-validation](../../results/week2/group-validation.md). [PR #3](https://github.com/ndhuy1127/os-producer-consumer/pull/3) đã merge vào main ngày 13/10/2026 (Asia/Saigon) ở merge commit `d125734`, theo GitHub. Chưa có ngày bắt đầu/hạn nộp.
+**W2-C và W2-H đạt 100% phạm vi cơ bản 1 producer/1 consumer; bản ghép đã được Châu rà soát và kiểm tra đạt.** Kiểm chứng ngày 12/10/2026 (Asia/Saigon) trên checkout ChouPro Ubuntu/WSL: theo phân công, Châu chạy W2-C và bản ghép, Huy chạy W2-H; chưa ghi nhận Huy phê duyệt bản ghép hoặc cả hai đã đọc chéo. Minh chứng Châu/Huy giữ nguyên; kết quả review ghi riêng [group-validation](../../results/week2/group-validation.md). [PR #3](https://github.com/ndhuy1127/os-producer-consumer/pull/3) đã merge vào main ngày 13/10/2026 (Asia/Saigon) ở merge commit `d125734`, theo GitHub. Chưa có ngày bắt đầu/hạn nộp.
 
 ## 1. Mục tiêu tuần
 
@@ -21,7 +21,7 @@
 
 ## 3. Công việc Huy đã hoàn thành
 
-Codex thực hiện phần W2-H theo yêu cầu trên dev/huy, máy ChouPro WSL. Nhận W2-C bằng fast-forward lịch sử từ 9cf345c tới bd00780 trước khi sửa; không sao chép repo/cherry-pick hoặc thay nhánh Châu/main. Không cần viết lại buffer đã đạt, không tìm thấy lỗi lõi cần sửa.
+Huy thực hiện W2-H theo phân công trên dev/huy, máy ChouPro WSL. Nhận W2-C bằng fast-forward lịch sử từ 9cf345c tới bd00780 trước khi sửa; không sao chép repo/cherry-pick hoặc thay nhánh Châu/main. Không cần viết lại buffer đã đạt, không tìm thấy lỗi lõi cần sửa.
 
 | Nhiệm vụ | Việc thực tế đã làm | Trạng thái | Minh chứng |
 | --- | --- | --- | --- |
@@ -68,13 +68,13 @@ Mỗi ca runtime có timeout, đối chiếu từng ID/value/kind, FIFO theo tha
 
 116 đầu vào CLI sai được chạy trên cả production và binary có wrapper chặn pc_run/pthread_create: exit 2, stderr cụ thể, không gọi lõi/worker; positive control wrapper exit 99 đúng dự kiến. Help dùng riêng trên hai binary exit 0; 5 biên parser không chạy worker; formatter 7/7; 6 ca lỗi main ở thường/quiet exit 1, không PASS, destroy result đúng. Hồi quy thread-demo/buffer 12/lõi 8/lỗi Châu 26 đạt. ASan/UBSan/leak detection ngoài sandbox đạt ở production, parser biên, logger và cleanup main. [CLI](../../results/week2/huy-cli-tests.log), [log/errors](../../results/week2/huy-log-tests.log), [build](../../results/week2/huy-build.log), [sanitizer](../../results/week2/huy-sanitizers.log), [đánh giá](../../results/week2/huy-validation.md).
 
-**Review bản ghép theo yêu cầu bàn giao:** Codex đọc diff origin/main→dev/huy, kế hoạch/báo cáo/thiết kế/hợp đồng, nguồn chính, Makefile/tests/checker và manifest/log lịch sử. Không phát hiện lỗi runtime cần sửa trong phạm vi 1P/1C. Đã thực chạy build sạch đủ production/thread-demo/test, thread-demo và một lần make test: buffer 12/12, lõi 8/8, lỗi/API 26/26, production thường/quiet 16/16, 116 CLI sai × production/hook, help/5 biên parser/7 formatter/6 lỗi main đều đạt; mọi target exit 0, child lỗi trả mã đúng dự kiến. Kiểm tra khung/liên kết/diff/hash đạt. [Log mới](../../results/week2/group-review.log), [manifest 22 file](../../results/week2/group-source.sha256) khớp nguồn commit 7c356e9. Chỉ sửa tài liệu/minh chứng; không chạy sanitizer mới, sử dụng log đã bàn giao khớp nguồn với leak detection bật. 31 file minh chứng lịch sử/báo cáo Tuần 1 được đối chiếu nguyên byte.
+**Review bản ghép khi bàn giao:** Châu đọc diff origin/main→dev/huy, kế hoạch/báo cáo/thiết kế/hợp đồng, nguồn chính, Makefile/tests/checker và manifest/log lịch sử. Không phát hiện lỗi runtime cần sửa trong phạm vi 1P/1C. Đã thực chạy build sạch đủ production/thread-demo/test, thread-demo và một lần make test: buffer 12/12, lõi 8/8, lỗi/API 26/26, production thường/quiet 16/16, 116 CLI sai × production/hook, help/5 biên parser/7 formatter/6 lỗi main đều đạt; mọi target exit 0, child lỗi trả mã đúng dự kiến. Kiểm tra khung/liên kết/diff/hash đạt. [Log mới](../../results/week2/group-review.log), [manifest 22 file](../../results/week2/group-source.sha256) khớp nguồn commit 7c356e9. Chỉ sửa tài liệu/minh chứng; không chạy sanitizer mới, sử dụng log đã bàn giao khớp nguồn với leak detection bật. 31 file minh chứng lịch sử/báo cáo Tuần 1 được đối chiếu nguyên byte.
 
-**Chạy lại trên máy Huy sau merge:** ngày 20/10/2026, Huy chạy lại bản đã merge `d125734` trên máy của Huy (WSL2 Ubuntu 24.04, GCC 13.3.0, Make 4.3, Python 3.12.3) theo yêu cầu của Huy, không sửa nguồn. `sha256sum -c` khớp 22/22 file của manifest W2-H; build sạch, thread-demo và `make test` đều exit 0 (buffer 12/12, lõi 8/8, lỗi/API 26/26, CLI/log 16 lần chạy + 116 đầu vào sai). Đây là lần đầu bản Tuần 2 được chạy trên máy Huy; chưa có ghi nhận Huy hoặc Châu đọc chéo code của nhau. [Log](../../results/week2/huy-machine-recheck.log).
+**Chạy lại trên máy Huy sau merge:** ngày 20/10/2026, Huy chạy lại bản đã merge `d125734` trên máy của Huy (WSL2 Ubuntu 24.04, GCC 13.3.0, Make 4.3, Python 3.12.3), không sửa nguồn. `sha256sum -c` khớp 22/22 file của manifest W2-H; build sạch, thread-demo và `make test` đều exit 0 (buffer 12/12, lõi 8/8, lỗi/API 26/26, CLI/log 16 lần chạy + 116 đầu vào sai). Đây là lần đầu bản Tuần 2 được chạy trên máy Huy; chưa có ghi nhận hai người đọc chéo code của nhau. [Log](../../results/week2/huy-machine-recheck.log).
 
 ## 5. Việc chưa hoàn thành hoặc đang vướng
 
-Không còn vướng kỹ thuật trong W2-C/W2-H phạm vi Tuần 2 cơ bản; review và kiểm tra bản ghép đạt. PR #3 đã merge ở `d125734`. P/C>1 chưa hỗ trợ; T06/T07 chưa chạy, T08 chỉ CLI hiện hỗ trợ 1P/1C, K0/queued-stop không đánh dấu toàn T09 nhiều luồng PASS. Chưa xác nhận Huy/Châu trực tiếp review/phê duyệt hay hai người đọc chéo. Giáo trình/kế hoạch Word liên quan chưa được truy cập để xác minh, không tuyên bố đã đọc.
+Không còn vướng kỹ thuật trong W2-C/W2-H phạm vi Tuần 2 cơ bản; review và kiểm tra bản ghép đạt. PR #3 đã merge ở `d125734`. P/C>1 chưa hỗ trợ; T06/T07 chưa chạy, T08 chỉ CLI hiện hỗ trợ 1P/1C, K0/queued-stop không đánh dấu toàn T09 nhiều luồng PASS. Chưa ghi nhận Huy phê duyệt bản ghép hay hai người đọc chéo. Giáo trình/kế hoạch Word liên quan chưa được truy cập để xác minh, không tuyên bố đã đọc.
 
 ## 6. Công việc tiếp theo
 

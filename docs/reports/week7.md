@@ -29,7 +29,7 @@ Theo [kế hoạch](../plan.md): Châu rà soát bản tích hợp, viết mô h
 
 ## 5. Việc chưa hoàn thành hoặc đang vướng
 
-- Commit `1f35e90` nằm trong [PR #8](https://github.com/ndhuy1127/os-producer-consumer/pull/8) vào `main`, chưa merge.
+- Không còn việc treo của tuần này. Commit `1f35e90` nằm trong [PR #8](https://github.com/ndhuy1127/os-producer-consumer/pull/8), đã merge vào `main` ngày 19/12/2026 (`a707a2d`).
 
 ## 6. Công việc tiếp theo
 

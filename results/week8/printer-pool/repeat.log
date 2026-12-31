@@ -1,0 +1,10 @@
+$ python3 scripts/check_printer_pool.py --app ./bin/producer-consumer --case 20-users-5-printers --case one-printer --case few-users --case one-slot --case more-printers-than-jobs --case single-job --case limits --repeat 20
+PASS pool=20-users-5-printers runs=20 documents=40 pages=108 max_count=4 max_printing=5 wait_slot=36 wait_item=5 overtakes=16..25 finish_orders=20
+PASS pool=one-printer runs=20 documents=40 pages=108 max_count=2 max_printing=1 wait_slot=38 wait_item=1 overtakes=0..0 finish_orders=13
+PASS pool=few-users runs=20 documents=8 pages=16 max_count=5 max_printing=4 wait_slot=0 wait_item=11 overtakes=3..3 finish_orders=1
+PASS pool=one-slot runs=20 documents=40 pages=108 max_count=1 max_printing=3 wait_slot=40 wait_item=6 overtakes=8..20 finish_orders=20
+PASS pool=more-printers-than-jobs runs=20 documents=2 pages=2 max_count=4 max_printing=2 wait_slot=0 wait_item=8 overtakes=0..1 finish_orders=2
+PASS pool=single-job runs=20 documents=1 pages=1 max_count=1 max_printing=1 wait_slot=1 wait_item=2 overtakes=0..0 finish_orders=1
+PASS pool=limits runs=20 documents=3200 pages=9681 max_count=16 max_printing=3 wait_slot=50 wait_item=1622 overtakes=642..2801 finish_orders=20
+exit_code=0 elapsed_s=28.20
+

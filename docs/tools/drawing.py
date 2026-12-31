@@ -231,7 +231,7 @@ def draw_pc_model(slide, x, y, w, h):
     text(slide, x + unit * 2.9, cy + slot_w / 2 + 0.05, unit * 4.2, 0.3,
          "FIFO · 0 ≤ count ≤ N", size=11, bold=True, color=DARK, align="center")
     box(slide, x + unit * 7.6, cy - bh / 2, unit * 2.4, bh, fill=LIGHT, line=LINE,
-        content=[[("C0, C1, …, C(C−1)", {"bold": True, "size": 12})], [("mỗi DATA được lấy đúng một lần", {"size": 10, "color": GRAY})]])
+        content=[[("C0, C1, …, C(C−1)", {"bold": True, "size": 12})], [("lấy mỗi DATA đúng một lần", {"size": 10, "color": GRAY})]])
     arrow(slide, x + unit * 2.45, cy, x + unit * 2.98, cy, color=RED, width=2.5)
     arrow(slide, x + unit * 7.0, cy, x + unit * 7.55, cy, color=RED, width=2.5)
     text(slide, x, y + h - 0.35, w, 0.3,
@@ -278,13 +278,13 @@ def draw_printer_model(slide, x, y, w, h):
 
 
 def draw_architecture(slide, x, y, w, h):
-    unit = w / 10.0
     rows = [
         (0.0, [("main.c", "parse → chạy → in log → mã thoát 0/1/2", RED)]),
         (1.0, [("cli.c", "kiểm tra tham số trước khi tạo luồng", SLATE),
                ("runtime_log.c", "in bản ghi, tổng kết sau join", SLATE)]),
-        (2.0, [("pc.c", "P producer, C consumer, C STOP, tự kiểm chứng", TEAL),
-               ("printer_demo.c", "3 người gửi, 1 máy in, dấu vết, kiểm chứng", TEAL)]),
+        (2.0, [("pc.c", "P producer, C consumer, C STOP", TEAL),
+               ("printer_demo.c", "3 người gửi, 1 máy in, bốn kịch bản", TEAL),
+               ("printer_pool.c", "1–64 người dùng, 1–64 máy in", TEAL)]),
         (3.0, [("pc_queue.c", "FIFO đồng bộ: empty / full / guard, ghi bản ghi trong guard", RED)]),
         (4.0, [("buffer.c", "bộ đệm vòng tuần tự, không tự khóa", GOLD)]),
     ]
@@ -302,7 +302,6 @@ def draw_architecture(slide, x, y, w, h):
         y1 = y + level * (row_h * 1.2) + row_h
         y2 = y + (level + 1) * (row_h * 1.2)
         arrow(slide, x + w / 2, y1, x + w / 2, y2 - 0.01, color=GRAY, width=1.25)
-    del unit
 
 
 def draw_ring_buffer(slide, x, y, w, h):
@@ -444,6 +443,18 @@ def draw_job_lifecycle(slide, x, y, w, h):
          size=10, color=GRAY, anchor="middle")
 
 
+def _steps(series, total_ms):
+    """(begin, end, value) of a step function given as (t_ms, value), equal neighbours joined."""
+    steps = []
+    for (begin, value), (end, _) in zip(series, series[1:] + [(total_ms, 0)]):
+        if end == begin:
+            continue
+        if steps and steps[-1][2] == value:
+            begin = steps.pop()[0]
+        steps.append((begin, end, value))
+    return steps
+
+
 def draw_timeline(slide, x, y, w, h, events, total_ms=2800, title=True):
     """Gantt view of a printer trace: printer bars, sender actions, queue count."""
     label_w = 1.25
@@ -478,38 +489,129 @@ def draw_timeline(slide, x, y, w, h, events, total_ms=2800, title=True):
             if job in wait_start:
                 waits.append((row, wait_start.pop(job), t))
             markers.append((row, t, job))
-    marker_w = 0.48
+    marker_w, placed = 0.48, []
+    for row, t, job in markers:  # one sender may send twice in the same millisecond: draw side by side
+        left = max([tx(t)] + [at + marker_w + 0.02 for r, _, _, at in placed if r == row])
+        placed.append((row, t, job, left))
     for row, begin, end in waits:
         top = y + row * row_h
         # Start after an ENQUEUE marker of the same sender at the same instant.
-        left = tx(begin) + (marker_w + 0.02 if any(r == row and t == begin for r, t, _ in markers) else 0)
+        left = max([tx(begin)] + [at + marker_w + 0.02 for r, t, _, at in placed if r == row and t <= begin])
         right = tx(end) - 0.02
         box(slide, left, top + row_h * 0.3, max(right - left, 0.05), row_h * 0.4,
             fill=GOLD_LIGHT, line=GOLD, shape=MSO_SHAPE.RECTANGLE, dash=True,
             content="CHỜ CHỖ TRỐNG", size=8, bold=True, color=GOLD, margin=0.01)
-    for row, t, job in markers:
+    for row, _, job, left in placed:
         top = y + row * row_h
-        box(slide, tx(t), top + row_h * 0.18, marker_w, row_h * 0.64, fill=colors[job], line=None,
+        box(slide, left, top + row_h * 0.18, marker_w, row_h * 0.64, fill=colors[job], line=None,
             content=job, size=8, bold=True, color=WHITE, margin=0.0, radius=0.04)
     # Queue occupancy: step line drawn as small rectangles per interval.
     counts = [(e["t_ms"], e["count_after"]) for e in events if "count_after" in e]
     top = y + 4 * row_h
     max_h = row_h - 0.16
-    for index, (t, count) in enumerate(counts):
-        t_next = counts[index + 1][0] if index + 1 < len(counts) else total_ms
-        if count and t_next > t:
-            box(slide, tx(t), top + row_h - 0.08 - max_h * count / 2, (t_next - t) * scale,
+    for begin, end, count in _steps(counts, total_ms):
+        if count:
+            box(slide, tx(begin), top + row_h - 0.08 - max_h * count / 2, (end - begin) * scale,
                 max_h * count / 2, fill=RED if count == 2 else RED_LIGHT, line=None, shape=MSO_SHAPE.RECTANGLE)
-    text(slide, plot_x + plot_w + 0.01, top + 0.02, 0.3, 0.2, "2", size=8, color=GRAY)
-    text(slide, plot_x + plot_w + 0.01, top + row_h / 2 - 0.08, 0.3, 0.2, "1", size=8, color=GRAY)
-    # Axis
-    axis_y = y + len(rows) * row_h + 0.02
-    arrow(slide, plot_x, axis_y, plot_x + plot_w, axis_y, color=GRAY, width=1, head=False)
-    for ms in range(0, total_ms + 1, 400):
-        arrow(slide, tx(ms), axis_y, tx(ms), axis_y + 0.06, color=GRAY, width=1, head=False)
-        text(slide, tx(ms) - 0.3, axis_y + 0.06, 0.6, 0.22, str(ms), size=8, color=GRAY, align="center")
-    text(slide, plot_x, axis_y + 0.26, plot_w, 0.25, "thời gian từ lúc bắt đầu (ms, đồng hồ đơn điệu)",
+    for level in (1, 2):
+        text(slide, plot_x + plot_w + 0.02, top + row_h - 0.08 - max_h * level / 2 - 0.07, 0.2, 0.14, str(level),
+             size=7, color=GRAY, anchor="middle", margin=0)
+    _time_axis(slide, plot_x, y + len(rows) * row_h + 0.02, plot_w, total_ms, 400)
+
+
+def _time_axis(slide, x, y, w, total_ms, step):
+    arrow(slide, x, y, x + w, y, color=GRAY, width=1, head=False)
+    for ms in range(0, total_ms + 1, step):
+        at = x + w * ms / total_ms
+        arrow(slide, at, y, at, y + 0.06, color=GRAY, width=1, head=False)
+        text(slide, at - 0.3, y + 0.06, 0.6, 0.22, str(ms), size=8, color=GRAY, align="center")
+    text(slide, x, y + 0.26, w, 0.25, "thời gian từ lúc bắt đầu (ms, đồng hồ đơn điệu)",
          size=9, color=GRAY, align="center", italic=True)
+
+
+def draw_pool_model(slide, x, y, w, h):
+    """Twenty users, a four-slot queue and five printers."""
+    unit = w / 10.0
+    top, body = y + 0.36, h - 0.86
+    text(slide, x, y, unit * 3.6, 0.3, "20 NGƯỜI DÙNG (producer)", size=11, bold=True, color=TEAL, align="center")
+    cols, rows, gap = 5, 4, 0.07
+    cell_w, cell_h = (unit * 3.6 - (cols - 1) * gap) / cols, (body - (rows - 1) * gap) / rows
+    for index in range(cols * rows):
+        box(slide, x + index % cols * (cell_w + gap), top + index // cols * (cell_h + gap), cell_w, cell_h,
+            fill=TEAL_LIGHT, line=None, content=f"U{index + 1:02d}", size=10, bold=True, color=TEAL, radius=0.05)
+    qx, slot = x + unit * 4.35, unit * 0.52
+    middle = top + body / 2
+    text(slide, qx - 0.3, y, 4 * slot + 0.75, 0.3, "HÀNG ĐỢI 4 Ô", size=11, bold=True, color=RED, align="center")
+    for index in range(4):
+        box(slide, qx + index * (slot + 0.05), middle - 0.4, slot, 0.8, fill=WHITE, line=RED, line_width=2,
+            content=f"ô {index}", size=10, color=GRAY, radius=0.05, margin=0)
+    queue_end = qx + 4 * slot + 0.15
+    text(slide, qx - 0.3, middle + 0.46, 4 * slot + 0.75, 0.5, "empty = 4 · full = 0\nguard = 1", size=10,
+         color=GRAY, align="center")
+    arrow(slide, x + unit * 3.6 + 0.06, middle, qx - 0.06, middle, color=TEAL, width=2.5)
+    px, printer_w = x + unit * 7.45, unit * 2.55
+    text(slide, px, y, printer_w, 0.3, "5 MÁY IN (consumer)", size=11, bold=True, color=RED, align="center")
+    printer_h = (body - 4 * gap) / 5
+    for index in range(5):
+        at = top + index * (printer_h + gap)
+        box(slide, px, at, printer_w, printer_h, fill=RED_LIGHT, line=None, radius=0.05,
+            content=[[(f"M{index + 1}", {"bold": True, "size": 11, "color": RED}),
+                      ("  in ngoài guard", {"size": 10, "color": GRAY})]])
+        arrow(slide, queue_end + 0.05, middle, px - 0.05, at + printer_h / 2, color=RED, width=1.5)
+    text(slide, x, y + h - 0.36, w, 0.3,
+         "main: join 20 người dùng → gửi 5 STOP, mỗi máy một STOP → join 5 máy in", size=10, color=GRAY,
+         align="center", italic=True)
+
+
+def draw_pool_timeline(slide, x, y, w, h, trace, overtaking, waiting, total_ms=2400):
+    """Gantt view of a --printer-demo custom trace: one row per printer, then the
+    occupied slots and the number of users blocked on `empty`.
+
+    overtaking holds the ids that finished before an earlier-queued job; waiting
+    is [(t_ms, blocked users)]. Both come from evidence.py."""
+    events, slots = trace["events"], trace["config"]["slots"]
+    printers = [f"M{index + 1}" for index in range(trace["config"]["printers"])]
+    label_w = 1.3
+    plot_x, plot_w = x + label_w, w - label_w - 0.2
+    rows = [f"Máy in {name}" for name in printers] + ["Ô đang dùng", "Người chờ chỗ"]
+    top = y + 0.28  # legend above the rows
+    row_h = (h - 0.28 - 0.55) / len(rows)
+    scale = plot_w / total_ms
+    pad = min(0.05, row_h * 0.12)
+    legend_x = plot_x
+    for fill, label, width in ((TEAL, "in xong đúng thứ tự vào hàng", 2.35),
+                               (GOLD, "in xong trước một lệnh vào hàng sớm hơn", 3.05)):
+        box(slide, legend_x, y + 0.06, 0.2, 0.13, fill=fill, line=None, shape=MSO_SHAPE.RECTANGLE)
+        text(slide, legend_x + 0.24, y, width, 0.25, label, size=9, color=DARK, anchor="middle")
+        legend_x += width
+    text(slide, legend_x, y, plot_x + plot_w - legend_x, 0.25, "số trong thanh: mã lệnh J001–J040", size=9,
+         color=GRAY, anchor="middle", align="right", italic=True)
+    for index, name in enumerate(rows):
+        at = top + index * row_h
+        text(slide, x, at, label_w - 0.05, row_h, name, size=10, bold=True, color=DARK, anchor="middle")
+        box(slide, plot_x, at + pad / 2, plot_w, row_h - pad, fill=LIGHT, line=None, shape=MSO_SHAPE.RECTANGLE)
+    starts = {}
+    for event in events:
+        if event["event"] == "PRINT_START":
+            starts[event["id"]] = event["t_ms"]
+        elif event["event"] == "PRINT_DONE":
+            begin = starts[event["id"]]
+            at = top + printers.index(event["printer"]) * row_h
+            box(slide, plot_x + begin * scale, at + pad, (event["t_ms"] - begin) * scale - 0.015, row_h - 2 * pad,
+                fill=GOLD if event["id"] in overtaking else TEAL, line=None, shape=MSO_SHAPE.RECTANGLE,
+                content=str(int(event["id"][1:])), size=9, bold=True, color=WHITE, margin=0)
+    counts = [(event["t_ms"], event["count_after"]) for event in events if "count_after" in event]
+    for row, series, highest, color in ((len(printers), counts, slots, RED),
+                                        (len(printers) + 1, waiting, max(value for _, value in waiting), SLATE)):
+        base, max_h = top + (row + 1) * row_h - pad, row_h - 2 * pad
+        for begin, end, value in _steps(series, total_ms):
+            if value:
+                height = max_h * value / highest
+                box(slide, plot_x + begin * scale, base - height, (end - begin) * scale, height, fill=color,
+                    line=None, shape=MSO_SHAPE.RECTANGLE)
+        text(slide, plot_x + plot_w + 0.02, base - max_h - 0.07, 0.25, 0.14, str(highest), size=7, color=GRAY,
+             anchor="middle", margin=0)
+    _time_axis(slide, plot_x, top + len(rows) * row_h + 0.02, plot_w, total_ms, 400)
 
 
 def draw_free_distribution(slide, x, y, w, h, orders, runs):
@@ -547,7 +649,7 @@ def draw_verification(slide, x, y, w, h):
     half = (w - 0.3) / 2
     box(slide, x, lower, half, h - box_h - 0.2, fill=GOLD_LIGHT, line=None,
         content=[[("Kiểm tra ngược oracle", {"bold": True, "size": 11, "color": GOLD})],
-                 [("6 bản trace bị làm hỏng phải bị từ chối", {"size": 10})]])
+                 [("dấu vết bị làm hỏng phải bị từ chối: 6 kiểu + 8 kiểu nhiều máy in", {"size": 10})]])
     box(slide, x + half + 0.3, lower, half, h - box_h - 0.2, fill=GOLD_LIGHT, line=None,
         content=[[("Đối chứng sanitizer", {"bold": True, "size": 11, "color": GOLD})],
                  [("lỗi rò rỉ và đua dữ liệu cố ý phải bị báo", {"size": 10})]])

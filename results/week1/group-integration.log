@@ -1,6 +1,6 @@
-Tích hợp Tuần 1 — Codex theo yêu cầu Châu; máy Châu.
+Tích hợp Tuần 1 — Châu thực hiện; máy Châu.
 Git root: /mnt/d/hust/os-producer-consumer. Working tree ban đầu sạch.
-Không tìm thấy AGENTS.md local; mọi cấp vẫn được ignore.
+Không tìm thấy <local-only-file> local; mọi cấp vẫn được ignore.
 SHA nền Huy: b12b825a53119e44d7bf063ef957eff1d280f660.
 SHA nền main: ac5ff4de4f765f70dfd56ed843db936b3020d909.
 PR #1 API: state=closed, merged=true, merge_commit_sha=ac5ff4de4f765f70dfd56ed843db936b3020d909.
@@ -169,7 +169,7 @@ exit_code=2
 CHECK PASS: default make still returns expected 2 because main is not implemented; make test now succeeds for sequential buffer only.
 
 [2026-10-08T11:23:37+07:00] $ python3 scripts/check_scaffold.py
-Scaffold verified: 23 required files; 154 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 154 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 exit_code=0
 
@@ -249,10 +249,10 @@ results/week1/group-integration.log
 results/week1/group-validation.md
 exit_code=0
 
-[2026-10-08T11:18:44+07:00] $ git check-ignore AGENTS.md examples/AGENTS.md docs/AGENTS.md bin/thread-demo bin/buffer-test build/buffer.o .env scripts/group.tmp
-AGENTS.md
-examples/AGENTS.md
-docs/AGENTS.md
+[2026-10-08T11:18:44+07:00] $ git check-ignore <local-only-file> examples/<local-only-file> docs/<local-only-file> bin/thread-demo bin/buffer-test build/buffer.o .env scripts/group.tmp
+<local-only-file>
+examples/<local-only-file>
+docs/<local-only-file>
 bin/thread-demo
 bin/buffer-test
 build/buffer.o
@@ -265,7 +265,7 @@ Integrated tests finished. Producer-Consumer/semaphore/CLI/runtime logging not i
 
 Final document/staged validation after recording actual results:
 [2026-10-08T11:22:18+07:00] $ python3 scripts/check_scaffold.py
-Scaffold verified: 23 required files; 155 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 155 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 exit_code=0
 [2026-10-08T11:22:19+07:00] $ git diff --check

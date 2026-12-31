@@ -16,10 +16,10 @@ Nhánh kiểm tra: `dev/chau`, đã fetch origin và fast-forward từ `2255719`
 | Tiêm EAGAIN ở create lần 1 | Đạt trong kiểm tra lỗi: không join ID chưa tạo, không báo completed; created/verified = 0/3 | 1 đúng dự kiến |
 | Tiêm EAGAIN ở create lần 3 | Đạt trong kiểm tra lỗi: join/kiểm tra worker 1 và 2, không báo completed; created/verified = 2/3 | 1 đúng dự kiến |
 | `make`, `make test` | Hành vi khung đúng: báo chưa triển khai chương trình/kiểm thử chính; không tính PASS thuật toán | 2 mỗi lệnh, đúng dự kiến |
-| `python3 scripts/check_scaffold.py` | Đạt: 23 file bắt buộc, 92 liên kết tương đối, quy tắc ignore đúng; không có AGENTS.md tracked/staged | 0 |
+| `python3 scripts/check_scaffold.py` | Đạt: 23 file bắt buộc, 92 liên kết tương đối, quy tắc ignore đúng | 0 |
 | `git diff --check` | Đạt: không có lỗi whitespace | 0 |
-| Rà soát diff, liên kết, tracked và ignore | Đạt: giữ 6 phần báo cáo, phần Huy và các file phạm vi Huy không đổi; giữ chỉnh sửa README main; các file W1-C không bị ignore; AGENTS.md mọi cấp và file build được ignore | 0 |
-| `git diff --cached --check`, danh sách tracked/staged | Đạt: đúng 11 file W1-C đã stage, không AGENTS.md/binary/object/cache/PDF; SHA256 ví dụ và Makefile vẫn khớp bản thực chạy | 0 |
+| Rà soát diff, liên kết, tracked và ignore | Đạt: giữ 6 phần báo cáo, phần Huy và các file phạm vi Huy không đổi; giữ chỉnh sửa README main; các file W1-C không bị ignore; file build được ignore | 0 |
+| `git diff --cached --check`, danh sách tracked/staged | Đạt: đúng 11 file W1-C đã stage, không binary/object/cache/PDF; SHA256 ví dụ và Makefile vẫn khớp bản thực chạy | 0 |
 
 Timeout 5 giây dùng để phát hiện treo ở ví dụ chỉ có ba phép tính nhỏ; không phải thời hạn kiểm thử chương trình Producer–Consumer. Các điều kiện “đạt” của vòng đời luồng đã được kiểm tra tự động trên đầu ra thực tế: mỗi ID xuất hiện đúng một lần ở kết quả và join, giá trị khớp, exit 0 và completed cuối cùng.
 

@@ -6,7 +6,10 @@
 #include <limits.h>
 #include <string.h>
 
-enum option_id { CAPACITY, PRODUCERS, CONSUMERS, ITEMS, PRODUCER_DELAY, CONSUMER_DELAY, QUIET };
+enum option_id {
+    CAPACITY, PRODUCERS, CONSUMERS, ITEMS, PRODUCER_DELAY, CONSUMER_DELAY, QUIET,
+    USERS, PRINTERS, SLOTS, JOBS, MAX_PAGES, PAGE_TIME, GAP_TIME, SEED
+};
 
 struct numeric_option {
     const char *name;
@@ -21,6 +24,18 @@ static const struct numeric_option numeric_options[] = {
     {"--items-per-producer", ITEMS, 0, PC_MAX_TOTAL_ITEMS},
     {"--producer-delay-ms", PRODUCER_DELAY, 0, PC_MAX_DELAY_MS},
     {"--consumer-delay-ms", CONSUMER_DELAY, 0, PC_MAX_DELAY_MS}
+};
+
+/* Accepted only after "--printer-demo custom". */
+static const struct numeric_option pool_options[] = {
+    {"--users", USERS, 1, POOL_MAX_THREADS},
+    {"--printers", PRINTERS, 1, POOL_MAX_THREADS},
+    {"--slots", SLOTS, 1, POOL_MAX_SLOTS},
+    {"--jobs", JOBS, 1, POOL_MAX_JOBS},
+    {"--max-pages", MAX_PAGES, 1, POOL_MAX_PAGES},
+    {"--page-ms", PAGE_TIME, 0, POOL_MAX_PAGE_MS},
+    {"--gap-ms", GAP_TIME, 0, POOL_MAX_GAP_MS},
+    {"--seed", SEED, 0, POOL_MAX_SEED}
 };
 
 static int number(const struct numeric_option *option, const char *text,
@@ -88,6 +103,46 @@ static int resources_valid(const struct pc_config *config, FILE *errors)
     return PC_OK;
 }
 
+static int parse_pool(int argc, char *const argv[], struct pool_config *pool, FILE *errors)
+{
+    *pool = printer_pool_default_config();
+    unsigned int seen = 0;
+    for (int i = 3; i < argc; i += 2) {
+        const struct numeric_option *option = NULL;
+        for (size_t j = 0; argv[i] != NULL && j < sizeof(pool_options) / sizeof(pool_options[0]); ++j) {
+            if (strcmp(argv[i], pool_options[j].name) == 0) option = &pool_options[j];
+        }
+        if (option == NULL) {
+            fprintf(errors, "CLI: unknown option '%s' for --printer-demo custom\n",
+                    argv[i] == NULL ? "" : argv[i]);
+            return PC_CONFIG_ERROR;
+        }
+        if (seen & (1U << option->id)) {
+            fprintf(errors, "CLI: duplicate option %s\n", option->name);
+            return PC_CONFIG_ERROR;
+        }
+        seen |= 1U << option->id;
+        if (i + 1 >= argc || argv[i + 1] == NULL || strncmp(argv[i + 1], "--", 2) == 0) {
+            fprintf(errors, "CLI: missing value for %s\n", option->name);
+            return PC_CONFIG_ERROR;
+        }
+        uintmax_t value;
+        if (number(option, argv[i + 1], &value, errors) != PC_OK) return PC_CONFIG_ERROR;
+        switch (option->id) {
+        case USERS: pool->users = (size_t)value; break;
+        case PRINTERS: pool->printers = (size_t)value; break;
+        case SLOTS: pool->slots = (size_t)value; break;
+        case JOBS: pool->jobs_per_user = (size_t)value; break;
+        case MAX_PAGES: pool->max_pages = (int)value; break;
+        case PAGE_TIME: pool->page_ms = (unsigned int)value; break;
+        case GAP_TIME: pool->gap_ms = (unsigned int)value; break;
+        case SEED: pool->seed = (uint64_t)value; break;
+        default: break; /* The pool table has no other entries. */
+        }
+    }
+    return PC_OK;
+}
+
 int cli_parse(int argc, char *const argv[], struct cli_options *options, FILE *errors)
 {
     if (errors == NULL) errors = stderr;
@@ -112,8 +167,15 @@ int cli_parse(int argc, char *const argv[], struct cli_options *options, FILE *e
             return PC_OK;
         }
         if (strcmp(argv[i], "--printer-demo") == 0) {
+            if (i == 1 && argc >= 3 && argv[2] != NULL && strcmp(argv[2], "custom") == 0) {
+                if (parse_pool(argc, argv, &parsed.pool, errors) != PC_OK) return PC_CONFIG_ERROR;
+                parsed.printer = PRINTER_CUSTOM;
+                *options = parsed;
+                return PC_OK;
+            }
             if (i != 1 || argc != 3 || argv[2] == NULL) {
-                fprintf(errors, "CLI: use --printer-demo one|empty|full|free without other options\n");
+                fprintf(errors, "CLI: use --printer-demo one|empty|full|free without other options, "
+                                "or --printer-demo custom with its own options\n");
                 return PC_CONFIG_ERROR;
             }
             if (strcmp(argv[2], "one") == 0) parsed.printer = PRINTER_ONE;
@@ -121,7 +183,7 @@ int cli_parse(int argc, char *const argv[], struct cli_options *options, FILE *e
             else if (strcmp(argv[2], "full") == 0) parsed.printer = PRINTER_FULL;
             else if (strcmp(argv[2], "free") == 0) parsed.printer = PRINTER_FREE;
             else {
-                fprintf(errors, "CLI: --printer-demo scenario must be one, empty, full or free\n");
+                fprintf(errors, "CLI: --printer-demo scenario must be one, empty, full, free or custom\n");
                 return PC_CONFIG_ERROR;
             }
             *options = parsed;
@@ -165,7 +227,7 @@ int cli_parse(int argc, char *const argv[], struct cli_options *options, FILE *e
         case ITEMS: parsed.config.items_per_producer = (size_t)value; break;
         case PRODUCER_DELAY: parsed.config.producer_delay_ms = (unsigned int)value; break;
         case CONSUMER_DELAY: parsed.config.consumer_delay_ms = (unsigned int)value; break;
-        case QUIET: break; /* Numeric table never uses this entry. */
+        default: break; /* The numeric table has no other entries. */
         }
     }
     if (resources_valid(&parsed.config, errors) != PC_OK) return PC_CONFIG_ERROR;
@@ -190,6 +252,13 @@ int cli_print_help(FILE *output, const char *program)
         "                              print queue: 3 senders, 1 printer, 2 slots, 200 ms/page;\n"
         "                              one/empty/full are scripted, free has no milestones;\n"
         "                              use without other options\n"
+        "  --printer-demo custom [--users U] [--printers M] [--slots N] [--jobs J]\n"
+        "                        [--max-pages X] [--page-ms T] [--gap-ms G] [--seed S]\n"
+        "                              U users and M printers (1..64 each) share N slots (1..1024);\n"
+        "                              each user sends J jobs (1..50) of 1..X pages (X <= 50), T ms\n"
+        "                              per page (0..1000), after a pause of 0..G ms (G <= 5000).\n"
+        "                              S fixes pages and pauses, not the scheduling.\n"
+        "                              Defaults: U=20 M=5 N=4 J=2 X=5 T=50 G=0 S=1\n"
         "  --help                      use alone; no workers\n"
         "Use --option value only; --option=value is not supported.\n"
         "Numeric values: unsigned decimal digits only. No duplicate/unknown options.\n"

@@ -3,7 +3,11 @@
 
 #include <stdio.h>
 
-enum printer_scenario { PRINTER_NONE, PRINTER_ONE, PRINTER_EMPTY, PRINTER_FULL, PRINTER_FREE };
+/* PRINTER_CUSTOM is not a scenario of printer_demo_run: main sends it to
+ * printer_pool_run (printer_pool.h). */
+enum printer_scenario {
+    PRINTER_NONE, PRINTER_ONE, PRINTER_EMPTY, PRINTER_FULL, PRINTER_FREE, PRINTER_CUSTOM
+};
 
 /* Run a finite demo and write the captured trace after joining every worker.
  * one/empty/full follow scripted milestones so the trace is reproducible.

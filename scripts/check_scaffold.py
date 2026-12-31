@@ -33,8 +33,7 @@ for document in markdown:
 for document in ROOT.rglob("*"):
     if document.is_dir() and document.name.casefold() == "meetings":
         errors.append(f"Unexpected directory: {document.relative_to(ROOT)}")
-probes = ["AGENTS.md", "src/AGENTS.md", "docs/reports/AGENTS.md",
-          "build/probe.o", "bin/producer-consumer", ".env", "private/probe.txt",
+probes = ["build/probe.o", "bin/producer-consumer", ".env", "private/probe.txt",
           "src/probe.o", ".cache/probe", "src/probe.tmp", "secret.key"]
 kept = ["results/week1/evidence.log", "results/week2/table.csv", "results/week3/image.png",
         "docs/reports/week4.md"]
@@ -43,14 +42,15 @@ try:
         result = subprocess.run(["git", "check-ignore", "-q", "--", probe], cwd=ROOT)
         if result.returncode != expected:
             errors.append(f"Ignore mismatch: {probe}, exit {result.returncode}")
-    for args in (["ls-files", "-z"], ["diff", "--cached", "--name-only", "-z"]):
-        result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, check=True)
-        if any(Path(p).name == "AGENTS.md" for p in result.stdout.decode("utf-8").split("\0") if p):
-            errors.append("AGENTS.md appears in tracked/staged files")
+    # Tracked or staged files that .gitignore or .git/info/exclude says to keep local.
+    result = subprocess.run(["git", "ls-files", "-ci", "--exclude-standard", "-z"],
+                            cwd=ROOT, capture_output=True, check=True)
+    for path in filter(None, result.stdout.decode("utf-8").split("\0")):
+        errors.append(f"Ignored file is tracked/staged: {path}")
 except (OSError, subprocess.CalledProcessError) as exc:
     errors.append(f"Git validation unavailable: {type(exc).__name__}")
 if errors:
     print("\n".join(errors), file=sys.stderr)
     raise SystemExit(1)
-print(f"Scaffold verified: {len(REQUIRED)} required files; {links} relative links; ignore rules; no tracked/staged AGENTS.md.")
+print(f"Scaffold verified: {len(REQUIRED)} required files; {links} relative links; ignore rules; no tracked/staged ignored files.")
 print("No C algorithm, thread behavior or academic task has been validated.")

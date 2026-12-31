@@ -1,0 +1,23 @@
+date_utc=2026-12-29 04:37:42
+date_asia_saigon=2026-12-29 11:37:42
+platform=Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
+machine=x86_64
+python=3.12.3
+gcc=gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+make=GNU Make 4.3
+branch=dev/huy
+head=18e5f42e080292e6eb408987a53a75551c330399
+working_tree_changes=13
+# git status --porcelain (excluding results/):
+M Makefile
+ M include/cli.h
+ M include/printer_demo.h
+ M src/cli.c
+ M src/main.c
+?? include/printer_pool.h
+?? scripts/check_demo_server.py
+?? scripts/check_printer_pool.py
+?? scripts/demo_server.py
+?? scripts/validate_pool.py
+?? src/printer_pool.c
+?? web/

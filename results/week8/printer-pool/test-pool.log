@@ -1,0 +1,29 @@
+$ make test-pool
+python3 scripts/check_printer_pool.py
+PASS pool=20-users-5-printers runs=1 documents=40 pages=108 max_count=4 max_printing=5 wait_slot=34 wait_item=5 overtakes=20..20 finish_orders=1
+PASS pool=one-printer runs=1 documents=40 pages=108 max_count=2 max_printing=1 wait_slot=38 wait_item=1 overtakes=0..0 finish_orders=1
+PASS pool=few-users runs=1 documents=8 pages=16 max_count=5 max_printing=4 wait_slot=0 wait_item=11 overtakes=3..3 finish_orders=1
+PASS pool=one-slot runs=1 documents=40 pages=108 max_count=1 max_printing=3 wait_slot=41 wait_item=8 overtakes=16..16 finish_orders=1
+PASS pool=more-printers-than-jobs runs=1 documents=2 pages=2 max_count=4 max_printing=2 wait_slot=1 wait_item=8 overtakes=0..0 finish_orders=1
+PASS pool=single-job runs=1 documents=1 pages=1 max_count=1 max_printing=1 wait_slot=1 wait_item=1 overtakes=0..0 finish_orders=1
+PASS pool=limits runs=1 documents=3200 pages=9681 max_count=16 max_printing=6 wait_slot=1180 wait_item=1781 overtakes=2279..2279 finish_orders=1
+PASS pool-oracle-rejects=fifo_swap
+PASS pool-oracle-rejects=over_capacity
+PASS pool-oracle-rejects=wrong_printer
+PASS pool-oracle-rejects=wrong_user
+PASS pool-oracle-rejects=short_print
+PASS pool-oracle-rejects=lost_job
+PASS pool-oracle-rejects=two_stops_one_printer
+PASS pool-oracle-rejects=summary_overtakes
+PASS pool-create-1 joined=0P/0C exit=1
+PASS pool-create-2 joined=0P/1C exit=1
+PASS pool-create-3 joined=0P/2C exit=1
+PASS pool-create-4 joined=1P/2C exit=1
+PASS pool-create-5 joined=2P/2C exit=1
+Pool errors PASS: invalid=25 (production+hook), create_errors=5, output_errors=1
+Pool tests PASS: cases=7 oracle_rejects=8
+[stderr]
+make: Warning: File 'build/test_main_hooks.d' has modification time 0.026 s in the future
+make: warning:  Clock skew detected.  Your build may be incomplete.
+exit_code=0 elapsed_s=2.03
+

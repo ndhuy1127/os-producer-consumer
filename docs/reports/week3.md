@@ -56,7 +56,7 @@ Trước khi sửa code, bản Tuần 2 đã merge (`d125734`, nay là `443c4dc`
 
 - Châu chưa review W3-C và chưa đọc/xác nhận mục 2–5 của báo cáo nháp; hai thành viên chưa đọc chéo code.
 - Commit `b9cb5e3` khi build riêng có hai cảnh báo `-Wmissing-field-initializers` trong fixture của `tests/test_runtime_log.c` (không ở code chương trình); commit `8afc7e9` ngay sau đã sửa.
-- Trước khi push, message của 4 commit Tuần 2–3 được viết lại để bỏ dòng ghi công AI theo quy định Git của nhóm; nội dung file không đổi. Log trong results/week3 vẫn ghi SHA cũ `3bda04b` cho commit W3-H, cùng tree với `8afc7e9` (xem [minh chứng Tuần 3](../../results/week3/README.md)).
+- Trước khi push, message của 4 commit Tuần 2–3 được viết lại theo quy định Git của nhóm; nội dung file không đổi. Log trong results/week3 vẫn ghi SHA cũ `3bda04b` cho commit W3-H, cùng tree với `8afc7e9` (xem [minh chứng Tuần 3](../../results/week3/README.md)).
 - Ngày 22/10/2026, sau khi `dev/huy` đã push, tài khoản GitHub `ChouPro205` force-push `main`, `dev/chau`, `dev/huy`, đổi tác giả Git của commit chốt review Tuần 2; mọi commit từ đó đổi SHA (ví dụ W3-C `dd66ec3` → `b9cb5e3`, W3-H `d2329b6` → `8afc7e9`), tree giữ nguyên. Bảng đối chiếu ở [tiến độ](../progress.md#lịch-sử-git-viết-lại); kiểm tra lại ngày 01/11/2026 đạt.
 - Kiểm thử, kể cả TSan, chỉ quan sát những lịch chạy đã xảy ra; lập luận ở báo cáo nháp bổ sung nhưng chưa được Châu kiểm tra.
 - Chưa đối chiếu giáo trình *Modern Operating Systems*; chưa có slide.

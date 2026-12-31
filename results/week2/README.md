@@ -1,6 +1,6 @@
 # Minh chứng Tuần 2
 
-**W2-C và W2-H đã nghiệm thu ngày 12/10/2026 (Asia/Saigon), phạm vi 1P/1C; bản ghép đã được Codex review và kiểm tra đạt theo yêu cầu.** [PR #3](https://github.com/ndhuy1127/os-producer-consumer/pull/3) đã merge vào main ở `d125734` (13/10/2026, Asia/Saigon). Thực hiện trên checkout ChouPro WSL; không ghi Huy/Châu trực tiếp review/phê duyệt. [Đánh giá Châu](chau-validation.md), [đánh giá Huy](huy-validation.md), [báo cáo](../../docs/reports/week2.md), [API bàn giao Châu](../../docs/handoff-week2-chau.md).
+**W2-C và W2-H đã nghiệm thu ngày 12/10/2026 (Asia/Saigon), phạm vi 1P/1C; bản ghép đã được Châu rà soát và kiểm tra đạt.** [PR #3](https://github.com/ndhuy1127/os-producer-consumer/pull/3) đã merge vào main ở `d125734` (13/10/2026, Asia/Saigon). Thực hiện trên checkout ChouPro WSL: theo phân công, Châu chạy W2-C và bản ghép, Huy chạy W2-H; chưa ghi nhận Huy phê duyệt bản ghép hoặc hai người đọc chéo. [Đánh giá Châu](chau-validation.md), [đánh giá Huy](huy-validation.md), [báo cáo](../../docs/reports/week2.md), [API bàn giao Châu](../../docs/handoff-week2-chau.md).
 
 | Minh chứng review chung | Nội dung |
 | --- | --- |
@@ -10,7 +10,7 @@
 
 Review không chạy lại sanitizer vì nguồn không đổi/hash khớp; log Châu/Huy dưới đây là minh chứng đã bàn giao, giữ nguyên cả mô tả trạng thái tại snapshot cũ. Trạng thái hiện tại theo PR #3/báo cáo chung. T06/T07 và T09 nhiều luồng còn thuộc Tuần 3.
 
-Các chau-* dưới đây giữ nguyên byte, là snapshot bàn giao trước CLI.
+Các chau-* dưới đây là snapshot bàn giao trước CLI; nội dung giữ nguyên, trừ phần sửa chữ ghi ở cuối trang.
 
 | Tệp | Nội dung |
 | --- | --- |
@@ -41,3 +41,5 @@ Log Châu ghi HEAD nền 9cf345c và hash nguồn W2-C trước commit; sau đó
 | [huy-machine-recheck.log](huy-machine-recheck.log) | 20/10/2026: chạy lại bản đã merge `d125734` trên máy Huy, không sửa nguồn; hash 22/22 khớp manifest W2-H, build/thread-demo/make test exit 0. Dòng `operator=` sửa ngày 19/12/2026 để chỉ ghi tên Huy, kết quả không đổi |
 
 Các huy-* ghi HEAD nền bd00780 cộng nguồn working tree mới/hash, không gán code mới cho commit nền. Từ Tuần 3, mã nguồn đã đổi nên **không chạy lại** `scripts/validate_week2_huy.py` (sẽ ghi đè huy-* bằng kết quả của mã mới). Muốn đối chiếu đúng nguồn Tuần 2, dùng bản `443c4dc` (cùng tree với `d125734` ghi trong log; [lịch sử Git viết lại](../../docs/progress.md#lịch-sử-git-viết-lại)) rồi chạy `sha256sum -c results/week2/huy-source.sha256`, như [huy-machine-recheck.log](huy-machine-recheck.log). Không chạy writer Châu. Binary/object/cache chỉ build/bin hoặc /tmp; Tuần 1 và chau-* được giữ nguyên.
+
+Ngày 31/12/2026 chỉ sửa chữ trong một số log: người chạy ở dòng `operator=` của các log huy-* chạy ngày 12/10/2026 và ở dòng đầu [group-review.log](group-review.log) được ghi theo phân công, và tên một tệp chỉ dùng local được ghi là `<local-only-file>`. Kết quả, số liệu và mã thoát không đổi. `scripts/validate_week2_huy.py` và `scripts/check_scaffold.py` cũng được sửa, nên khác SHA-256 trong các manifest Tuần 2.

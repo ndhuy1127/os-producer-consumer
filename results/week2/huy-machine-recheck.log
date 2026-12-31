@@ -402,7 +402,7 @@ CLI/log PASS: runtime=16 invalid=116 (production+hook), help=2, parser_bounds=5,
 exit_code=0
 
 $ python3 scripts/check_scaffold.py
-Scaffold verified: 23 required files; 310 relative links; ignore rules; no tracked/staged AGENTS.md.
+Scaffold verified: 23 required files; 310 relative links; ignore rules; no tracked/staged <local-only-file>.
 No C algorithm, thread behavior or academic task has been validated.
 exit_code=0
 

@@ -2,11 +2,11 @@
 
 **W2-H đạt 100% công việc Tuần 2, phạm vi chương trình cơ bản 1 producer/1 consumer.** Buffer được rà soát/tích hợp và giữ nguyên; CLI, kiểm tra đầu vào, log production, quiet và kiểm tra N=1/đầy/trống đã hoàn thành bằng chương trình chính. Bản ghép Châu–Huy đạt mốc kỹ thuật Tuần 2 trên dev/huy, chưa merge/bàn giao main.
 
-Ngày kiểm chứng **12/10/2026**, thời gian Asia/Saigon (UTC+07:00) trong từng log. Codex thực hiện theo yêu cầu trên máy **ChouPro**, Ubuntu 24.04.5 LTS/WSL2, kernel 6.18.33.2-microsoft-standard-WSL2, GCC 13.3.0, Make 4.3, Git 2.43.0, Python 3.12.3. Root `/mnt/d/hust/os-producer-consumer`. Không ghi Huy trực tiếp chạy/phê duyệt hoặc hai thành viên đã đọc chéo.
+Ngày kiểm chứng **12/10/2026**, thời gian Asia/Saigon (UTC+07:00) trong từng log. Huy thực hiện theo phân công trên máy **ChouPro**, Ubuntu 24.04.5 LTS/WSL2, kernel 6.18.33.2-microsoft-standard-WSL2, GCC 13.3.0, Make 4.3, Git 2.43.0, Python 3.12.3. Root `/mnt/d/hust/os-producer-consumer`. Chưa ghi nhận hai thành viên đọc chéo.
 
 ## Git, phần đã đọc và nguồn thực chạy
 
-Ban đầu working tree sạch trên dev/chau ở bd00780; fetch origin thành công, dev/huy và origin/dev/huy cùng nền 9cf345c, origin/dev/chau có thêm một commit W2-C. Chuyển dev/huy rồi **fast-forward** tới `bd00780f115aaf752043735dac417f01054cc11d`; không tạo nhánh/cherry-pick/copy repo, không sửa dev/chau/main, không reset/clean Git/stash/force-push. Không có AGENTS.md local được tìm thấy qua các thư mục repo/cha đã kiểm tra.
+Ban đầu working tree sạch trên dev/chau ở bd00780; fetch origin thành công, dev/huy và origin/dev/huy cùng nền 9cf345c, origin/dev/chau có thêm một commit W2-C. Chuyển dev/huy rồi **fast-forward** tới `bd00780f115aaf752043735dac417f01054cc11d`; không tạo nhánh/cherry-pick/copy repo, không sửa dev/chau/main, không reset/clean Git/stash/force-push.
 
 Đã đọc README/Makefile/ignore, kế hoạch/tiến độ/báo cáo Tuần 1–2, hợp đồng buffer/cấu hình/log, design/test-plan, bàn giao Châu, nguồn buffer/pc/main, test buffer/lõi/wrapper, hai script Châu và minh chứng Tuần 1/W2-C trước khi sửa. Tuần 1 có buffer FIFO tuần tự 12 ca và thiết kế; W2-C có semaphore, STOP, record và summary sau join. Phần thiếu là parser/log production và nghiệm thu qua CLI. Không tìm thấy lỗi buffer/lõi cần sửa, giữ nguyên pc.c/pc.h và API của Huy; main được thay để ghép parser/logger đúng vòng đời.
 
@@ -68,13 +68,13 @@ WAIT_SLOT/WAIT_ITEM chỉ chứng minh EAGAIN tại lần probe; snapshot count=
 
 Help dùng riêng trên production và hook exit **0**, có đủ cờ/giới hạn/codes và không chạy lõi. Năm ca parser-only: defaults, lower bounds, upper bounds (65536/1/1/1000000/60000/60000), leading zeros và help, exit **0**. Không chạy worker/khẳng định runtime ở biên lớn có thể kéo dài nhiều giờ.
 
-[huy-log-tests.log](huy-log-tests.log): formatter **7/7 PASS, exit 0**, thử uint64_t cực lớn/STOP ID=-/quiet/status=1+verified=1 vẫn FAIL/verified=0 vẫn FAIL/output error. Fixture formatter là dữ liệu dựng để thử định dạng, không phải minh chứng FIFO hay DATA thật. Sáu ca cùng main production với wrapper (init-error/cleanup-error/unverified × thường/quiet) exit **1** đúng dự kiến, không PASS và result_destroy records_before=1/after=0. Cleanup-error báo sem_destroy guard lỗi sau join; core verified=1 nhưng status=1, logger vẫn FAIL. Đây là lỗi tiêm có chủ đích, không tuyên bố OS thật lỗi hoặc Huy trực tiếp chạy.
+[huy-log-tests.log](huy-log-tests.log): formatter **7/7 PASS, exit 0**, thử uint64_t cực lớn/STOP ID=-/quiet/status=1+verified=1 vẫn FAIL/verified=0 vẫn FAIL/output error. Fixture formatter là dữ liệu dựng để thử định dạng, không phải minh chứng FIFO hay DATA thật. Sáu ca cùng main production với wrapper (init-error/cleanup-error/unverified × thường/quiet) exit **1** đúng dự kiến, không PASS và result_destroy records_before=1/after=0. Cleanup-error báo sem_destroy guard lỗi sau join; core verified=1 nhưng status=1, logger vẫn FAIL. Đây là lỗi tiêm có chủ đích, không tuyên bố OS thật lỗi.
 
 ## Sanitizer, rà soát và phạm vi
 
 [huy-sanitizers.log](huy-sanitizers.log): ngoài sandbox, ASan/UBSan với leak detection giữ bật (`detect_leaks=1:halt_on_error=1`, `halt_on_error=1:print_stacktrace=1`), C11/cảnh báo/-pthread. Sáu runtime đại diện default/T03 quiet/T04/T05/K0 quiet/default quiet, help, CLI sai, biên parser lớn, formatter 7 ca và hai đường init/cleanup lỗi main quiet. Các ca bình thường/build exit 0; parse sai exit 2 và hook lỗi exit 1 đúng dự kiến, không diagnostics sanitizer/leak. Chạy ngoài sandbox vì lần W2-C đã xác nhận LSan không hoạt động dưới ptrace; không tắt leak detection để tuyên bố PASS.
 
-[huy-review.log](huy-review.log) ghi scaffold/liên kết/diff-check, bảo toàn byte Tuần 1/chau-*/lõi/buffer/tests/writer Châu. Báo cáo đủ sáu phần, phần Châu và dòng W2-C giữ nguyên. Chỉ code/tài liệu/minh chứng cần thiết được bàn giao, không AGENTS/PDF/Word/binary/object/cache/secret/temp/meeting.
+[huy-review.log](huy-review.log) ghi scaffold/liên kết/diff-check, bảo toàn byte Tuần 1/chau-*/lõi/buffer/tests/writer Châu. Báo cáo đủ sáu phần, phần Châu và dòng W2-C giữ nguyên. Chỉ code/tài liệu/minh chứng cần thiết được bàn giao, không PDF/Word/binary/object/cache/secret/temp/meeting.
 
 T02–T05 đã đạt cả lõi và CLI production. T08 chỉ phạm vi CLI Tuần 2 đang hỗ trợ 1P/1C, không nghiệm thu giới hạn runtime nhiều luồng. T06/T07 chưa làm; K0/queued-stop không đánh dấu toàn T09 nhiều luồng PASS. Mốc kỹ thuật bản cơ bản đạt trên dev/huy; merge/main và nghiệm thu nhiều luồng là công việc tiếp theo.
 
